@@ -1,0 +1,30 @@
+name: sinplay
+description: SinPlay - Dark Fantasy 18+ Couples Card & Dice Game.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+  google_fonts: ^6.2.1
+  google_mobile_ads: ^9.2.0
+  crypto: ^3.0.5
+  web_socket_channel: ^3.0.1
+  share_plus: ^10.1.4
+  url_launcher: ^6.3.1
+  wakelock_plus: ^1.2.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
