@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import 'screens/age_gate_screen.dart';
-import 'screens/home_screen.dart';
 import 'screens/lock_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/ads_service.dart';
 import 'services/storage_service.dart';
 import 'state/game_controller.dart';
@@ -106,17 +105,10 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
-    if (!settings.ageConfirmed) {
-      return AgeGateScreen(
-        onPassed: () {
-          AdsService.instance.init();
-          // Rebuild is triggered by confirmAge() notifying listeners.
-        },
-      );
-    }
     if (settings.hasPin && !settings.unlocked) {
       return LockScreen(onUnlocked: () {});
     }
-    return const HomeScreen();
+    // Starts with Screen 1: Splash Screen
+    return const SplashScreen();
   }
 }

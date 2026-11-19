@@ -8,13 +8,16 @@ import '../state/online_controller.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/telegram_call_banner.dart';
 import 'custom_cards_screen.dart';
+import 'game_category_screen.dart';
+import 'game_mode_screen.dart';
 import 'game_screen.dart';
+import 'jenga_game_screen.dart';
 import 'lobby_screen.dart';
-import 'online_entry_screen.dart';
 import 'limits_screen.dart';
+import 'roleplay_game_screen.dart';
 import 'settings_screen.dart';
-import 'setup_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -126,17 +129,18 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 18),
                       ],
 
-                      // 2 Main Mode Cards (Saath Baithe & Long Distance)
+                      // 2 Main Mode Cards (Together & Long Distance)
                       Row(
                         children: <Widget>[
-                          // Saath Baithe (One Phone, Together)
+                          // Together (One Phone, Together)
                           Expanded(
                             child: _buildModeCard(
-                              title: 'Saath Baithe',
+                              title: 'Together',
                               subtitle: 'One Phone,\nTogether',
-                              icon: Icons.weekend_rounded,
+                              icon: Icons.favorite_rounded,
                               isPrimary: true,
-                              onTap: () => _go(context, const SetupScreen()),
+                              badge: 'POPULAR',
+                              onTap: () => _go(context, const GameCategoryScreen(gameMode: AppGameMode.together)),
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -146,8 +150,8 @@ class HomeScreen extends StatelessWidget {
                               title: 'Long Distance',
                               subtitle: online.active
                                   ? 'Room ${online.code}\nTap to Rejoin'
-                                  : 'Two Phones,\nStay Connected',
-                              icon: Icons.favorite_rounded,
+                                  : 'Two Phones,\nVideo Call Sync',
+                              icon: Icons.public_rounded,
                               isPrimary: false,
                               badge: online.active ? 'LIVE' : null,
                               onTap: () {
@@ -159,14 +163,44 @@ class HomeScreen extends StatelessWidget {
                                         : const LobbyScreen(),
                                   );
                                 } else {
-                                  _go(context, const OnlineEntryScreen());
+                                  _go(context, const GameCategoryScreen(gameMode: AppGameMode.longDistance));
                                 }
                               },
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 16),
+
+                      // Jenga (1 to 100) & Roleplay Direct Launchers
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: _buildSmallCategoryCard(
+                              title: 'Jenga 1 to 100',
+                              subtitle: '100 Intimacy Poses',
+                              icon: Icons.view_in_ar_rounded,
+                              color: AppColors.crimson,
+                              onTap: () => _go(context, const JengaGameScreen()),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildSmallCategoryCard(
+                              title: 'Roleplay Stories',
+                              subtitle: 'Erotic Story Acts',
+                              icon: Icons.theater_comedy_rounded,
+                              color: AppColors.violetGlow,
+                              onTap: () => _go(context, const RoleplayGameScreen()),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Telegram Video Call Connect Bar (Step 6)
+                      const TelegramCallBanner(),
+                      const SizedBox(height: 20),
 
                       // Quick Action Row (4 Icons)
                       _buildQuickActionRow(context),
@@ -365,6 +399,68 @@ class HomeScreen extends StatelessWidget {
                     height: 1.35,
                   ),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSmallCategoryCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.panelElevated,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: color.withValues(alpha: 0.4), width: 1.2),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: color, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: AppTheme.heading(13, color: Colors.white, weight: FontWeight.w700),
+                      ),
+                      Text(
+                        subtitle,
+                        style: AppTheme.body(10, color: AppColors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.arrow_forward_ios_rounded, color: color.withValues(alpha: 0.6), size: 12),
               ],
             ),
           ),
