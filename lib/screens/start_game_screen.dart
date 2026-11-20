@@ -57,7 +57,7 @@ class StartGameScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    const SinPlayLogo(height: 38),
+                    const SinPlayLogo(height: 48),
                     Row(
                       children: <Widget>[
                         Container(
@@ -135,26 +135,21 @@ class StartGameScreen extends StatelessWidget {
                         ),
                         child: Column(
                           children: <Widget>[
-                            // Emblem
+                            // Prominent Big Golden Logo on Dark Fantasy Card
                             Container(
-                              padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: AppColors.sinPlayGold,
                                 boxShadow: <BoxShadow>[
                                   BoxShadow(
-                                    color: AppColors.gold.withValues(alpha: 0.5),
-                                    blurRadius: 20,
+                                    color: AppColors.gold.withValues(alpha: 0.35),
+                                    blurRadius: 30,
+                                    spreadRadius: 4,
                                   ),
                                 ],
                               ),
-                              child: const Icon(
-                                Icons.local_fire_department_rounded,
-                                color: AppColors.night,
-                                size: 36,
-                              ),
+                              child: const SinPlayLogo(height: 120),
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 18),
                             Text(
                               'IGNITE YOUR DESIRES',
                               style: AppTheme.heading(22, color: Colors.white, weight: FontWeight.w800).copyWith(
@@ -289,3 +284,4 @@ class StartGameScreen extends StatelessWidget {
     );
   }
 }
+

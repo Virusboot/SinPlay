@@ -722,3 +722,4 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen> {
     );
   }
 }
+

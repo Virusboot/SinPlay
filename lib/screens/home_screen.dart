@@ -43,7 +43,7 @@ class HomeScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    const SinPlayLogo(height: 38),
+                    const SinPlayLogo(height: 48),
                     Row(
                       children: <Widget>[
                         IconButton(

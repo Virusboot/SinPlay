@@ -37,7 +37,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   // SinPlay Logo Emblem
-                  const SinPlayLogo(height: 72),
+                  const SinPlayLogo(height: 110),
                   const SizedBox(height: 18),
 
                   // 18+ Gold Pill Badge

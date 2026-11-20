@@ -106,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen>
                                   ),
                                 ],
                               ),
-                              child: const SinPlayLogo(height: 150),
+                              child: const SinPlayLogo(height: 220),
                             ),
                           );
                         },
@@ -174,3 +174,4 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 }
+

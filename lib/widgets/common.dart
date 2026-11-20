@@ -103,7 +103,7 @@ class _GlowPainter extends CustomPainter {
 
 /// Official SinPlay Logo Widget
 class SinPlayLogo extends StatelessWidget {
-  const SinPlayLogo({super.key, this.height = 42, this.showIconOnly = false});
+  const SinPlayLogo({super.key, this.height = 52, this.showIconOnly = false});
 
   final double height;
   final bool showIconOnly;

@@ -299,3 +299,4 @@ class GameCategoryScreen extends StatelessWidget {
     );
   }
 }
+
