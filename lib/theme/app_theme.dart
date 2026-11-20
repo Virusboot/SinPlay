@@ -60,12 +60,22 @@ class AppColors {
 class AppTheme {
   static String get fontFamily => GoogleFonts.plusJakartaSans().fontFamily!;
 
-  static TextStyle heading(double size, {Color? color, FontWeight? weight}) =>
+  /// Editorial Serif Display Typography for high-end luxury romance titles
+  static TextStyle displayHeading(double size, {Color? color, FontWeight? weight, double? letterSpacing}) =>
+      GoogleFonts.cormorantGaramond(
+        fontSize: size,
+        color: color ?? AppColors.goldSoft,
+        fontWeight: weight ?? FontWeight.w700,
+        letterSpacing: letterSpacing ?? 1.2,
+        height: 1.1,
+      );
+
+  static TextStyle heading(double size, {Color? color, FontWeight? weight, double? letterSpacing}) =>
       GoogleFonts.plusJakartaSans(
         fontSize: size,
         color: color ?? AppColors.textPrimary,
         fontWeight: weight ?? FontWeight.w700,
-        letterSpacing: -0.3,
+        letterSpacing: letterSpacing ?? -0.3,
       );
 
   static TextStyle body(double size, {Color? color, FontWeight? weight, double? height}) =>

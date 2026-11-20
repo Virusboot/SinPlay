@@ -183,99 +183,174 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen> {
                   itemBuilder: (context, index) {
                     final story = kRoleplayStories[index];
                     return Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(22),
-                        onTap: () => _startStory(story),
-                        child: Container(
-                          padding: const EdgeInsets.all(18),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: <Color>[Color(0xFF260D33), Color(0xFF13071C)],
-                            ),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: AppColors.gold.withValues(alpha: 0.45), width: 1.2),
-                            boxShadow: <BoxShadow>[
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.4),
-                                blurRadius: 16,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                      margin: const EdgeInsets.only(bottom: 18),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: AppColors.gold.withValues(alpha: 0.5),
+                            width: 1.4,
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.55),
+                              blurRadius: 20,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: Stack(
                             children: <Widget>[
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: <Widget>[
-                                  Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black26,
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(color: AppColors.goldSoft.withValues(alpha: 0.4)),
-                                    ),
-                                    child: Icon(story.icon, color: AppColors.gold, size: 26),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.crimson.withValues(alpha: 0.2),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: AppColors.crimson, width: 1),
-                                    ),
-                                    child: Text(
-                                      story.badge,
-                                      style: const TextStyle(
-                                        color: AppColors.crimsonBright,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                              // Background Luxury Artwork
+                              Positioned.fill(
+                                child: Image.asset(
+                                  'assets/images/category_roleplay.png',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const SizedBox(),
+                                ),
+                              ),
+                              // Cinematic Vignette Overlay
+                              Positioned.fill(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      stops: const <double>[0.0, 0.4, 0.85, 1.0],
+                                      colors: <Color>[
+                                        Colors.black.withValues(alpha: 0.4),
+                                        const Color(0xFF1B0728).withValues(alpha: 0.85),
+                                        const Color(0xFF0F0418).withValues(alpha: 0.96),
+                                        AppColors.night,
+                                      ],
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
-                              const SizedBox(height: 14),
-                              Text(
-                                story.title,
-                                style: AppTheme.heading(18, color: Colors.white, weight: FontWeight.w800),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                story.tagline,
-                                style: AppTheme.body(12, color: AppColors.goldSoft, weight: FontWeight.w600),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                story.synopsis,
-                                style: AppTheme.body(12, color: AppColors.textMuted, height: 1.4),
-                              ),
-                              const SizedBox(height: 14),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: <Widget>[
-                                  Row(
-                                    children: <Widget>[
-                                      Text(story.char1.avatar, style: const TextStyle(fontSize: 18)),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        story.char1.name,
-                                        style: const TextStyle(fontSize: 11, color: Colors.white70),
-                                      ),
-                                      const Text('  vs  ', style: TextStyle(fontSize: 11, color: AppColors.gold)),
-                                      Text(story.char2.avatar, style: const TextStyle(fontSize: 18)),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        story.char2.name,
-                                        style: const TextStyle(fontSize: 11, color: Colors.white70),
-                                      ),
-                                    ],
+                              // Interactive Content
+                              Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(24),
+                                  onTap: () => _startStory(story),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(20),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: <Widget>[
+                                            Container(
+                                              padding: const EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                color: Colors.black.withValues(alpha: 0.65),
+                                                borderRadius: BorderRadius.circular(16),
+                                                border: Border.all(color: AppColors.goldSoft.withValues(alpha: 0.5)),
+                                              ),
+                                              child: Icon(story.icon, color: AppColors.gold, size: 24),
+                                            ),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.crimson.withValues(alpha: 0.25),
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: AppColors.crimsonBright, width: 1),
+                                              ),
+                                              child: Text(
+                                                story.badge,
+                                                style: const TextStyle(
+                                                  color: AppColors.crimsonBright,
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 0.8,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Text(
+                                          story.title,
+                                          style: AppTheme.displayHeading(20, color: Colors.white, weight: FontWeight.w800),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          story.tagline,
+                                          style: AppTheme.body(12, color: AppColors.goldSoft, weight: FontWeight.w600),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          story.synopsis,
+                                          style: AppTheme.body(12, color: AppColors.textMuted, height: 1.4),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(alpha: 0.4),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(color: Colors.white10),
+                                          ),
+                                          child: Row(
+                                            children: <Widget>[
+                                              Text(story.char1.avatar, style: const TextStyle(fontSize: 16)),
+                                              const SizedBox(width: 4),
+                                              Expanded(
+                                                child: Text(
+                                                  story.char1.name,
+                                                  style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w600),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              const Text(' vs ', style: TextStyle(fontSize: 11, color: AppColors.gold, fontWeight: FontWeight.bold)),
+                                              Text(story.char2.avatar, style: const TextStyle(fontSize: 16)),
+                                              const SizedBox(width: 4),
+                                              Expanded(
+                                                child: Text(
+                                                  story.char2.name,
+                                                  style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w600),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: <Widget>[
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.gold.withValues(alpha: 0.15),
+                                                borderRadius: BorderRadius.circular(14),
+                                                border: Border.all(color: AppColors.gold.withValues(alpha: 0.45)),
+                                              ),
+                                              child: const Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: <Widget>[
+                                                  Text(
+                                                    'Play Story Script',
+                                                    style: TextStyle(
+                                                      color: AppColors.gold,
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 6),
+                                                  Icon(Icons.arrow_forward_rounded, color: AppColors.gold, size: 14),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  const Icon(Icons.arrow_forward_rounded, color: AppColors.gold, size: 18),
-                                ],
+                                ),
                               ),
                             ],
                           ),

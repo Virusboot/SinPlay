@@ -106,78 +106,112 @@ class StartGameScreen extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   child: Column(
                     children: <Widget>[
-                      // Hero Graphic Card
+                      // Hero Graphic Card with Cinematic Background
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: <Color>[
-                              Color(0xFF2A0F3D),
-                              Color(0xFF150A22),
-                              Color(0xFF0F0418),
-                            ],
-                          ),
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(
-                            color: AppColors.gold.withValues(alpha: 0.45),
+                            color: AppColors.gold.withValues(alpha: 0.55),
                             width: 1.5,
                           ),
                           boxShadow: <BoxShadow>[
                             BoxShadow(
-                              color: AppColors.crimson.withValues(alpha: 0.18),
-                              blurRadius: 30,
-                              offset: const Offset(0, 8),
+                              color: AppColors.crimson.withValues(alpha: 0.25),
+                              blurRadius: 36,
+                              offset: const Offset(0, 10),
+                            ),
+                            BoxShadow(
+                              color: AppColors.gold.withValues(alpha: 0.12),
+                              blurRadius: 24,
+                              offset: const Offset(0, -2),
                             ),
                           ],
                         ),
-                        child: Column(
-                          children: <Widget>[
-                            // Prominent Big Golden Logo on Dark Fantasy Card
-                            Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                boxShadow: <BoxShadow>[
-                                  BoxShadow(
-                                    color: AppColors.gold.withValues(alpha: 0.35),
-                                    blurRadius: 30,
-                                    spreadRadius: 4,
-                                  ),
-                                ],
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: Stack(
+                            children: <Widget>[
+                              // 1. Background Image
+                              Positioned.fill(
+                                child: Image.asset(
+                                  'assets/images/mode_together.png',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const SizedBox(),
+                                ),
                               ),
-                              child: const SinPlayLogo(height: 120),
-                            ),
-                            const SizedBox(height: 18),
-                            Text(
-                              'IGNITE YOUR DESIRES',
-                              style: AppTheme.heading(22, color: Colors.white, weight: FontWeight.w800).copyWith(
-                                letterSpacing: 1.5,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'The dark fantasy couples game of erotic truth, daring challenges, 100-block intimacy jenga, and forbidden roleplay stories.',
-                              style: AppTheme.body(13, color: AppColors.textMuted, height: 1.45),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 20),
 
-                            // 4 Pillars Pills
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              alignment: WrapAlignment.center,
-                              children: <Widget>[
-                                _buildFeatureBadge(Icons.auto_stories_rounded, 'Truth & Dare'),
-                                _buildFeatureBadge(Icons.view_in_ar_rounded, '100 Jenga Poses'),
-                                _buildFeatureBadge(Icons.masks_rounded, 'Roleplay Stories'),
-                                _buildFeatureBadge(Icons.video_call_rounded, 'Telegram Calls'),
-                              ],
-                            ),
-                          ],
+                              // 2. Multi-stop Cinematic Overlay
+                              Positioned.fill(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      stops: const <double>[0.0, 0.45, 0.85, 1.0],
+                                      colors: <Color>[
+                                        Colors.black.withValues(alpha: 0.45),
+                                        const Color(0xFF1B0826).withValues(alpha: 0.82),
+                                        const Color(0xFF0F0418).withValues(alpha: 0.96),
+                                        const Color(0xFF08060E),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // 3. Card Content
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+                                child: Column(
+                                  children: <Widget>[
+                                    // Prominent Big Golden Logo
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        boxShadow: <BoxShadow>[
+                                          BoxShadow(
+                                            color: AppColors.gold.withValues(alpha: 0.45),
+                                            blurRadius: 32,
+                                            spreadRadius: 4,
+                                          ),
+                                        ],
+                                      ),
+                                      child: const SinPlayLogo(height: 120),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    Text(
+                                      'IGNITE YOUR DESIRES',
+                                      style: AppTheme.displayHeading(26, color: Colors.white, weight: FontWeight.w800).copyWith(
+                                        letterSpacing: 2.0,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'The luxury dark fantasy couples game of erotic truth, daring challenges, 100-block intimacy jenga, and forbidden roleplay stories.',
+                                      style: AppTheme.body(13, color: AppColors.textMuted, height: 1.45),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 20),
+
+                                    // 4 Pillars Pills
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      alignment: WrapAlignment.center,
+                                      children: <Widget>[
+                                        _buildFeatureBadge(Icons.auto_stories_rounded, 'Truth & Dare'),
+                                        _buildFeatureBadge(Icons.view_in_ar_rounded, '100 Jenga Poses'),
+                                        _buildFeatureBadge(Icons.masks_rounded, 'Roleplay Stories'),
+                                        _buildFeatureBadge(Icons.video_call_rounded, 'Telegram Calls'),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
 

@@ -318,6 +318,256 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
+/// Senior Designer Luxury Image Card (Dribbble Craft)
+/// Combines background imagery, dark vignette overlay, gold rim lighting,
+/// floating micro-badges, and refined typography.
+class LuxuryImageCard extends StatefulWidget {
+  const LuxuryImageCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.description,
+    required this.imagePath,
+    required this.badge,
+    required this.badgeColor,
+    required this.icon,
+    required this.iconColor,
+    required this.onTap,
+    this.actionLabel = 'Play This Mode',
+    this.isComingSoon = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final String description;
+  final String imagePath;
+  final String badge;
+  final Color badgeColor;
+  final IconData icon;
+  final Color iconColor;
+  final VoidCallback onTap;
+  final String actionLabel;
+  final bool isComingSoon;
+
+  @override
+  State<LuxuryImageCard> createState() => _LuxuryImageCardState();
+}
+
+class _LuxuryImageCardState extends State<LuxuryImageCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: _pressed ? 0.98 : 1.0,
+      duration: const Duration(milliseconds: 140),
+      curve: Curves.easeOutCubic,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: widget.badgeColor.withValues(alpha: widget.isComingSoon ? 0.25 : 0.6),
+            width: 1.4,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.6),
+              blurRadius: 22,
+              offset: const Offset(0, 8),
+            ),
+            if (!widget.isComingSoon)
+              BoxShadow(
+                color: widget.badgeColor.withValues(alpha: 0.18),
+                blurRadius: 28,
+                spreadRadius: 1,
+                offset: const Offset(0, 4),
+              ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+          child: Material(
+            color: AppColors.panel,
+            child: InkWell(
+              onTapDown: (_) => setState(() => _pressed = true),
+              onTapUp: (_) => setState(() => _pressed = false),
+              onTapCancel: () => setState(() => _pressed = false),
+              onTap: widget.onTap,
+              child: Stack(
+                children: <Widget>[
+                  // 1. Background Imagery
+                  Positioned.fill(
+                    child: Image.asset(
+                      widget.imagePath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: <Color>[Color(0xFF280F33), Color(0xFF0F0617)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // 2. Cinematic Dark Vignette & Shading Gradient
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const <double>[0.0, 0.35, 0.75, 1.0],
+                          colors: <Color>[
+                            Colors.black.withValues(alpha: 0.35),
+                            Colors.black.withValues(alpha: 0.70),
+                            AppColors.night.withValues(alpha: 0.95),
+                            AppColors.night,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // 3. Card Content & Hierarchy
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        // Top Header Row
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.65),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: widget.iconColor.withValues(alpha: 0.5),
+                                  width: 1.2,
+                                ),
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: widget.iconColor.withValues(alpha: 0.3),
+                                    blurRadius: 12,
+                                  ),
+                                ],
+                              ),
+                              child: Icon(widget.icon, color: widget.iconColor, size: 24),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.65),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: widget.badgeColor, width: 1.2),
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: widget.badgeColor.withValues(alpha: 0.3),
+                                    blurRadius: 10,
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: widget.badgeColor,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    widget.badge,
+                                    style: TextStyle(
+                                      color: widget.badgeColor,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+
+                        // Title
+                        Text(
+                          widget.title,
+                          style: AppTheme.heading(20, color: Colors.white, weight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 3),
+
+                        // Subtitle
+                        Text(
+                          widget.subtitle,
+                          style: AppTheme.body(13, color: AppColors.goldSoft, weight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 8),
+
+                        // Description
+                        Text(
+                          widget.description,
+                          style: AppTheme.body(12, color: AppColors.textMuted, height: 1.45),
+                        ),
+                        const SizedBox(height: 18),
+
+                        // Bottom Action Link
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: <Widget>[
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: widget.badgeColor.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: widget.badgeColor.withValues(alpha: 0.5),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    widget.actionLabel,
+                                    style: TextStyle(
+                                      color: widget.badgeColor,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    Icons.arrow_forward_rounded,
+                                    color: widget.badgeColor,
+                                    size: 15,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Gold status chip / pill for mood, tag, counts.
 class PactBadge extends StatelessWidget {
   const PactBadge(
