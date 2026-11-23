@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
-import '../theme/app_theme.dart';
-import '../widgets/common.dart';
-import '../widgets/telegram_call_banner.dart';
 import 'game_category_screen.dart';
 
 enum AppGameMode {
@@ -13,18 +10,29 @@ enum AppGameMode {
   unknown,
 }
 
-/// Screen 4: Game Mode Select
-/// 1. Together (Local couple on single phone)
-/// 2. Long Distance (Remote couples)
-/// 3. Unknown (Coming Soon)
-class GameModeSelectScreen extends StatelessWidget {
+/// Screen 4: Game Mode Select (Figma Exact Match)
+/// - Background: #F7EEDC (Cream)
+/// - Top wave section: Dark wine gradient (#381022 to #220815)
+/// - 3D Padlock heart graphic overlapping the wave
+/// - Card 1 (Dark Wine): Saath Baithe / Together (hearts sticker)
+/// - Card 2 (Sky Blue): Long Distance (paper plane sticker)
+/// - Card 3 (Blush Pink): Unknown Player (masquerade masks sticker)
+/// - Pill button: "Continue" with diagonal arrow
+class GameModeSelectScreen extends StatefulWidget {
   const GameModeSelectScreen({super.key});
 
-  void _selectMode(BuildContext context, AppGameMode mode) {
+  @override
+  State<GameModeSelectScreen> createState() => _GameModeSelectScreenState();
+}
+
+class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
+  AppGameMode _selectedMode = AppGameMode.together;
+
+  void _onContinue(BuildContext context) {
     final settings = context.read<SettingsController>();
     settings.tap();
 
-    if (mode == AppGameMode.unknown) {
+    if (_selectedMode == AppGameMode.unknown) {
       _showUnknownComingSoonDialog(context);
       return;
     }
@@ -32,7 +40,7 @@ class GameModeSelectScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => GameCategoryScreen(gameMode: mode),
+        builder: (_) => GameCategoryScreen(gameMode: _selectedMode),
       ),
     );
   }
@@ -44,10 +52,10 @@ class GameModeSelectScreen extends StatelessWidget {
       builder: (ctx) {
         return Container(
           decoration: const BoxDecoration(
-            color: AppColors.panelElevated,
+            color: Color(0xFFF7EEDC),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
             border: Border(
-              top: BorderSide(color: AppColors.gold, width: 1.5),
+              top: BorderSide(color: Color(0xFF2E0C1B), width: 1.5),
             ),
           ),
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
@@ -58,45 +66,57 @@ class GameModeSelectScreen extends StatelessWidget {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: const Color(0xFF2E0C1B).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.crimson.withValues(alpha: 0.15),
-                  border: Border.all(color: AppColors.crimson, width: 1.5),
-                ),
-                child: const Icon(
-                  Icons.masks_rounded,
-                  color: AppColors.crimsonBright,
-                  size: 40,
-                ),
+              Image.asset(
+                'assets/images/mode_masks.png',
+                width: 80,
+                height: 80,
+                fit: BoxFit.contain,
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Unknown player • Coming soon',
-                style: AppTheme.heading(17, color: AppColors.textPrimary, weight: FontWeight.w600),
+              const SizedBox(height: 14),
+              const Text(
+                'Unknown Player Matchmaking',
+                style: TextStyle(
+                  color: Color(0xFF220815),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              Text(
-                'Play with an anonymous partner worldwide under the Masquerade Pact with mutual privacy and encrypted live video call rooms.',
-                style: AppTheme.body(13, color: AppColors.textMuted, height: 1.5),
+              const Text(
+                'Meet someone unexpected with live verification and safe anonymous play. Dropping in Edition 2.0!',
+                style: TextStyle(
+                  color: Color(0xFF7A6F62),
+                  fontSize: 13,
+                  height: 1.45,
+                ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 20),
-              const TelegramCallBanner(),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: GlowButton(
-                  label: 'Got it',
-                  secondary: true,
-                  onTap: () => Navigator.pop(ctx),
+              const SizedBox(height: 24),
+              GestureDetector(
+                onTap: () => Navigator.pop(ctx),
+                child: Container(
+                  width: double.infinity,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2E0C1B),
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'Got it',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -108,105 +128,620 @@ class GameModeSelectScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsController>();
+
     return Scaffold(
-      backgroundColor: AppColors.night,
-      body: NightBackground(
-        child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              // Top Bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Row(
-                  children: <Widget>[
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 18),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Select game mode',
-                          style: AppTheme.heading(16, color: AppColors.textPrimary, weight: FontWeight.w600),
-                        ),
-                        Text(
-                          'Step 4 of 6 • Choose your setting',
-                          style: AppTheme.body(12, color: AppColors.textMuted),
-                        ),
-                      ],
-                    ),
+      backgroundColor: const Color(0xFFF7EEDC),
+      body: Stack(
+        children: <Widget>[
+          // Top Curved Wave Background
+          ClipPath(
+            clipper: const _HeaderWaveClipper(),
+            child: Container(
+              height: 380,
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: <Color>[
+                    Color(0xFF381022),
+                    Color(0xFF220815),
                   ],
                 ),
               ),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      // Top Bar: "A LITTLE PLAY. A LOT OF SPARK." & "18+" badge
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          const Text(
+                            'A LITTLE PLAY. A LOT OF SPARK.',
+                            style: TextStyle(
+                              color: Color(0xFFD4AF7A),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 2.0,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
+                                width: 1.0,
+                              ),
+                            ),
+                            child: const Text(
+                              '18+',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
 
-              // Mode Cards List
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                  physics: const BouncingScrollPhysics(),
-                  children: <Widget>[
-                    // Mode 1: Together
-                    LuxuryImageCard(
-                      imagePath: 'assets/images/mode_together.png',
-                      title: 'Together',
-                      subtitle: 'In the same room',
-                      description: 'Pass & play on a single phone. Physical intimacy, gentle whispers, touch, dares, and passionate dice rolls.',
-                      badge: 'Popular',
-                      badgeColor: AppColors.gold,
-                      icon: Icons.favorite_rounded,
-                      iconColor: AppColors.crimson,
-                      actionLabel: 'Play together',
-                      onTap: () => _selectMode(context, AppGameMode.together),
-                    ),
+                      const SizedBox(height: 22),
 
-                    const SizedBox(height: 16),
+                      // Headline: "Good vibes.\nGrown-ups only."
+                      RichText(
+                        text: const TextSpan(
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: 'Good vibes.\n',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 36,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 'Grown-ups only.',
+                              style: TextStyle(
+                                color: Color(0xFFE8D3A7),
+                                fontSize: 36,
+                                fontStyle: FontStyle.italic,
+                                fontFamily: 'serif',
+                                fontWeight: FontWeight.w400,
+                                height: 1.15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
 
-                    // Mode 2: Long Distance
-                    LuxuryImageCard(
-                      imagePath: 'assets/images/mode_long_distance.png',
-                      title: 'Long distance',
-                      subtitle: 'Remote over video',
-                      description: 'Sync your game live across two phones using a private room code. Integrated with Telegram Video Call so you see and hear each other.',
-                      badge: 'Video call',
-                      badgeColor: const Color(0xFF229ED9),
-                      icon: Icons.public_rounded,
-                      iconColor: const Color(0xFF229ED9),
-                      actionLabel: 'Connect remote',
-                      onTap: () => _selectMode(context, AppGameMode.longDistance),
-                    ),
+                      const SizedBox(height: 12),
 
-                    const SizedBox(height: 16),
-
-                    // Mode 3: Unknown
-                    LuxuryImageCard(
-                      imagePath: 'assets/images/mode_unknown.png',
-                      title: 'Unknown player',
-                      subtitle: 'Anonymous match',
-                      description: 'Match anonymously with a mystery player online under the masquerade pact with Telegram video call verification.',
-                      badge: 'Coming soon',
-                      badgeColor: AppColors.textMuted,
-                      icon: Icons.masks_rounded,
-                      iconColor: AppColors.goldSoft,
-                      actionLabel: 'Learn more',
-                      isComingSoon: true,
-                      onTap: () => _selectMode(context, AppGameMode.unknown),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Telegram Banner at bottom
-                    const TelegramCallBanner(),
-                  ],
+                      // Subtitle
+                      Text(
+                        'SinPlay is for adults aged 18 and over.\nLet’s make sure you’re in the right place.',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 13,
+                          height: 1.45,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
+
+          // 3D Padlock Sticker sitting over the curve on the right
+          Positioned(
+            top: 245,
+            right: 18,
+            child: Image.asset(
+              'assets/images/padlock_sticker.png',
+              width: 118,
+              height: 118,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+
+          // Scrollable Mode Cards (Cream Section)
+          Positioned.fill(
+            top: 365,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                children: <Widget>[
+                  // Card 1: Saath Baithe (Together)
+                  _buildTogetherCard(
+                    isSelected: _selectedMode == AppGameMode.together,
+                    onTap: () {
+                      settings.tap();
+                      setState(() => _selectedMode = AppGameMode.together);
+                    },
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Card 2: Long Distance
+                  _buildLongDistanceCard(
+                    isSelected: _selectedMode == AppGameMode.longDistance,
+                    onTap: () {
+                      settings.tap();
+                      setState(() => _selectedMode = AppGameMode.longDistance);
+                    },
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Card 3: Unknown Player (Coming Soon)
+                  _buildUnknownCard(
+                    isSelected: _selectedMode == AppGameMode.unknown,
+                    onTap: () {
+                      settings.tap();
+                      setState(() => _selectedMode = AppGameMode.unknown);
+                    },
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Continue Pill Button
+                  GestureDetector(
+                    onTap: () => _onContinue(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 64,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2E0C1B),
+                        borderRadius: BorderRadius.circular(32),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          const SizedBox(width: 18),
+                          const Expanded(
+                            child: Text(
+                              'Continue',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFEAD8B1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(
+                              child: CustomPaint(
+                                size: Size(20, 20),
+                                painter: _ArrowDarkPainter(
+                                  color: Color(0xFF351020),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Footer Notice
+                  const Center(
+                    child: Text(
+                      'Choose your people. Make your own rules.',
+                      style: TextStyle(
+                        color: Color(0xFF8A7E72),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTogetherCard({
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 148,
+        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2B0C1A),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isSelected ? const Color(0xFFE8D3A7) : Colors.transparent,
+            width: 1.5,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: <Widget>[
+            // Content
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                const Text(
+                  'SAATH BAITHE',
+                  style: TextStyle(
+                    color: Color(0xFFE8D3A7),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                const Text(
+                  'Same room.\nShared energy.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                  ),
+                ),
+                Text(
+                  '2–6 players • One device',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+
+            // Checkmark Badge when active
+            if (isSelected)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFEAD8B1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: CustomPaint(
+                      size: Size(14, 14),
+                      painter: _CheckmarkDarkPainter(
+                        color: Color(0xFF351020),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+            // 3D Interlocking Hearts Sticker
+            Positioned(
+              right: 8,
+              bottom: 8,
+              child: Image.asset(
+                'assets/images/mode_hearts.png',
+                width: 104,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
+  Widget _buildLongDistanceCard({
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 148,
+        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFD7E7F2),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF3A698F) : Colors.transparent,
+            width: 1.5,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: <Widget>[
+            // Content
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  'LONG DISTANCE',
+                  style: TextStyle(
+                    color: Color(0xFF436785),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                Text(
+                  'Miles apart.\nStill connected.',
+                  style: TextStyle(
+                    color: Color(0xFF1B2A38),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                  ),
+                ),
+                Text(
+                  '2 players • Video call',
+                  style: TextStyle(
+                    color: Color(0xFF56748D),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+
+            // Checkmark Badge when active
+            if (isSelected)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF2E0C1B),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: CustomPaint(
+                      size: Size(14, 14),
+                      painter: _CheckmarkDarkPainter(
+                        color: Color(0xFFF7EEDC),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+            // 3D Paper Plane Sticker
+            Positioned(
+              right: 6,
+              bottom: 10,
+              child: Image.asset(
+                'assets/images/mode_plane.png',
+                width: 98,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUnknownCard({
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 130,
+        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0D2DA),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF2E0C1B) : Colors.transparent,
+            width: 1.5,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: <Widget>[
+            // Content
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  'Unknown Player',
+                  style: TextStyle(
+                    color: Color(0xFF351020),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'Meet someone unexpected.',
+                  style: TextStyle(
+                    color: Color(0xFF6B4254),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                Text(
+                  'COMING SOON',
+                  style: TextStyle(
+                    color: Color(0xFF351020),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ],
+            ),
+
+            // 3D Masquerade Masks Sticker
+            Positioned(
+              right: 12,
+              bottom: 8,
+              child: Image.asset(
+                'assets/images/mode_masks.png',
+                width: 86,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
+/// Header wave clipper
+class _HeaderWaveClipper extends CustomClipper<Path> {
+  const _HeaderWaveClipper();
+
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height * 0.94);
+
+    path.cubicTo(
+      size.width * 0.40,
+      size.height * 1.05,
+      size.width * 0.68,
+      size.height * 0.96,
+      size.width,
+      size.height * 0.46,
+    );
+
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+/// Exact vector painter for Action icon (1).svg (Checkmark):
+/// <svg width="16" height="16" viewBox="0 0 16 16" fill="none" ...>
+/// <path d="M4 8.00001L6.66667 10.6667L12 5.33334" stroke-width="1.8" .../>
+class _CheckmarkDarkPainter extends CustomPainter {
+  const _CheckmarkDarkPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 16.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(4 * scale, 8 * scale)
+      ..lineTo(6.66667 * scale, 10.6667 * scale)
+      ..lineTo(12 * scale, 5.33334 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CheckmarkDarkPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Action icon (2).svg (Diagonal Arrow):
+/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
+/// <path d="M5.5 16.5L16.5 5.5M16.5 16.5V5.5H5.5" stroke-width="1.8" .../>
+class _ArrowDarkPainter extends CustomPainter {
+  const _ArrowDarkPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 22.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(5.5 * scale, 16.5 * scale)
+      ..lineTo(16.5 * scale, 5.5 * scale)
+      ..moveTo(16.5 * scale, 16.5 * scale)
+      ..lineTo(16.5 * scale, 5.5 * scale)
+      ..lineTo(5.5 * scale, 5.5 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArrowDarkPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
