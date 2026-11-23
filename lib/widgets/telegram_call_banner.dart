@@ -228,52 +228,58 @@ class _TelegramCallBannerState extends State<TelegramCallBanner> {
     }
 
     return GlassPanel(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      borderColor: const Color(0xFF229ED9).withValues(alpha: 0.4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      borderColor: AppColors.hairline,
       child: Row(
         children: <Widget>[
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF229ED9).withValues(alpha: 0.2),
+              color: const Color(0xFF229ED9).withValues(alpha: 0.15),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF229ED9), width: 1.2),
+              border: Border.all(color: const Color(0xFF229ED9).withValues(alpha: 0.4), width: 1.0),
             ),
             child: const Icon(
               Icons.send_rounded,
               color: Color(0xFF229ED9),
-              size: 20,
+              size: 18,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Text(
-                      'Video Call on Telegram',
-                      style: AppTheme.heading(14, color: Colors.white),
+                    Flexible(
+                      child: Text(
+                        'Telegram call',
+                        style: AppTheme.heading(13, color: AppColors.textPrimary, weight: FontWeight.w600),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                       decoration: BoxDecoration(
-                        color: AppColors.crimson,
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppColors.panelElevated,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.hairline),
                       ),
                       child: const Text(
-                        'LIVE',
-                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white),
+                        'Live',
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.gold),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Launch video call to see and hear your partner while playing!',
+                  'Play live over video call with your partner',
                   style: AppTheme.body(11, color: AppColors.textMuted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

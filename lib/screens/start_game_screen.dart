@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
-import '../theme/app_theme.dart';
-import '../widgets/common.dart';
 import 'age_gate_screen.dart';
-import 'custom_cards_screen.dart';
 import 'game_mode_screen.dart';
-import 'limits_screen.dart';
 import 'settings_screen.dart';
 
-/// Screen 2: Start The Game Welcome Landing Screen
+/// Screen 2: Luxury Landing / Onboarding Screen
+/// Matches the reference design pixel-for-pixel:
+/// - Background: linear-gradient(90deg, #461328 0%, #1B0912 100%)
+/// - Headline: "Less scrolling.\nMore connection."
+/// - Center: Concentric rings + 3D dice & romance stickers
+/// - Button: Pill button with diagonal action arrow icon
 class StartGameScreen extends StatelessWidget {
   const StartGameScreen({super.key});
 
@@ -43,262 +44,280 @@ class StartGameScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsController>();
+    final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: AppColors.night,
-      body: NightBackground(
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          // Exact CSS gradient: linear-gradient(90deg, #461328 0%, #1B0912 100%)
+          gradient: LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: <Color>[
+              Color(0xFF461328),
+              Color(0xFF1B0912),
+            ],
+          ),
+        ),
         child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              // Top Bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 16, 8),
-                child: Row(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Top Bar: "A LITTLE PLAY. A LOT OF SPARK." & 18+ Badge
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    const SinPlayLogo(height: 48),
-                    Row(
-                      children: <Widget>[
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.panelElevated,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              const Icon(Icons.stars_rounded, color: AppColors.gold, size: 14),
-                              const SizedBox(width: 4),
-                              Text(
-                                'EDITION 1.0',
-                                style: AppTheme.heading(10, color: AppColors.goldSoft),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(
-                            Icons.settings_outlined,
-                            color: AppColors.goldSoft,
-                            size: 22,
-                          ),
-                          tooltip: 'Settings',
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-                            );
-                          },
-                        ),
-                      ],
+                    const Text(
+                      'A LITTLE PLAY. A LOT OF SPARK.',
+                      style: TextStyle(
+                        color: Color(0xFFD4AF7A),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 2.2,
+                      ),
                     ),
-                  ],
-                ),
-              ),
-
-              // Main Body Content
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    children: <Widget>[
-                      // Hero Graphic Card with Cinematic Background
-                      Container(
-                        width: double.infinity,
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SettingsScreen(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: AppColors.hairline,
+                            color: Colors.white.withValues(alpha: 0.25),
                             width: 1.0,
                           ),
-                          boxShadow: const <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.black38,
-                              blurRadius: 16,
-                              offset: Offset(0, 6),
-                            ),
-                          ],
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Stack(
-                            children: <Widget>[
-                              // 1. Background Image
-                              Positioned.fill(
-                                child: Image.asset(
-                                  'assets/images/mode_together.png',
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox(),
-                                ),
-                              ),
-
-                              // 2. Multi-stop Cinematic Overlay
-                              Positioned.fill(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      stops: const <double>[0.0, 0.45, 0.85, 1.0],
-                                      colors: <Color>[
-                                        Colors.black.withValues(alpha: 0.35),
-                                        const Color(0xFF15101C).withValues(alpha: 0.85),
-                                        const Color(0xFF0F0D15).withValues(alpha: 0.96),
-                                        AppColors.night,
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-
-                              // 3. Card Content
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-                                child: Column(
-                                  children: <Widget>[
-                                    const SinPlayLogo(height: 96),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      'Ignite your connection',
-                                      style: AppTheme.displayHeading(24, weight: FontWeight.w600),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'A private game of honest confessions, tactile challenges, and scripted romance for two.',
-                                      style: AppTheme.body(13, color: AppColors.textMuted, height: 1.45),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(height: 18),
-
-                                    // 4 Pillars Pills
-                                    Wrap(
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      alignment: WrapAlignment.center,
-                                      children: <Widget>[
-                                        _buildFeatureBadge(Icons.auto_stories_rounded, 'Truth & Dare'),
-                                        _buildFeatureBadge(Icons.view_in_ar_rounded, '100 Jenga poses'),
-                                        _buildFeatureBadge(Icons.masks_rounded, 'Roleplay stories'),
-                                        _buildFeatureBadge(Icons.video_call_rounded, 'Telegram calls'),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                        child: const Text(
+                          '18+',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
                           ),
                         ),
                       ),
+                    ),
+                  ],
+                ),
 
-                      const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-                      // Step 2 Core Button: Start game
-                      SizedBox(
-                        width: double.infinity,
-                        child: GlowButton(
-                          label: 'Start game',
-                          icon: Icons.play_arrow_rounded,
-                          onTap: () => _onStartPressed(context),
+                // Headline: "Less scrolling.\nMore connection."
+                RichText(
+                  text: const TextSpan(
+                    children: <TextSpan>[
+                      TextSpan(
+                        text: 'Less scrolling.\n',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 38,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                          letterSpacing: -0.5,
                         ),
                       ),
-
-                      const SizedBox(height: 12),
-
-                      // Quick Settings & Customization
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: GlowButton(
-                              label: 'Limits & vetoes',
-                              icon: Icons.shield_outlined,
-                              secondary: true,
-                              compact: true,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(builder: (_) => const LimitsScreen()),
-                                );
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: GlowButton(
-                              label: 'Custom cards',
-                              icon: Icons.edit_note_rounded,
-                              secondary: true,
-                              compact: true,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(builder: (_) => const CustomCardsScreen()),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // Discreet Privacy / PIN Protection Notice
-                      GlassPanel(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        child: Row(
-                          children: <Widget>[
-                            Icon(
-                              settings.hasPin ? Icons.lock_rounded : Icons.lock_open_rounded,
-                              color: settings.hasPin ? AppColors.gold : AppColors.textDim,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                settings.hasPin
-                                    ? 'Discreet PIN Lock Active • Auto-locks on exit'
-                                    : 'Set a secret PIN in Settings to lock SinPlay from prying eyes',
-                                style: AppTheme.body(11, color: AppColors.textMuted),
-                              ),
-                            ),
-                          ],
+                      TextSpan(
+                        text: 'More connection.',
+                        style: TextStyle(
+                          color: Color(0xFFE8D3A7),
+                          fontSize: 38,
+                          fontStyle: FontStyle.italic,
+                          fontFamily: 'serif',
+                          fontWeight: FontWeight.w400,
+                          height: 1.15,
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+
+                const Spacer(flex: 1),
+
+                // Center Illustration with Concentric Orbital Hairline Rings
+                Center(
+                  child: CustomPaint(
+                    painter: const _ConcentricRingsPainter(),
+                    child: SizedBox(
+                      width: 320,
+                      height: screenHeight < 700 ? 230 : 280,
+                      child: Center(
+                        child: Image.asset(
+                          'assets/images/onboarding_dice.png',
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const Spacer(flex: 1),
+
+                // Description
+                Text(
+                  'Break the ice, take a chance, and make tonight a story worth telling.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 15,
+                    height: 1.45,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Mode pill label
+                Text(
+                  'TOGETHER OR MILES APART',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.8,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Big Pill CTA Button: "Start Game" with diagonal Action Icon
+                GestureDetector(
+                  onTap: () => _onStartPressed(context),
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    height: 64,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAD8B1),
+                      borderRadius: BorderRadius.circular(32),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.3),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        const SizedBox(width: 18),
+                        const Expanded(
+                          child: Text(
+                            'Start Game',
+                            style: TextStyle(
+                              color: Color(0xFF1B0912),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          width: 46,
+                          height: 46,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF1B0912),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: CustomPaint(
+                              size: Size(20, 20),
+                              painter: _ActionArrowPainter(
+                                color: Color(0xFFEAD8B1),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Footer Notice
+                Center(
+                  child: Text(
+                    'By continuing, you agree to our Terms & Privacy.',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.45),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-
-  Widget _buildFeatureBadge(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppColors.panelElevated,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(icon, color: AppColors.goldSoft, size: 14),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w500),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
+/// Custom painter for the concentric orbital background rings
+class _ConcentricRingsPainter extends CustomPainter {
+  const _ConcentricRingsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * 0.5, size.height * 0.5);
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.045)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    // Draw concentric circles
+    canvas.drawCircle(center, 70, paint);
+    canvas.drawCircle(center, 110, paint);
+    canvas.drawCircle(center, 150, paint);
+    canvas.drawCircle(center, 190, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Exact vector painter for the user's Action icon.svg:
+/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
+/// <path d="M5.5 16.5L16.5 5.5M16.5 16.5V5.5H5.5" stroke-width="1.8" .../>
+class _ActionArrowPainter extends CustomPainter {
+  const _ActionArrowPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 22.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(5.5 * scale, 16.5 * scale)
+      ..lineTo(16.5 * scale, 5.5 * scale)
+      ..moveTo(16.5 * scale, 16.5 * scale)
+      ..lineTo(16.5 * scale, 5.5 * scale)
+      ..lineTo(5.5 * scale, 5.5 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ActionArrowPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
