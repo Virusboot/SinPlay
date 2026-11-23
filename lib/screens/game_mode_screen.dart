@@ -258,11 +258,11 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                 // 3D Padlock Sticker sitting over the curve on the right
                 Positioned(
                   bottom: 6,
-                  right: 18,
+                  right: 22,
                   child: Image.asset(
                     'assets/images/padlock_sticker.png',
-                    width: 108,
-                    height: 108,
+                    width: 76,
+                    height: 86,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                   ),
@@ -274,6 +274,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   // Card 1: Saath Baithe (Together)
                   _buildTogetherCard(
@@ -392,8 +393,9 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 160,
-        padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 140),
+        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
         decoration: BoxDecoration(
           color: const Color(0xFF2B0C1A),
           borderRadius: BorderRadius.circular(22),
@@ -411,55 +413,71 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
         ),
         child: Stack(
           children: <Widget>[
-            // Content
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                const Text(
-                  'SAATH BAITHE',
-                  style: TextStyle(
-                    color: Color(0xFFE8D3A7),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'SAATH BAITHE',
+                        style: TextStyle(
+                          color: Color(0xFFE8D3A7),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Same room.\nShared energy.',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        '2–6 players • One device',
+                        style: TextStyle(
+                          color: Color(0xFFD4AF7A),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const Text(
-                  'Same room.\nShared energy.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                  ),
-                ),
-                Text(
-                  '2–6 players • One device',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                  ),
+                const SizedBox(width: 8),
+                Image.asset(
+                  'assets/images/mode_hearts.png',
+                  width: 96,
+                  height: 84,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
                 ),
               ],
             ),
 
-            // Checkmark Badge when active
             if (isSelected)
               Positioned(
                 top: 0,
                 right: 0,
                 child: Container(
-                  width: 26,
-                  height: 26,
+                  width: 24,
+                  height: 24,
                   decoration: const BoxDecoration(
                     color: Color(0xFFEAD8B1),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: CustomPaint(
-                      size: Size(14, 14),
+                      size: Size(13, 13),
                       painter: _CheckmarkDarkPainter(
                         color: Color(0xFF351020),
                       ),
@@ -467,18 +485,6 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                   ),
                 ),
               ),
-
-            // 3D Interlocking Hearts Sticker
-            Positioned(
-              right: 8,
-              bottom: 8,
-              child: Image.asset(
-                'assets/images/mode_hearts.png',
-                width: 104,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
           ],
         ),
       ),
@@ -494,8 +500,9 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 160,
-        padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 140),
+        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
         decoration: BoxDecoration(
           color: const Color(0xFFD7E7F2),
           borderRadius: BorderRadius.circular(22),
@@ -513,55 +520,71 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
         ),
         child: Stack(
           children: <Widget>[
-            // Content
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Text(
-                  'LONG DISTANCE',
-                  style: TextStyle(
-                    color: Color(0xFF436785),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'LONG DISTANCE',
+                        style: TextStyle(
+                          color: Color(0xFF436785),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Miles apart.\nStill connected.',
+                        style: TextStyle(
+                          color: Color(0xFF1B2A38),
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        '2 players • Video call',
+                        style: TextStyle(
+                          color: Color(0xFF56748D),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  'Miles apart.\nStill connected.',
-                  style: TextStyle(
-                    color: Color(0xFF1B2A38),
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                  ),
-                ),
-                Text(
-                  '2 players • Video call',
-                  style: TextStyle(
-                    color: Color(0xFF56748D),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                  ),
+                const SizedBox(width: 8),
+                Image.asset(
+                  'assets/images/mode_plane.png',
+                  width: 92,
+                  height: 84,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
                 ),
               ],
             ),
 
-            // Checkmark Badge when active
             if (isSelected)
               Positioned(
                 top: 0,
                 right: 0,
                 child: Container(
-                  width: 26,
-                  height: 26,
+                  width: 24,
+                  height: 24,
                   decoration: const BoxDecoration(
                     color: Color(0xFF2E0C1B),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: CustomPaint(
-                      size: Size(14, 14),
+                      size: Size(13, 13),
                       painter: _CheckmarkDarkPainter(
                         color: Color(0xFFF7EEDC),
                       ),
@@ -569,18 +592,6 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                   ),
                 ),
               ),
-
-            // 3D Paper Plane Sticker
-            Positioned(
-              right: 6,
-              bottom: 10,
-              child: Image.asset(
-                'assets/images/mode_plane.png',
-                width: 98,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
           ],
         ),
       ),
@@ -596,8 +607,9 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 142,
-        padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 130),
+        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
         decoration: BoxDecoration(
           color: const Color(0xFFF0D2DA),
           borderRadius: BorderRadius.circular(22),
@@ -615,49 +627,54 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
         ),
         child: Stack(
           children: <Widget>[
-            // Content
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Text(
-                  'Unknown Player',
-                  style: TextStyle(
-                    color: Color(0xFF351020),
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'Unknown Player',
+                        style: TextStyle(
+                          color: Color(0xFF351020),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Meet someone unexpected.',
+                        style: TextStyle(
+                          color: Color(0xFF6B4254),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'COMING SOON',
+                        style: TextStyle(
+                          color: Color(0xFF351020),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  'Meet someone unexpected.',
-                  style: TextStyle(
-                    color: Color(0xFF6B4254),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                Text(
-                  'COMING SOON',
-                  style: TextStyle(
-                    color: Color(0xFF351020),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.0,
-                  ),
+                const SizedBox(width: 8),
+                Image.asset(
+                  'assets/images/mode_masks.png',
+                  width: 80,
+                  height: 68,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
                 ),
               ],
-            ),
-
-            // 3D Masquerade Masks Sticker
-            Positioned(
-              right: 12,
-              bottom: 8,
-              child: Image.asset(
-                'assets/images/mode_masks.png',
-                width: 86,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
             ),
           ],
         ),

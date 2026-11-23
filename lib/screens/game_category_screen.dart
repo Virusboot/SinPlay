@@ -226,11 +226,11 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                 // 3D Padlock Sticker sitting over the curve on the right
                 Positioned(
                   bottom: 6,
-                  right: 18,
+                  right: 22,
                   child: Image.asset(
                     'assets/images/padlock_sticker.png',
-                    width: 108,
-                    height: 108,
+                    width: 76,
+                    height: 86,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                   ),
@@ -242,6 +242,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   // Card 1: Truth & Dare (Rose)
                   _buildTruthDareCard(
@@ -379,8 +380,9 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 160,
-        padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 140),
+        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
         decoration: BoxDecoration(
           color: const Color(0xFFF0BDCA),
           borderRadius: BorderRadius.circular(22),
@@ -398,55 +400,76 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
         ),
         child: Stack(
           children: <Widget>[
-            // Content
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // Row with Left Text and Right Sticker
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Text(
-                  'THE ICEBREAKER',
-                  style: TextStyle(
-                    color: Color(0xFF6B3B4C),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'THE ICEBREAKER',
+                        style: TextStyle(
+                          color: Color(0xFF6B3B4C),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Truth & Dare',
+                        style: TextStyle(
+                          color: Color(0xFF351020),
+                          fontSize: 27,
+                          fontFamily: 'serif',
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'Honest answers.\nBold little dares.',
+                        style: TextStyle(
+                          color: Color(0xFF5A2C3C),
+                          fontSize: 12,
+                          height: 1.3,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  'Truth & Dare',
-                  style: TextStyle(
-                    color: Color(0xFF351020),
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  'Honest answers.\nBold little dares.',
-                  style: TextStyle(
-                    color: Color(0xFF5A2C3C),
-                    fontSize: 12.5,
-                    height: 1.35,
-                    fontWeight: FontWeight.w400,
-                  ),
+                const SizedBox(width: 8),
+                Image.asset(
+                  'assets/images/category_dice.png',
+                  width: 92,
+                  height: 92,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
                 ),
               ],
             ),
 
-            // Checkmark Badge when active
+            // Checkmark Badge on top right
             if (isSelected)
               Positioned(
                 top: 0,
                 right: 0,
                 child: Container(
-                  width: 26,
-                  height: 26,
+                  width: 24,
+                  height: 24,
                   decoration: const BoxDecoration(
                     color: Color(0xFF351020),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: CustomPaint(
-                      size: Size(14, 14),
+                      size: Size(13, 13),
                       painter: _CheckmarkCreamPainter(
                         color: Color(0xFFF7EEDC),
                       ),
@@ -454,18 +477,6 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                   ),
                 ),
               ),
-
-            // 3D Dice Sticker
-            Positioned(
-              right: 8,
-              bottom: 6,
-              child: Image.asset(
-                'assets/images/category_dice.png',
-                width: 95,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
           ],
         ),
       ),
@@ -481,8 +492,9 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 160,
-        padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 140),
+        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
         decoration: BoxDecoration(
           color: const Color(0xFFE2E6B1),
           borderRadius: BorderRadius.circular(22),
@@ -500,54 +512,73 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
         ),
         child: Stack(
           children: <Widget>[
-            // Content
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Text(
-                  'A LITTLE SUSPENSE',
-                  style: TextStyle(
-                    color: Color(0xFF5E6437),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'A LITTLE SUSPENSE',
+                        style: TextStyle(
+                          color: Color(0xFF5E6437),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Jenga Challenge',
+                        style: TextStyle(
+                          color: Color(0xFF351020),
+                          fontSize: 27,
+                          fontFamily: 'serif',
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'Every number has a twist.',
+                        style: TextStyle(
+                          color: Color(0xFF52582B),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  'Jenga Challenge',
-                  style: TextStyle(
-                    color: Color(0xFF351020),
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  'Every number has a twist.',
-                  style: TextStyle(
-                    color: Color(0xFF52582B),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w400,
-                  ),
+                const SizedBox(width: 8),
+                Image.asset(
+                  'assets/images/category_jenga_tower.png',
+                  width: 65,
+                  height: 98,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
                 ),
               ],
             ),
 
-            // Checkmark Badge when active
             if (isSelected)
               Positioned(
                 top: 0,
                 right: 0,
                 child: Container(
-                  width: 26,
-                  height: 26,
+                  width: 24,
+                  height: 24,
                   decoration: const BoxDecoration(
                     color: Color(0xFF351020),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: CustomPaint(
-                      size: Size(14, 14),
+                      size: Size(13, 13),
                       painter: _CheckmarkCreamPainter(
                         color: Color(0xFFF7EEDC),
                       ),
@@ -555,18 +586,6 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                   ),
                 ),
               ),
-
-            // 3D Jenga Tower Sticker
-            Positioned(
-              right: 14,
-              bottom: 6,
-              child: Image.asset(
-                'assets/images/category_jenga_tower.png',
-                width: 78,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
           ],
         ),
       ),
@@ -582,8 +601,9 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 160,
-        padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 140),
+        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
         decoration: BoxDecoration(
           color: const Color(0xFFE0D8ED),
           borderRadius: BorderRadius.circular(22),
@@ -601,54 +621,73 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
         ),
         child: Stack(
           children: <Widget>[
-            // Content
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Text(
-                  'LET IMAGINATION LEAD',
-                  style: TextStyle(
-                    color: Color(0xFF574A6E),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'LET IMAGINATION LEAD',
+                        style: TextStyle(
+                          color: Color(0xFF574A6E),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Roleplay',
+                        style: TextStyle(
+                          color: Color(0xFF351020),
+                          fontSize: 27,
+                          fontFamily: 'serif',
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'New characters. Your story.',
+                        style: TextStyle(
+                          color: Color(0xFF4A3C63),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  'Roleplay',
-                  style: TextStyle(
-                    color: Color(0xFF351020),
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  'New characters. Your story.',
-                  style: TextStyle(
-                    color: Color(0xFF4A3C63),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w400,
-                  ),
+                const SizedBox(width: 8),
+                Image.asset(
+                  'assets/images/mode_masks.png',
+                  width: 85,
+                  height: 72,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
                 ),
               ],
             ),
 
-            // Checkmark Badge when active
             if (isSelected)
               Positioned(
                 top: 0,
                 right: 0,
                 child: Container(
-                  width: 26,
-                  height: 26,
+                  width: 24,
+                  height: 24,
                   decoration: const BoxDecoration(
                     color: Color(0xFF351020),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
                     child: CustomPaint(
-                      size: Size(14, 14),
+                      size: Size(13, 13),
                       painter: _CheckmarkCreamPainter(
                         color: Color(0xFFF7EEDC),
                       ),
@@ -656,18 +695,6 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                   ),
                 ),
               ),
-
-            // 3D Masquerade Masks Sticker
-            Positioned(
-              right: 10,
-              bottom: 8,
-              child: Image.asset(
-                'assets/images/category_masks.png',
-                width: 90,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
           ],
         ),
       ),

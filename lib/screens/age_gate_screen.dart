@@ -189,11 +189,11 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                 // 3D Padlock Sticker sitting over the curve on the right
                 Positioned(
                   bottom: 6,
-                  right: 18,
+                  right: 22,
                   child: Image.asset(
                     'assets/images/padlock_sticker.png',
-                    width: 108,
-                    height: 108,
+                    width: 76,
+                    height: 86,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                   ),
