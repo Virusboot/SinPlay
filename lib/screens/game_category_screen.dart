@@ -100,138 +100,147 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7EEDC),
-      body: Stack(
-        children: <Widget>[
-          // Top Curved Wave Background
-          ClipPath(
-            clipper: const _HeaderWaveClipper(),
-            child: Container(
-              height: 380,
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: <Color>[
-                    Color(0xFF381022),
-                    Color(0xFF220815),
-                  ],
-                ),
-              ),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      // Top Bar: "A LITTLE PLAY. A LOT OF SPARK." & "18+" badge
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          const Text(
-                            'A LITTLE PLAY. A LOT OF SPARK.',
-                            style: TextStyle(
-                              color: Color(0xFFD4AF7A),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 2.0,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.25),
-                                width: 1.0,
-                              ),
-                            ),
-                            child: const Text(
-                              '18+',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
+      body: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            // Top Curved Wave Background + Padlock 3D Sticker
+            Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                ClipPath(
+                  clipper: const _HeaderWaveClipper(),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: <Color>[
+                          Color(0xFF381022),
+                          Color(0xFF220815),
                         ],
                       ),
+                    ),
+                    child: SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 46),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            // Top Bar: "A LITTLE PLAY. A LOT OF SPARK." & "18+" badge
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                const Expanded(
+                                  child: Text(
+                                    'A LITTLE PLAY. A LOT OF SPARK.',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Color(0xFFD4AF7A),
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.4,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(alpha: 0.25),
+                                      width: 1.0,
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    '18+',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
 
-                      const SizedBox(height: 22),
+                            const SizedBox(height: 20),
 
-                      // Headline: "Pick your\nkind of fun."
-                      RichText(
-                        text: const TextSpan(
-                          children: <TextSpan>[
-                            TextSpan(
-                              text: 'Pick your\n',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 36,
-                                fontWeight: FontWeight.w800,
-                                height: 1.15,
-                                letterSpacing: -0.5,
+                            // Headline: "Pick your\nkind of fun."
+                            RichText(
+                              text: const TextSpan(
+                                children: <TextSpan>[
+                                  TextSpan(
+                                    text: 'Pick your\n',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 34,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.15,
+                                      letterSpacing: -0.5,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: 'kind of fun.',
+                                    style: TextStyle(
+                                      color: Color(0xFFE8D3A7),
+                                      fontSize: 34,
+                                      fontStyle: FontStyle.italic,
+                                      fontFamily: 'serif',
+                                      fontWeight: FontWeight.w400,
+                                      height: 1.15,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            TextSpan(
-                              text: 'kind of fun.',
+
+                            const SizedBox(height: 12),
+
+                            // Subtitle
+                            Text(
+                              'One night. So many possibilities.',
                               style: TextStyle(
-                                color: Color(0xFFE8D3A7),
-                                fontSize: 36,
-                                fontStyle: FontStyle.italic,
-                                fontFamily: 'serif',
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontSize: 13.5,
+                                height: 1.45,
                                 fontWeight: FontWeight.w400,
-                                height: 1.15,
                               ),
                             ),
                           ],
                         ),
                       ),
-
-                      const SizedBox(height: 12),
-
-                      // Subtitle
-                      Text(
-                        'One night. So many possibilities.',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 13.5,
-                          height: 1.45,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ),
 
-          // 3D Padlock Sticker sitting over the curve on the right
-          Positioned(
-            top: 245,
-            right: 18,
-            child: Image.asset(
-              'assets/images/padlock_sticker.png',
-              width: 118,
-              height: 118,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
+                // 3D Padlock Sticker sitting over the curve on the right
+                Positioned(
+                  bottom: 6,
+                  right: 18,
+                  child: Image.asset(
+                    'assets/images/padlock_sticker.png',
+                    width: 108,
+                    height: 108,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                  ),
+                ),
+              ],
             ),
-          ),
 
-          // Scrollable Category Cards (Cream Section)
-          Positioned.fill(
-            top: 365,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-              physics: const BouncingScrollPhysics(),
+            // Scrollable Category Cards (Cream Section)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
               child: Column(
                 children: <Widget>[
                   // Card 1: Truth & Dare (Rose)
@@ -355,8 +364,8 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -370,8 +379,8 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 146,
-        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        height: 160,
+        padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
         decoration: BoxDecoration(
           color: const Color(0xFFF0BDCA),
           borderRadius: BorderRadius.circular(22),
@@ -472,8 +481,8 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 146,
-        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        height: 160,
+        padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
         decoration: BoxDecoration(
           color: const Color(0xFFE2E6B1),
           borderRadius: BorderRadius.circular(22),
@@ -573,8 +582,8 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 146,
-        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        height: 160,
+        padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
         decoration: BoxDecoration(
           color: const Color(0xFFE0D8ED),
           borderRadius: BorderRadius.circular(22),
@@ -673,15 +682,15 @@ class _HeaderWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
-    path.lineTo(0, size.height * 0.94);
+    path.lineTo(0, size.height - 24);
 
     path.cubicTo(
-      size.width * 0.40,
-      size.height * 1.05,
-      size.width * 0.68,
-      size.height * 0.96,
+      size.width * 0.36,
+      size.height,
+      size.width * 0.65,
+      size.height - 10,
       size.width,
-      size.height * 0.46,
+      size.height - 76,
     );
 
     path.lineTo(size.width, 0);
