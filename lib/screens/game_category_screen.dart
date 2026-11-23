@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
-import '../theme/app_theme.dart';
-import '../widgets/common.dart';
-import '../widgets/telegram_call_banner.dart';
 import 'game_mode_screen.dart';
 import 'jenga_game_screen.dart';
 import 'online_entry_screen.dart';
@@ -17,12 +14,15 @@ enum GameCategory {
   roleplay,
 }
 
-/// Screen 5: Game Category Select
-/// 1. Truth & Dare
-/// 2. Jenga (1 to 100 automatic numbers + sex position stickers)
-/// 3. Roleplay (Character roles + escalating stories)
-/// + Step 6: Telegram Video Call Bridge
-class GameCategoryScreen extends StatelessWidget {
+/// Screen 5: Game Category Select (Figma Exact Match)
+/// - Background: #F7EEDC (Cream)
+/// - Top wave section: Dark wine gradient (#381022 to #220815)
+/// - 3D Padlock heart graphic overlapping the wave
+/// - Card 1 (Rose #F0BDCA): Truth & Dare (3D dice sticker)
+/// - Card 2 (Sage Green #E2E6B1): Jenga Challenge (3D jenga tower sticker)
+/// - Card 3 (Lavender #E0D8ED): Roleplay (3D masquerade masks sticker)
+/// - Pill button: "Let’s play [Category]" with diagonal arrow
+class GameCategoryScreen extends StatefulWidget {
   const GameCategoryScreen({
     super.key,
     required this.gameMode,
@@ -30,13 +30,31 @@ class GameCategoryScreen extends StatelessWidget {
 
   final AppGameMode gameMode;
 
-  bool get isLongDistance => gameMode == AppGameMode.longDistance;
+  @override
+  State<GameCategoryScreen> createState() => _GameCategoryScreenState();
+}
 
-  void _onCategorySelected(BuildContext context, GameCategory category) {
+class _GameCategoryScreenState extends State<GameCategoryScreen> {
+  GameCategory _selectedCategory = GameCategory.truthAndDare;
+
+  bool get isLongDistance => widget.gameMode == AppGameMode.longDistance;
+
+  String get _buttonText {
+    switch (_selectedCategory) {
+      case GameCategory.truthAndDare:
+        return 'Let’s play Truth & Dare';
+      case GameCategory.jenga:
+        return 'Let’s play Jenga Challenge';
+      case GameCategory.roleplay:
+        return 'Let’s play Roleplay';
+    }
+  }
+
+  void _onPlayPressed(BuildContext context) {
     final settings = context.read<SettingsController>();
     settings.tap();
 
-    switch (category) {
+    switch (_selectedCategory) {
       case GameCategory.truthAndDare:
         if (isLongDistance) {
           Navigator.push(
@@ -77,111 +95,662 @@ class GameCategoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modeLabel = isLongDistance ? 'Long Distance Mode' : 'Together Mode';
+    final settings = context.read<SettingsController>();
+    final modeLabel = isLongDistance ? 'Long Distance' : 'Saath Baithe';
 
     return Scaffold(
-      backgroundColor: AppColors.night,
-      body: NightBackground(
-        child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              // Top Bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 18),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                        const SizedBox(width: 4),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'Game category',
-                              style: AppTheme.heading(16, color: AppColors.textPrimary, weight: FontWeight.w600),
+      backgroundColor: const Color(0xFFF7EEDC),
+      body: Stack(
+        children: <Widget>[
+          // Top Curved Wave Background
+          ClipPath(
+            clipper: const _HeaderWaveClipper(),
+            child: Container(
+              height: 380,
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: <Color>[
+                    Color(0xFF381022),
+                    Color(0xFF220815),
+                  ],
+                ),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      // Top Bar: "A LITTLE PLAY. A LOT OF SPARK." & "18+" badge
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          const Text(
+                            'A LITTLE PLAY. A LOT OF SPARK.',
+                            style: TextStyle(
+                              color: Color(0xFFD4AF7A),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 2.0,
                             ),
-                            Text(
-                              'Playing in $modeLabel',
-                              style: AppTheme.body(12, color: AppColors.textMuted),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
+                                width: 1.0,
+                              ),
+                            ),
+                            child: const Text(
+                              '18+',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      // Headline: "Pick your\nkind of fun."
+                      RichText(
+                        text: const TextSpan(
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: 'Pick your\n',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 36,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 'kind of fun.',
+                              style: TextStyle(
+                                color: Color(0xFFE8D3A7),
+                                fontSize: 36,
+                                fontStyle: FontStyle.italic,
+                                fontFamily: 'serif',
+                                fontWeight: FontWeight.w400,
+                                height: 1.15,
+                              ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                    if (isLongDistance) const TelegramCallBanner(compact: true),
-                  ],
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Subtitle
+                      Text(
+                        'One night. So many possibilities.',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 13.5,
+                          height: 1.45,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-
-              // Categories List
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-                  physics: const BouncingScrollPhysics(),
-                  children: <Widget>[
-                    // Category 1: Truth & Dare
-                    LuxuryImageCard(
-                      imagePath: 'assets/images/category_truth_dare.png',
-                      title: 'Truth & Dare',
-                      subtitle: 'Classic cards & dice',
-                      description: 'Sensual dice rolls, 4 escalation levels from Whispers to Wild Taboo, intimate confessions, and secret couple challenges.',
-                      badge: 'Classic',
-                      badgeColor: AppColors.gold,
-                      icon: Icons.casino_rounded,
-                      iconColor: AppColors.gold,
-                      actionLabel: 'Play Truth & Dare',
-                      onTap: () => _onCategorySelected(context, GameCategory.truthAndDare),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Category 2: Jenga (1 to 100 Automatic Numbers & Sex Positions)
-                    LuxuryImageCard(
-                      imagePath: 'assets/images/category_jenga.png',
-                      title: 'Jenga 1–100',
-                      subtitle: 'Numbered blocks & 100 positions',
-                      description: 'Auto-draw a random block from 1 to 100! Reveals an illustrated sex position sticker, step-by-step couple challenge, and intimacy timer.',
-                      badge: 'Popular',
-                      badgeColor: AppColors.crimson,
-                      icon: Icons.view_in_ar_rounded,
-                      iconColor: AppColors.crimsonBright,
-                      actionLabel: 'Draw block',
-                      onTap: () => _onCategorySelected(context, GameCategory.jenga),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Category 3: Roleplay Stories
-                    LuxuryImageCard(
-                      imagePath: 'assets/images/category_roleplay.png',
-                      title: 'Roleplay fantasies',
-                      subtitle: 'Scripted couple scenarios',
-                      description: 'Choose your characters (Boss & Secretary, Doctor & Patient, Strangers). Perform escalating 4-act stories with romantic dialogue & action commands.',
-                      badge: 'Roleplay',
-                      badgeColor: AppColors.violetGlow,
-                      icon: Icons.theater_comedy_rounded,
-                      iconColor: AppColors.violetGlow,
-                      actionLabel: 'Enter roleplay',
-                      onTap: () => _onCategorySelected(context, GameCategory.roleplay),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Step 6 Telegram Connect Bar
-                    const TelegramCallBanner(),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
+
+          // 3D Padlock Sticker sitting over the curve on the right
+          Positioned(
+            top: 245,
+            right: 18,
+            child: Image.asset(
+              'assets/images/padlock_sticker.png',
+              width: 118,
+              height: 118,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+
+          // Scrollable Category Cards (Cream Section)
+          Positioned.fill(
+            top: 365,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                children: <Widget>[
+                  // Card 1: Truth & Dare (Rose)
+                  _buildTruthDareCard(
+                    isSelected: _selectedCategory == GameCategory.truthAndDare,
+                    onTap: () {
+                      settings.tap();
+                      setState(() => _selectedCategory = GameCategory.truthAndDare);
+                    },
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Card 2: Jenga Challenge (Sage Green)
+                  _buildJengaCard(
+                    isSelected: _selectedCategory == GameCategory.jenga,
+                    onTap: () {
+                      settings.tap();
+                      setState(() => _selectedCategory = GameCategory.jenga);
+                    },
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Card 3: Roleplay (Lavender)
+                  _buildRoleplayCard(
+                    isSelected: _selectedCategory == GameCategory.roleplay,
+                    onTap: () {
+                      settings.tap();
+                      setState(() => _selectedCategory = GameCategory.roleplay);
+                    },
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // "Let's play ..." CTA Pill Button
+                  GestureDetector(
+                    onTap: () => _onPlayPressed(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 64,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2E0C1B),
+                        borderRadius: BorderRadius.circular(32),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          const SizedBox(width: 18),
+                          Expanded(
+                            child: Text(
+                              _buttonText,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFEAD8B1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(
+                              child: CustomPaint(
+                                size: Size(20, 20),
+                                painter: _ArrowDarkPainter(
+                                  color: Color(0xFF351020),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Footer: Mode & Change Mode Link
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Center(
+                      child: Text.rich(
+                        TextSpan(
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: '$modeLabel • 2 players • ',
+                              style: const TextStyle(
+                                color: Color(0xFF8A7E72),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                            const TextSpan(
+                              text: 'Change mode',
+                              style: TextStyle(
+                                color: Color(0xFF351020),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTruthDareCard({
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 146,
+        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0BDCA),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF351020) : Colors.transparent,
+            width: 1.5,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: <Widget>[
+            // Content
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  'THE ICEBREAKER',
+                  style: TextStyle(
+                    color: Color(0xFF6B3B4C),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                Text(
+                  'Truth & Dare',
+                  style: TextStyle(
+                    color: Color(0xFF351020),
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  'Honest answers.\nBold little dares.',
+                  style: TextStyle(
+                    color: Color(0xFF5A2C3C),
+                    fontSize: 12.5,
+                    height: 1.35,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+
+            // Checkmark Badge when active
+            if (isSelected)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF351020),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: CustomPaint(
+                      size: Size(14, 14),
+                      painter: _CheckmarkCreamPainter(
+                        color: Color(0xFFF7EEDC),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+            // 3D Dice Sticker
+            Positioned(
+              right: 8,
+              bottom: 6,
+              child: Image.asset(
+                'assets/images/category_dice.png',
+                width: 95,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildJengaCard({
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 146,
+        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE2E6B1),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF351020) : Colors.transparent,
+            width: 1.5,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: <Widget>[
+            // Content
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  'A LITTLE SUSPENSE',
+                  style: TextStyle(
+                    color: Color(0xFF5E6437),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                Text(
+                  'Jenga Challenge',
+                  style: TextStyle(
+                    color: Color(0xFF351020),
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  'Every number has a twist.',
+                  style: TextStyle(
+                    color: Color(0xFF52582B),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+
+            // Checkmark Badge when active
+            if (isSelected)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF351020),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: CustomPaint(
+                      size: Size(14, 14),
+                      painter: _CheckmarkCreamPainter(
+                        color: Color(0xFFF7EEDC),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+            // 3D Jenga Tower Sticker
+            Positioned(
+              right: 14,
+              bottom: 6,
+              child: Image.asset(
+                'assets/images/category_jenga_tower.png',
+                width: 78,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRoleplayCard({
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 146,
+        padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE0D8ED),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF351020) : Colors.transparent,
+            width: 1.5,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: <Widget>[
+            // Content
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  'LET IMAGINATION LEAD',
+                  style: TextStyle(
+                    color: Color(0xFF574A6E),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                Text(
+                  'Roleplay',
+                  style: TextStyle(
+                    color: Color(0xFF351020),
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  'New characters. Your story.',
+                  style: TextStyle(
+                    color: Color(0xFF4A3C63),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+
+            // Checkmark Badge when active
+            if (isSelected)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF351020),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: CustomPaint(
+                      size: Size(14, 14),
+                      painter: _CheckmarkCreamPainter(
+                        color: Color(0xFFF7EEDC),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+            // 3D Masquerade Masks Sticker
+            Positioned(
+              right: 10,
+              bottom: 8,
+              child: Image.asset(
+                'assets/images/category_masks.png',
+                width: 90,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
+/// Header wave clipper
+class _HeaderWaveClipper extends CustomClipper<Path> {
+  const _HeaderWaveClipper();
+
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height * 0.94);
+
+    path.cubicTo(
+      size.width * 0.40,
+      size.height * 1.05,
+      size.width * 0.68,
+      size.height * 0.96,
+      size.width,
+      size.height * 0.46,
+    );
+
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+/// Exact vector painter for Action icon-1.svg (Checkmark in cream):
+/// <svg width="17" height="17" viewBox="0 0 17 17" fill="none" ...>
+/// <path d="M4.25 8.49999L7.08333 11.3333L12.75 5.66666" stroke-width="1.8" .../>
+class _CheckmarkCreamPainter extends CustomPainter {
+  const _CheckmarkCreamPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 17.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(4.25 * scale, 8.49999 * scale)
+      ..lineTo(7.08333 * scale, 11.3333 * scale)
+      ..lineTo(12.75 * scale, 5.66666 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CheckmarkCreamPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Action icon.svg (Diagonal Arrow):
+/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
+/// <path d="M5.5 16.5L16.5 5.5M16.5 16.5V5.5H5.5" stroke-width="1.8" .../>
+class _ArrowDarkPainter extends CustomPainter {
+  const _ArrowDarkPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 22.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(5.5 * scale, 16.5 * scale)
+      ..lineTo(16.5 * scale, 5.5 * scale)
+      ..moveTo(16.5 * scale, 16.5 * scale)
+      ..lineTo(16.5 * scale, 5.5 * scale)
+      ..lineTo(5.5 * scale, 5.5 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArrowDarkPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
