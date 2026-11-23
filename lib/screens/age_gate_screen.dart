@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
-import '../theme/app_theme.dart';
-import '../widgets/common.dart';
 
+/// Screen 3: Age Verification Screen (Figma Exact Match)
+/// - Background: #F7EEDC (Cream)
+/// - Top wave section: Dark wine gradient (#381022 to #220815)
+/// - Padlock 3D heart graphic overlapping the wave
+/// - Date of birth cards (Day: 24, Month: 06, Year: 2000)
+/// - Checkboxes with custom SVG checkmarks
+/// - Pill button: "Confirm & continue" with SVG diagonal arrow
 class AgeGateScreen extends StatefulWidget {
   const AgeGateScreen({super.key, required this.onPassed});
 
@@ -15,177 +20,530 @@ class AgeGateScreen extends StatefulWidget {
 }
 
 class _AgeGateScreenState extends State<AgeGateScreen> {
-  bool _age = false;
-  bool _consent = false;
-  bool _respect = false;
+  DateTime _selectedDate = DateTime(2000, 6, 24);
+  bool _is18OrOlder = true;
+  bool _agreedToTerms = true;
 
-  bool get _allChecked => _age && _consent && _respect;
+  bool get _canContinue => _is18OrOlder && _agreedToTerms;
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final eighteenYearsAgo = DateTime(now.year - 18, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(1930),
+      lastDate: eighteenYearsAgo,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF2E0C1B),
+              onPrimary: Color(0xFFF7EEDC),
+              surface: Color(0xFFF7EEDC),
+              onSurface: Color(0xFF2E0C1B),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() => _selectedDate = picked);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final settings = context.read<SettingsController>();
+    final dayStr = _selectedDate.day.toString().padLeft(2, '0');
+    final monthStr = _selectedDate.month.toString().padLeft(2, '0');
+    final yearStr = _selectedDate.year.toString();
 
     return Scaffold(
-      backgroundColor: AppColors.night,
-      body: NightBackground(
-        child: SafeArea(
-          child: Center(
+      backgroundColor: const Color(0xFFF7EEDC),
+      body: Stack(
+        children: <Widget>[
+          // Top Curved Wave Background
+          ClipPath(
+            clipper: const _HeaderWaveClipper(),
+            child: Container(
+              height: 380,
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: <Color>[
+                    Color(0xFF381022),
+                    Color(0xFF220815),
+                  ],
+                ),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      // Top Bar: "A LITTLE PLAY. A LOT OF SPARK." & "18+" badge
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          const Text(
+                            'A LITTLE PLAY. A LOT OF SPARK.',
+                            style: TextStyle(
+                              color: Color(0xFFD4AF7A),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 2.0,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
+                                width: 1.0,
+                              ),
+                            ),
+                            child: const Text(
+                              '18+',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      // Headline: "Good vibes.\nGrown-ups only."
+                      RichText(
+                        text: const TextSpan(
+                          children: <TextSpan>[
+                            TextSpan(
+                              text: 'Good vibes.\n',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 36,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 'Grown-ups only.',
+                              style: TextStyle(
+                                color: Color(0xFFE8D3A7),
+                                fontSize: 36,
+                                fontStyle: FontStyle.italic,
+                                fontFamily: 'serif',
+                                fontWeight: FontWeight.w400,
+                                height: 1.15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Subtitle
+                      Text(
+                        'SinPlay is for adults aged 18 and over.\nLet’s make sure you’re in the right place.',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 13,
+                          height: 1.45,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 3D Padlock Sticker sitting over the curve on the right
+          Positioned(
+            top: 245,
+            right: 18,
+            child: Image.asset(
+              'assets/images/padlock_sticker.png',
+              width: 118,
+              height: 118,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+
+          // Scrollable Body Content (Cream Section)
+          Positioned.fill(
+            top: 365,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 28),
               physics: const BouncingScrollPhysics(),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  // SinPlay Logo Emblem
-                  const SinPlayLogo(height: 110),
-                  const SizedBox(height: 18),
-
-                  // 18+ Gold Pill Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.gold, width: 1.2),
-                      color: AppColors.gold.withValues(alpha: 0.1),
-                    ),
-                    child: Text(
-                      '18+',
-                      style: AppTheme.heading(14, color: AppColors.gold).copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.5,
-                      ),
+                  // Date of birth section
+                  const Text(
+                    'BEFORE WE BEGIN',
+                    style: TextStyle(
+                      color: Color(0xFF7A6F62),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.6,
                     ),
                   ),
-                  const SizedBox(height: 16),
-
-                  // Title
-                  Text(
-                    'Adult Game (18+)',
-                    style: AppTheme.heading(24).copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Subtitle
-                  Text(
-                    'This game is for adults only. By continuing, you confirm that you are 18 years or older and agree to play with mutual consent.',
-                    textAlign: TextAlign.center,
-                    style: AppTheme.body(13, color: AppColors.textMuted).copyWith(
-                      height: 1.5,
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Date of birth',
+                    style: TextStyle(
+                      color: Color(0xFF220815),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
+                  const SizedBox(height: 14),
+
+                  // 3 Date Input Cards
+                  GestureDetector(
+                    onTap: _pickDate,
+                    behavior: HitTestBehavior.opaque,
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          flex: 1,
+                          child: _buildDateCard('DAY', dayStr),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          flex: 1,
+                          child: _buildDateCard('MONTH', monthStr),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          flex: 1,
+                          child: _buildDateCard('YEAR', yearStr),
+                        ),
+                      ],
+                    ),
+                  ),
+
                   const SizedBox(height: 24),
 
-                  // 3 Checkbox Oath Tiles
-                  _buildOathTile(
-                    checked: _age,
-                    text: 'I am 18+ and agree to the Terms, Safety and Consent rules.',
+                  // Privacy Assurance
+                  const Text(
+                    'Your birthday stays private.\nAlways.',
+                    style: TextStyle(
+                      color: Color(0xFF220815),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Checkbox 1
+                  _buildCheckboxRow(
+                    checked: _is18OrOlder,
+                    text: 'I confirm that I am 18 years or older.',
                     onTap: () {
                       settings.tap();
-                      setState(() => _age = !_age);
+                      setState(() => _is18OrOlder = !_is18OrOlder);
                     },
                   ),
-                  const SizedBox(height: 12),
-                  _buildOathTile(
-                    checked: _consent,
-                    text: 'I understand this is a consensual experience between adults.',
+
+                  const SizedBox(height: 16),
+
+                  // Checkbox 2
+                  _buildCheckboxRow(
+                    checked: _agreedToTerms,
+                    text:
+                        'I agree to the Terms of Service and\nPrivacy Policy, and to play respectfully.',
                     onTap: () {
                       settings.tap();
-                      setState(() => _consent = !_consent);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  _buildOathTile(
-                    checked: _respect,
-                    text: "I agree to respect my partner's boundaries at all times.",
-                    onTap: () {
-                      settings.tap();
-                      setState(() => _respect = !_respect);
+                      setState(() => _agreedToTerms = !_agreedToTerms);
                     },
                   ),
 
                   const SizedBox(height: 32),
 
-                  // Continue Gold Pill Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: GlowButton(
-                      label: 'Continue',
-                      icon: Icons.arrow_forward_rounded,
-                      onTap: _allChecked
-                          ? () async {
-                              settings.thud();
-                              await settings.confirmAge();
-                              widget.onPassed();
-                            }
-                          : null,
+                  // Confirm & Continue Pill Button
+                  GestureDetector(
+                    onTap: _canContinue
+                        ? () async {
+                            settings.thud();
+                            await settings.confirmAge();
+                            widget.onPassed();
+                          }
+                        : null,
+                    behavior: HitTestBehavior.opaque,
+                    child: Opacity(
+                      opacity: _canContinue ? 1.0 : 0.5,
+                      child: Container(
+                        height: 64,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2E0C1B),
+                          borderRadius: BorderRadius.circular(32),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.18),
+                              blurRadius: 14,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            const SizedBox(width: 18),
+                            const Expanded(
+                              child: Text(
+                                'Confirm & continue',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFEAD8B1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Center(
+                                child: CustomPaint(
+                                  size: Size(20, 20),
+                                  painter: _ArrowDarkPainter(
+                                    color: Color(0xFF351020),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // Consent Notice
+                  const Center(
+                    child: Text(
+                      'You can skip any challenge. Consent comes first.',
+                      style: TextStyle(
+                        color: Color(0xFF8A7E72),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildOathTile({
+  Widget _buildDateCard(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF8A7E72),
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.0,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Color(0xFF220815),
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCheckboxRow({
     required bool checked,
     required String text,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
+    return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: checked
-              ? AppColors.panelElevated
-              : AppColors.panel.withValues(alpha: 0.6),
-          border: Border.all(
-            color: checked ? AppColors.gold : Colors.white.withValues(alpha: 0.1),
-            width: checked ? 1.2 : 1,
+      behavior: HitTestBehavior.opaque,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: checked ? const Color(0xFF2E0C1B) : Colors.transparent,
+              borderRadius: BorderRadius.circular(7),
+              border: Border.all(
+                color: const Color(0xFF2E0C1B),
+                width: 1.8,
+              ),
+            ),
+            child: checked
+                ? const Center(
+                    child: CustomPaint(
+                      size: Size(15, 15),
+                      painter: _CheckmarkPainter(
+                        color: Color(0xFFF7EEDC),
+                      ),
+                    ),
+                  )
+                : null,
           ),
-        ),
-        child: Row(
-          children: <Widget>[
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6),
-                color: checked ? AppColors.gold : Colors.transparent,
-                border: Border.all(
-                  color: checked ? AppColors.gold : AppColors.gold.withValues(alpha: 0.4),
-                  width: 1.5,
-                ),
-              ),
-              child: checked
-                  ? const Icon(Icons.check, size: 16, color: AppColors.goldText)
-                  : null,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                text,
-                style: AppTheme.body(
-                  13,
-                  color: checked ? Colors.white : AppColors.textMuted,
-                  weight: checked ? FontWeight.w600 : FontWeight.w400,
-                ).copyWith(height: 1.4),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Color(0xFF220815),
+                fontSize: 13.5,
+                height: 1.4,
+                fontWeight: FontWeight.w500,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Header wave clipper creating the elegant downward and upward sweep
+class _HeaderWaveClipper extends CustomClipper<Path> {
+  const _HeaderWaveClipper();
+
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height * 0.94);
+
+    // Smooth bezier curve dipping slightly in the center and sweeping up towards the right
+    path.cubicTo(
+      size.width * 0.40,
+      size.height * 1.05,
+      size.width * 0.68,
+      size.height * 0.96,
+      size.width,
+      size.height * 0.46,
+    );
+
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+/// Exact vector painter for Navigation icon-1.svg (Checkmark):
+/// <svg width="17" height="17" viewBox="0 0 17 17" fill="none" ...>
+/// <path d="M4.25 8.50002L7.08333 11.3334L12.75 5.66669" stroke-width="1.8" .../>
+class _CheckmarkPainter extends CustomPainter {
+  const _CheckmarkPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 17.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(4.25 * scale, 8.5 * scale)
+      ..lineTo(7.08333 * scale, 11.3334 * scale)
+      ..lineTo(12.75 * scale, 5.66669 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CheckmarkPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Navigation icon.svg (Diagonal Arrow):
+/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
+/// <path d="M5.5 16.5L16.5 5.5M16.5 16.5V5.5H5.5" stroke-width="1.8" .../>
+class _ArrowDarkPainter extends CustomPainter {
+  const _ArrowDarkPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 22.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(5.5 * scale, 16.5 * scale)
+      ..lineTo(16.5 * scale, 5.5 * scale)
+      ..moveTo(16.5 * scale, 16.5 * scale)
+      ..lineTo(16.5 * scale, 5.5 * scale)
+      ..lineTo(5.5 * scale, 5.5 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArrowDarkPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
