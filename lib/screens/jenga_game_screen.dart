@@ -170,8 +170,6 @@ class _JengaGameScreenState extends State<JengaGameScreen>
       builder: (ctx) {
         return StatefulBuilder(
           builder: (modalCtx, setModalState) {
-            final intensityFires = '🔥' * pos.intensity;
-
             return Container(
               height: MediaQuery.of(context).size.height * 0.88,
               decoration: const BoxDecoration(
@@ -200,18 +198,18 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
-                          gradient: AppColors.sinPlayGold,
-                          borderRadius: BorderRadius.circular(16),
+                          color: AppColors.panelElevated,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.hairline),
                         ),
                         child: Text(
-                          'BLOCK #${pos.number}',
+                          'Block #${pos.number}',
                           style: const TextStyle(
-                            color: AppColors.goldText,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 14,
-                            letterSpacing: 1.0,
+                            color: AppColors.gold,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
                           ),
                         ),
                       ),
@@ -219,18 +217,12 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
                           color: AppColors.panelElevated,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.crimson.withValues(alpha: 0.5)),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.hairline),
                         ),
-                        child: Row(
-                          children: <Widget>[
-                            Text(intensityFires, style: const TextStyle(fontSize: 12)),
-                            const SizedBox(width: 4),
-                            Text(
-                              pos.category,
-                              style: const TextStyle(color: AppColors.goldSoft, fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        child: Text(
+                          'Level ${pos.intensity} • ${pos.category}',
+                          style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w500),
                         ),
                       ),
                     ],
@@ -247,18 +239,18 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                           Container(
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 1.4),
-                              boxShadow: <BoxShadow>[
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.hairline, width: 1.0),
+                              boxShadow: const <BoxShadow>[
                                 BoxShadow(
-                                  color: AppColors.crimson.withValues(alpha: 0.25),
-                                  blurRadius: 28,
-                                  offset: const Offset(0, 6),
+                                  color: Colors.black38,
+                                  blurRadius: 16,
+                                  offset: Offset(0, 4),
                                 ),
                               ],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(16),
                               child: Stack(
                                 children: <Widget>[
                                   // Background Art
@@ -277,8 +269,8 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                                           begin: Alignment.topCenter,
                                           end: Alignment.bottomCenter,
                                           colors: <Color>[
-                                            const Color(0xFF1B0A28).withValues(alpha: 0.85),
-                                            const Color(0xFF100518).withValues(alpha: 0.94),
+                                            const Color(0xFF15101C).withValues(alpha: 0.85),
+                                            const Color(0xFF0F0D15).withValues(alpha: 0.94),
                                             AppColors.night,
                                           ],
                                         ),
@@ -287,27 +279,22 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                                   ),
                                   // Card Details
                                   Padding(
-                                    padding: const EdgeInsets.all(22),
+                                    padding: const EdgeInsets.all(20),
                                     child: Column(
                                       children: <Widget>[
                                         // Sticker Icon Box
                                         Container(
-                                          width: 80,
-                                          height: 80,
+                                          width: 64,
+                                          height: 64,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
-                                            gradient: AppColors.flameDating,
-                                            boxShadow: <BoxShadow>[
-                                              BoxShadow(
-                                                color: AppColors.crimson.withValues(alpha: 0.6),
-                                                blurRadius: 24,
-                                              ),
-                                            ],
+                                            color: AppColors.panelElevated,
+                                            border: Border.all(color: AppColors.hairline),
                                           ),
                                           child: Icon(
                                             pos.icon,
-                                            color: Colors.white,
-                                            size: 42,
+                                            color: AppColors.gold,
+                                            size: 32,
                                           ),
                                         ),
                                         const SizedBox(height: 14),
@@ -315,13 +302,13 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                                         // Title
                                         Text(
                                           pos.title,
-                                          style: AppTheme.displayHeading(22, color: Colors.white, weight: FontWeight.w800),
+                                          style: AppTheme.displayHeading(22, color: AppColors.textPrimary, weight: FontWeight.w600),
                                           textAlign: TextAlign.center,
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           pos.hindiTitle,
-                                          style: AppTheme.body(13, color: AppColors.goldBright, weight: FontWeight.w600),
+                                          style: AppTheme.body(13, color: AppColors.textMuted, weight: FontWeight.w500),
                                           textAlign: TextAlign.center,
                                         ),
                                         const SizedBox(height: 16),
@@ -330,27 +317,27 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                                         Container(
                                           padding: const EdgeInsets.all(14),
                                           decoration: BoxDecoration(
-                                            color: Colors.black.withValues(alpha: 0.55),
-                                            borderRadius: BorderRadius.circular(16),
-                                            border: Border.all(color: AppColors.gold.withValues(alpha: 0.3)),
+                                            color: const Color(0x33000000),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(color: AppColors.hairline),
                                           ),
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: <Widget>[
                                               Row(
                                                 children: <Widget>[
-                                                  const Icon(Icons.flash_on_rounded, color: AppColors.gold, size: 16),
+                                                  const Icon(Icons.touch_app_rounded, color: AppColors.gold, size: 15),
                                                   const SizedBox(width: 6),
                                                   Text(
-                                                    'COUPLES ACTION TO DO:',
-                                                    style: AppTheme.heading(11, color: AppColors.goldSoft),
+                                                    'How to do this challenge',
+                                                    style: AppTheme.heading(12, color: AppColors.textMuted, weight: FontWeight.w600),
                                                   ),
                                                 ],
                                               ),
                                               const SizedBox(height: 8),
                                               Text(
                                                 pos.instruction,
-                                                style: AppTheme.body(14, color: Colors.white, height: 1.5),
+                                                style: AppTheme.body(13, color: AppColors.textPrimary, height: 1.5),
                                               ),
                                             ],
                                           ),

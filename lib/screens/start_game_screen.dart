@@ -110,26 +110,21 @@ class StartGameScreen extends StatelessWidget {
                       Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: AppColors.gold.withValues(alpha: 0.55),
-                            width: 1.5,
+                            color: AppColors.hairline,
+                            width: 1.0,
                           ),
-                          boxShadow: <BoxShadow>[
+                          boxShadow: const <BoxShadow>[
                             BoxShadow(
-                              color: AppColors.crimson.withValues(alpha: 0.25),
-                              blurRadius: 36,
-                              offset: const Offset(0, 10),
-                            ),
-                            BoxShadow(
-                              color: AppColors.gold.withValues(alpha: 0.12),
-                              blurRadius: 24,
-                              offset: const Offset(0, -2),
+                              color: Colors.black38,
+                              blurRadius: 16,
+                              offset: Offset(0, 6),
                             ),
                           ],
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(16),
                           child: Stack(
                             children: <Widget>[
                               // 1. Background Image
@@ -150,10 +145,10 @@ class StartGameScreen extends StatelessWidget {
                                       end: Alignment.bottomCenter,
                                       stops: const <double>[0.0, 0.45, 0.85, 1.0],
                                       colors: <Color>[
-                                        Colors.black.withValues(alpha: 0.45),
-                                        const Color(0xFF1B0826).withValues(alpha: 0.82),
-                                        const Color(0xFF0F0418).withValues(alpha: 0.96),
-                                        const Color(0xFF08060E),
+                                        Colors.black.withValues(alpha: 0.35),
+                                        const Color(0xFF15101C).withValues(alpha: 0.85),
+                                        const Color(0xFF0F0D15).withValues(alpha: 0.96),
+                                        AppColors.night,
                                       ],
                                     ),
                                   ),
@@ -162,38 +157,23 @@ class StartGameScreen extends StatelessWidget {
 
                               // 3. Card Content
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+                                padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                                 child: Column(
                                   children: <Widget>[
-                                    // Prominent Big Golden Logo
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        boxShadow: <BoxShadow>[
-                                          BoxShadow(
-                                            color: AppColors.gold.withValues(alpha: 0.45),
-                                            blurRadius: 32,
-                                            spreadRadius: 4,
-                                          ),
-                                        ],
-                                      ),
-                                      child: const SinPlayLogo(height: 120),
-                                    ),
-                                    const SizedBox(height: 18),
+                                    const SinPlayLogo(height: 96),
+                                    const SizedBox(height: 16),
                                     Text(
-                                      'IGNITE YOUR DESIRES',
-                                      style: AppTheme.displayHeading(26, color: Colors.white, weight: FontWeight.w800).copyWith(
-                                        letterSpacing: 2.0,
-                                      ),
+                                      'Ignite your connection',
+                                      style: AppTheme.displayHeading(24, weight: FontWeight.w600),
                                       textAlign: TextAlign.center,
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: 6),
                                     Text(
-                                      'The luxury dark fantasy couples game of erotic truth, daring challenges, 100-block intimacy jenga, and forbidden roleplay stories.',
+                                      'A private game of honest confessions, tactile challenges, and scripted romance for two.',
                                       style: AppTheme.body(13, color: AppColors.textMuted, height: 1.45),
                                       textAlign: TextAlign.center,
                                     ),
-                                    const SizedBox(height: 20),
+                                    const SizedBox(height: 18),
 
                                     // 4 Pillars Pills
                                     Wrap(
@@ -202,9 +182,9 @@ class StartGameScreen extends StatelessWidget {
                                       alignment: WrapAlignment.center,
                                       children: <Widget>[
                                         _buildFeatureBadge(Icons.auto_stories_rounded, 'Truth & Dare'),
-                                        _buildFeatureBadge(Icons.view_in_ar_rounded, '100 Jenga Poses'),
-                                        _buildFeatureBadge(Icons.masks_rounded, 'Roleplay Stories'),
-                                        _buildFeatureBadge(Icons.video_call_rounded, 'Telegram Calls'),
+                                        _buildFeatureBadge(Icons.view_in_ar_rounded, '100 Jenga poses'),
+                                        _buildFeatureBadge(Icons.masks_rounded, 'Roleplay stories'),
+                                        _buildFeatureBadge(Icons.video_call_rounded, 'Telegram calls'),
                                       ],
                                     ),
                                   ],
@@ -215,23 +195,26 @@ class StartGameScreen extends StatelessWidget {
                         ),
                       ),
 
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
 
-                      // Step 2 Core Button: START THE GAME
-                      GlowButton(
-                        label: 'START THE GAME',
-                        icon: Icons.play_arrow_rounded,
-                        onTap: () => _onStartPressed(context),
+                      // Step 2 Core Button: Start game
+                      SizedBox(
+                        width: double.infinity,
+                        child: GlowButton(
+                          label: 'Start game',
+                          icon: Icons.play_arrow_rounded,
+                          onTap: () => _onStartPressed(context),
+                        ),
                       ),
 
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
 
                       // Quick Settings & Customization
                       Row(
                         children: <Widget>[
                           Expanded(
                             child: GlowButton(
-                              label: 'Limits & Vetoes',
+                              label: 'Limits & vetoes',
                               icon: Icons.shield_outlined,
                               secondary: true,
                               compact: true,
@@ -246,7 +229,7 @@ class StartGameScreen extends StatelessWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: GlowButton(
-                              label: 'Custom Cards',
+                              label: 'Custom cards',
                               icon: Icons.edit_note_rounded,
                               secondary: true,
                               compact: true,
@@ -300,9 +283,9 @@ class StartGameScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.panelElevated.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
+        color: AppColors.panelElevated,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -311,7 +294,7 @@ class StartGameScreen extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w500),
+            style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w500),
           ),
         ],
       ),

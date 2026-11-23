@@ -78,10 +78,8 @@ class GameModeSelectScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'UNKNOWN PLAYER • COMING SOON',
-                style: AppTheme.heading(18, color: Colors.white, weight: FontWeight.w800).copyWith(
-                  letterSpacing: 1.5,
-                ),
+                'Unknown player • Coming soon',
+                style: AppTheme.heading(17, color: AppColors.textPrimary, weight: FontWeight.w600),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -96,7 +94,7 @@ class GameModeSelectScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: GlowButton(
-                  label: 'Got It',
+                  label: 'Got it',
                   secondary: true,
                   onTap: () => Navigator.pop(ctx),
                 ),
@@ -122,7 +120,7 @@ class GameModeSelectScreen extends StatelessWidget {
                 child: Row(
                   children: <Widget>[
                     IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.goldSoft, size: 20),
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 18),
                       onPressed: () => Navigator.pop(context),
                     ),
                     const SizedBox(width: 8),
@@ -130,14 +128,12 @@ class GameModeSelectScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'SELECT GAME MODE',
-                          style: AppTheme.heading(16, color: Colors.white, weight: FontWeight.w800).copyWith(
-                            letterSpacing: 1.5,
-                          ),
+                          'Select game mode',
+                          style: AppTheme.heading(16, color: AppColors.textPrimary, weight: FontWeight.w600),
                         ),
                         Text(
-                          'Step 4 of 6 • How are you playing tonight?',
-                          style: AppTheme.body(11, color: AppColors.textMuted),
+                          'Step 4 of 6 • Choose your setting',
+                          style: AppTheme.body(12, color: AppColors.textMuted),
                         ),
                       ],
                     ),
@@ -151,49 +147,49 @@ class GameModeSelectScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                   physics: const BouncingScrollPhysics(),
                   children: <Widget>[
-                    // Mode 1: Together (Intimate Couple Image)
+                    // Mode 1: Together
                     LuxuryImageCard(
                       imagePath: 'assets/images/mode_together.png',
-                      title: '1. Together',
-                      subtitle: 'Couples in the Same Room',
+                      title: 'Together',
+                      subtitle: 'In the same room',
                       description: 'Pass & play on a single phone. Physical intimacy, gentle whispers, touch, dares, and passionate dice rolls.',
-                      badge: 'MOST POPULAR',
+                      badge: 'Popular',
                       badgeColor: AppColors.gold,
                       icon: Icons.favorite_rounded,
                       iconColor: AppColors.crimson,
-                      actionLabel: 'Play Together',
+                      actionLabel: 'Play together',
                       onTap: () => _selectMode(context, AppGameMode.together),
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
 
-                    // Mode 2: Long Distance (Video Call Lovers Image)
+                    // Mode 2: Long Distance
                     LuxuryImageCard(
                       imagePath: 'assets/images/mode_long_distance.png',
-                      title: '2. Long Distance',
-                      subtitle: 'Couples in Different Cities / Remote',
-                      description: 'Sync your game live across two phones using a private room code. Integrated with Telegram Video Call so you see and hear each other!',
-                      badge: 'VIDEO CALL SYNCED',
+                      title: 'Long distance',
+                      subtitle: 'Remote over video',
+                      description: 'Sync your game live across two phones using a private room code. Integrated with Telegram Video Call so you see and hear each other.',
+                      badge: 'Video call',
                       badgeColor: const Color(0xFF229ED9),
                       icon: Icons.public_rounded,
                       iconColor: const Color(0xFF229ED9),
-                      actionLabel: 'Connect Remote',
+                      actionLabel: 'Connect remote',
                       onTap: () => _selectMode(context, AppGameMode.longDistance),
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
 
-                    // Mode 3: Unknown (Venetian Masquerade Image)
+                    // Mode 3: Unknown
                     LuxuryImageCard(
                       imagePath: 'assets/images/mode_unknown.png',
-                      title: '3. Unknown Player',
-                      subtitle: 'Anonymous Matchmaking',
+                      title: 'Unknown player',
+                      subtitle: 'Anonymous match',
                       description: 'Match anonymously with a mystery player online under the masquerade pact with Telegram video call verification.',
-                      badge: 'COMING SOON',
+                      badge: 'Coming soon',
                       badgeColor: AppColors.textMuted,
                       icon: Icons.masks_rounded,
                       iconColor: AppColors.goldSoft,
-                      actionLabel: 'Learn More',
+                      actionLabel: 'Learn more',
                       isComingSoon: true,
                       onTap: () => _selectMode(context, AppGameMode.unknown),
                     ),

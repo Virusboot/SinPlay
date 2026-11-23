@@ -1,53 +1,57 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// Refined neutral palette with champagne gold accent (Unslopped & Quiet Chrome)
 class AppColors {
-  // SinPlay Dark Fantasy Theme (Obsidian Black & Velvet Smoke)
-  static const Color night = Color(0xFF08060E);
-  static const Color nightSoft = Color(0xFF0F0B18);
-  static const Color panel = Color(0xFF150E22);
-  static const Color panelElevated = Color(0xFF1D142E);
-  static const Color cardDark = Color(0xFF120C1C);
+  // Neutral Ramp (Warm Obsidian & Slate)
+  static const Color night = Color(0xFF0A090D);
+  static const Color nightSoft = Color(0xFF100E14);
+  static const Color panel = Color(0xFF15131B);
+  static const Color panelElevated = Color(0xFF1D1924);
+  static const Color cardDark = Color(0xFF14121A);
 
-  // Royal Champagne Gold (Buttons, Highlights, Borders, Badges)
-  static const Color gold = Color(0xFFF3B368);
-  static const Color goldSoft = Color(0xFFFBE4BA);
-  static const Color goldBright = Color(0xFFF8CB88);
-  static const Color goldDark = Color(0xFFC77E2A);
-  static const Color goldText = Color(0xFF1E0F02);
+  // Quiet Hairlines
+  static const Color hairline = Color(0x18FFFFFF); // ~9% white opacity
+  static const Color hairlineStrong = Color(0x28FFFFFF); // ~16% white opacity
 
-  // Seductive Magenta & Crimson Accents
-  static const Color crimson = Color(0xFFFF2A66);
-  static const Color crimsonDeep = Color(0xFF9E0B38);
-  static const Color crimsonBright = Color(0xFFFF4D85);
+  // Single Accent: Champagne Gold (Used sparingly for primary action & active states)
+  static const Color gold = Color(0xFFD4AF7A);
+  static const Color goldSoft = Color(0xFFE8CFAC);
+  static const Color goldBright = Color(0xFFE6C495);
+  static const Color goldDark = Color(0xFF9E7B47);
+  static const Color goldText = Color(0xFF140F08);
 
-  // Dark Fantasy Violet & Velvet Ambiance
-  static const Color violet = Color(0xFF8E2DE2);
-  static const Color violetGlow = Color(0xFFA855F7);
-  static const Color violetDark = Color(0xFF240B36);
+  // Subtle Semantics (Muted, not neon)
+  static const Color crimson = Color(0xFFD94868);
+  static const Color crimsonDeep = Color(0xFF821F37);
+  static const Color crimsonBright = Color(0xFFE65C7B);
 
-  // Clean Typography
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textMuted = Color(0xFFA69EB2);
-  static const Color textDim = Color(0xFF6B627A);
+  static const Color violet = Color(0xFF7C5C9E);
+  static const Color violetGlow = Color(0xFF9B7BC2);
+  static const Color violetDark = Color(0xFF1C1328);
 
-  // Signature Gradients
+  // Three Text Roles from Neutral Ramp
+  static const Color textPrimary = Color(0xFFF0ECF4);
+  static const Color textMuted = Color(0xFFA6A0AF);
+  static const Color textDim = Color(0xFF767080);
+
+  // Subtle tonal shift gradient (no hue jumps)
   static const LinearGradient sinPlayGold = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xFFFCE1AF), Color(0xFFE59840), Color(0xFFC77E2A)],
+    colors: <Color>[Color(0xFFDEC196), Color(0xFFC79E66)],
   );
 
   static const LinearGradient sinPlayPurple = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xFF3B1252), Color(0xFF1D0929)],
+    colors: <Color>[Color(0xFF221A2E), Color(0xFF14101D)],
   );
 
   static const LinearGradient flameDating = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xFFFF2A66), Color(0xFFE59840)],
+    colors: <Color>[Color(0xFF8B2B43), Color(0xFF421526)],
   );
 
   static const LinearGradient royalGold = sinPlayGold;
@@ -60,22 +64,22 @@ class AppColors {
 class AppTheme {
   static String get fontFamily => GoogleFonts.plusJakartaSans().fontFamily!;
 
-  /// Editorial Serif Display Typography for high-end luxury romance titles
+  /// Editorial Serif Display Typography for hero title (weight 500-600)
   static TextStyle displayHeading(double size, {Color? color, FontWeight? weight, double? letterSpacing}) =>
       GoogleFonts.cormorantGaramond(
         fontSize: size,
-        color: color ?? AppColors.goldSoft,
-        fontWeight: weight ?? FontWeight.w700,
-        letterSpacing: letterSpacing ?? 1.2,
-        height: 1.1,
+        color: color ?? AppColors.textPrimary,
+        fontWeight: weight ?? FontWeight.w600,
+        letterSpacing: letterSpacing ?? 0.2,
+        height: 1.15,
       );
 
   static TextStyle heading(double size, {Color? color, FontWeight? weight, double? letterSpacing}) =>
       GoogleFonts.plusJakartaSans(
         fontSize: size,
         color: color ?? AppColors.textPrimary,
-        fontWeight: weight ?? FontWeight.w700,
-        letterSpacing: letterSpacing ?? -0.3,
+        fontWeight: weight ?? FontWeight.w600,
+        letterSpacing: letterSpacing ?? -0.2,
       );
 
   static TextStyle body(double size, {Color? color, FontWeight? weight, double? height}) =>
@@ -84,7 +88,7 @@ class AppTheme {
         color: color ?? AppColors.textPrimary,
         fontWeight: weight ?? FontWeight.w400,
         height: height ?? 1.45,
-        letterSpacing: 0.1,
+        letterSpacing: 0.0,
       );
 
   static ThemeData get dark {
@@ -105,7 +109,7 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: heading(18, color: AppColors.textPrimary),
+        titleTextStyle: heading(17, color: AppColors.textPrimary),
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -114,16 +118,16 @@ class AppTheme {
         labelStyle: body(14, color: AppColors.textMuted),
         hintStyle: body(14, color: AppColors.textDim),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: AppColors.gold.withValues(alpha: 0.2)),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.hairline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: AppColors.gold.withValues(alpha: 0.2)),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.hairline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.gold, width: 1.2),
         ),
       ),
       switchTheme: SwitchThemeData(
@@ -142,13 +146,13 @@ class AppTheme {
         backgroundColor: AppColors.panelElevated,
         contentTextStyle: body(14),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.panel,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: AppColors.gold.withValues(alpha: 0.25)),
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.hairline),
         ),
       ),
     );

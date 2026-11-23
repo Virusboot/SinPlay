@@ -1,32 +1,12 @@
-import 'dart:math';
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Dark gradient background with softly drifting violet smoke and star dust.
-class NightBackground extends StatefulWidget {
+/// Clean calm dark atmosphere background
+class NightBackground extends StatelessWidget {
   const NightBackground({super.key, required this.child});
 
   final Widget child;
-
-  @override
-  State<NightBackground> createState() => _NightBackgroundState();
-}
-
-class _NightBackgroundState extends State<NightBackground>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 18),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,66 +19,17 @@ class _NightBackgroundState extends State<NightBackground>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: <Color>[
-                Color(0xFF140822),
+                Color(0xFF100E14),
                 AppColors.night,
-                Color(0xFF0F0418),
+                Color(0xFF0C0A10),
               ],
             ),
           ),
         ),
-        AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) =>
-              CustomPaint(painter: _GlowPainter(_c.value)),
-        ),
-        widget.child,
+        child,
       ],
     );
   }
-}
-
-class _GlowPainter extends CustomPainter {
-  _GlowPainter(this.t);
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    void orb(Color color, double cx, double cy, double r, double phase, double maxAlpha) {
-      final dx = sin((t + phase) * 2 * pi) * 28;
-      final dy = cos((t + phase) * 2 * pi) * 24;
-      final center = Offset(size.width * cx + dx, size.height * cy + dy);
-      final paint = Paint()
-        ..shader = RadialGradient(
-          colors: <Color>[
-            color.withValues(alpha: maxAlpha),
-            color.withValues(alpha: maxAlpha * 0.25),
-            Colors.transparent,
-          ],
-          stops: const <double>[0.0, 0.5, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: r));
-      canvas.drawCircle(center, r, paint);
-    }
-
-    orb(AppColors.violet, 0.15, 0.2, 280, 0, 0.26);
-    orb(AppColors.crimson, 0.85, 0.75, 320, 0.5, 0.22);
-    orb(AppColors.gold, 0.5, 0.45, 180, 0.25, 0.12);
-
-    final star = Paint();
-    final rng = Random(42);
-    for (var i = 0; i < 48; i++) {
-      final x = rng.nextDouble() * size.width;
-      final y = rng.nextDouble() * size.height;
-      final tw = 0.3 + 0.7 * ((sin((t * 2 * pi) + i * 0.7) + 1) / 2);
-      final alpha = (0.08 + 0.3 * tw).clamp(0.0, 1.0);
-      star.color = (i % 6 == 0 ? AppColors.goldSoft : Colors.white)
-          .withValues(alpha: alpha);
-      final radius = (0.5 + rng.nextDouble() * 1.0) * (0.8 + 0.4 * tw);
-      canvas.drawCircle(Offset(x, y), radius, star);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _GlowPainter old) => old.t != t;
 }
 
 /// Official SinPlay Logo Widget
@@ -118,7 +49,7 @@ class SinPlayLogo extends StatelessWidget {
   }
 }
 
-/// SinPlay Luxury Gold Pill Button with bold micro-bounce and gold ambient glow.
+/// Clean button with subtle depth and 10px nested radius
 class GlowButton extends StatefulWidget {
   const GlowButton({
     super.key,
@@ -147,69 +78,58 @@ class _GlowButtonState extends State<GlowButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
+    final borderRadius = BorderRadius.circular(widget.compact ? 8 : 10);
 
-    final gradient = widget.secondary
-        ? LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: <Color>[
-              AppColors.panelElevated.withValues(alpha: 0.9),
-              AppColors.panel.withValues(alpha: 0.95),
-            ],
-          )
-        : AppColors.sinPlayGold;
+    final bg = widget.secondary
+        ? AppColors.panelElevated
+        : (enabled ? AppColors.gold : AppColors.panelElevated);
 
-    final borderColor = widget.secondary
-        ? AppColors.gold.withValues(alpha: 0.4)
-        : AppColors.goldSoft.withValues(alpha: 0.9);
+    final border = widget.secondary
+        ? const BorderSide(color: AppColors.hairline, width: 1.0)
+        : BorderSide(
+            color: enabled ? AppColors.hairlineStrong : AppColors.hairline,
+            width: 1.0,
+          );
 
-    final textColor = widget.secondary ? Colors.white : AppColors.goldText;
-    final iconColor = widget.secondary ? AppColors.goldSoft : AppColors.goldText;
+    final textColor = widget.secondary
+        ? AppColors.textPrimary
+        : (enabled ? AppColors.goldText : AppColors.textDim);
+
+    final iconColor = textColor;
 
     return AnimatedScale(
-      scale: _pressed ? 0.97 : 1.0,
-      duration: const Duration(milliseconds: 100),
+      scale: _pressed ? 0.98 : 1.0,
+      duration: const Duration(milliseconds: 120),
       curve: Curves.easeOutCubic,
       child: Opacity(
-        opacity: enabled ? 1 : 0.45,
+        opacity: enabled ? 1 : 0.5,
         child: Container(
           decoration: BoxDecoration(
-            gradient: gradient,
-            borderRadius: BorderRadius.circular(widget.compact ? 20 : 30),
-            border: Border.all(
-              color: borderColor,
-              width: widget.secondary ? 1.0 : 1.4,
-            ),
+            color: bg,
+            borderRadius: borderRadius,
+            border: Border.fromBorderSide(border),
             boxShadow: widget.secondary
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.4),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
+                ? null
                 : <BoxShadow>[
                     BoxShadow(
-                      color: AppColors.goldDark.withValues(alpha: 0.4),
-                      blurRadius: 22,
-                      spreadRadius: 1,
-                      offset: const Offset(0, 4),
+                      color: Colors.black.withValues(alpha: 0.25),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
                     ),
                   ],
           ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(widget.compact ? 20 : 30),
-              splashColor: AppColors.gold.withValues(alpha: 0.2),
+              borderRadius: borderRadius,
               onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
               onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
               onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
               onTap: widget.onTap,
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: widget.compact ? 18 : 28,
-                  vertical: widget.compact ? 12 : 16,
+                  horizontal: widget.compact ? 14 : 20,
+                  vertical: widget.compact ? 10 : 13,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -218,7 +138,7 @@ class _GlowButtonState extends State<GlowButton> {
                     if (widget.icon != null) ...<Widget>[
                       Icon(
                         widget.icon,
-                        size: widget.compact ? 18 : 20,
+                        size: widget.compact ? 16 : 18,
                         color: iconColor,
                       ),
                       const SizedBox(width: 8),
@@ -228,11 +148,9 @@ class _GlowButtonState extends State<GlowButton> {
                         widget.label,
                         textAlign: TextAlign.center,
                         style: AppTheme.heading(
-                          widget.compact ? 13 : 15,
+                          widget.compact ? 13 : 14,
                           color: textColor,
-                        ).copyWith(
-                          letterSpacing: 0.4,
-                          fontWeight: FontWeight.w700,
+                          weight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -251,12 +169,12 @@ class _GlowButtonState extends State<GlowButton> {
   }
 }
 
-/// Frosted glassmorphism container with blur and subtle gold rim.
+/// Frosted panel container with quiet hairline.
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(16),
     this.borderColor,
     this.borderRadius,
     this.onTap,
@@ -270,38 +188,17 @@ class GlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(borderRadius ?? 22);
-    final border = borderColor ?? AppColors.gold.withValues(alpha: 0.24);
+    final radius = BorderRadius.circular(borderRadius ?? 14);
+    final border = borderColor ?? AppColors.hairline;
 
-    Widget content = ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[
-                AppColors.panelElevated.withValues(alpha: 0.78),
-                AppColors.panel.withValues(alpha: 0.88),
-                AppColors.nightSoft.withValues(alpha: 0.94),
-              ],
-            ),
-            border: Border.all(color: border, width: 1.1),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: child,
-        ),
+    Widget content = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.panel,
+        borderRadius: radius,
+        border: Border.all(color: border, width: 1.0),
       ),
+      child: child,
     );
 
     if (onTap != null) {
@@ -318,9 +215,8 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
-/// Senior Designer Luxury Image Card (Dribbble Craft)
-/// Combines background imagery, dark vignette overlay, gold rim lighting,
-/// floating micro-badges, and refined typography.
+/// Refined Image Card (Unslopped)
+/// 16px radius, neutral surface, quiet hairline border, quiet badges.
 class LuxuryImageCard extends StatefulWidget {
   const LuxuryImageCard({
     super.key,
@@ -333,7 +229,7 @@ class LuxuryImageCard extends StatefulWidget {
     required this.icon,
     required this.iconColor,
     required this.onTap,
-    this.actionLabel = 'Play This Mode',
+    this.actionLabel = 'Play mode',
     this.isComingSoon = false,
   });
 
@@ -358,36 +254,31 @@ class _LuxuryImageCardState extends State<LuxuryImageCard> {
 
   @override
   Widget build(BuildContext context) {
+    final cardRadius = BorderRadius.circular(16);
+
     return AnimatedScale(
-      scale: _pressed ? 0.98 : 1.0,
+      scale: _pressed ? 0.985 : 1.0,
       duration: const Duration(milliseconds: 140),
       curve: Curves.easeOutCubic,
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: cardRadius,
           border: Border.all(
-            color: widget.badgeColor.withValues(alpha: widget.isComingSoon ? 0.25 : 0.6),
-            width: 1.4,
+            color: AppColors.hairline,
+            width: 1.0,
           ),
-          boxShadow: <BoxShadow>[
+          boxShadow: const <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.6),
-              blurRadius: 22,
-              offset: const Offset(0, 8),
+              color: Colors.black38,
+              blurRadius: 14,
+              offset: Offset(0, 4),
             ),
-            if (!widget.isComingSoon)
-              BoxShadow(
-                color: widget.badgeColor.withValues(alpha: 0.18),
-                blurRadius: 28,
-                spreadRadius: 1,
-                offset: const Offset(0, 4),
-              ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: cardRadius,
           child: Material(
-            color: AppColors.panel,
+            color: AppColors.cardDark,
             child: InkWell(
               onTapDown: (_) => setState(() => _pressed = true),
               onTapUp: (_) => setState(() => _pressed = false),
@@ -402,15 +293,13 @@ class _LuxuryImageCardState extends State<LuxuryImageCard> {
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: <Color>[Color(0xFF280F33), Color(0xFF0F0617)],
-                          ),
+                          color: AppColors.panel,
                         ),
                       ),
                     ),
                   ),
 
-                  // 2. Cinematic Dark Vignette & Shading Gradient
+                  // 2. Cinematic Dark Vignette Overlay
                   Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -420,8 +309,8 @@ class _LuxuryImageCardState extends State<LuxuryImageCard> {
                           stops: const <double>[0.0, 0.35, 0.75, 1.0],
                           colors: <Color>[
                             Colors.black.withValues(alpha: 0.35),
-                            Colors.black.withValues(alpha: 0.70),
-                            AppColors.night.withValues(alpha: 0.95),
+                            Colors.black.withValues(alpha: 0.75),
+                            AppColors.night.withValues(alpha: 0.94),
                             AppColors.night,
                           ],
                         ),
@@ -429,9 +318,9 @@ class _LuxuryImageCardState extends State<LuxuryImageCard> {
                     ),
                   ),
 
-                  // 3. Card Content & Hierarchy
+                  // 3. Card Content
                   Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
@@ -440,118 +329,77 @@ class _LuxuryImageCardState extends State<LuxuryImageCard> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
                             Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: widget.iconColor.withValues(alpha: 0.5),
-                                  width: 1.2,
-                                ),
-                                boxShadow: <BoxShadow>[
-                                  BoxShadow(
-                                    color: widget.iconColor.withValues(alpha: 0.3),
-                                    blurRadius: 12,
-                                  ),
-                                ],
+                                color: const Color(0x33000000),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.hairline),
                               ),
-                              child: Icon(widget.icon, color: widget.iconColor, size: 24),
+                              child: Icon(widget.icon, color: AppColors.goldSoft, size: 20),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: widget.badgeColor, width: 1.2),
-                                boxShadow: <BoxShadow>[
-                                  BoxShadow(
-                                    color: widget.badgeColor.withValues(alpha: 0.3),
-                                    blurRadius: 10,
-                                  ),
-                                ],
+                                color: const Color(0x22FFFFFF),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: AppColors.hairline),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: widget.badgeColor,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    widget.badge,
-                                    style: TextStyle(
-                                      color: widget.badgeColor,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1.2,
-                                    ),
-                                  ),
-                                ],
+                              child: Text(
+                                widget.badge,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
 
                         // Title
                         Text(
                           widget.title,
-                          style: AppTheme.heading(20, color: Colors.white, weight: FontWeight.w800),
+                          style: AppTheme.heading(17, color: AppColors.textPrimary, weight: FontWeight.w600),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
 
                         // Subtitle
                         Text(
                           widget.subtitle,
-                          style: AppTheme.body(13, color: AppColors.goldSoft, weight: FontWeight.w600),
+                          style: AppTheme.body(13, color: AppColors.textMuted),
                         ),
                         const SizedBox(height: 8),
 
                         // Description
                         Text(
                           widget.description,
-                          style: AppTheme.body(12, color: AppColors.textMuted, height: 1.45),
+                          style: AppTheme.body(12, color: AppColors.textDim, height: 1.45),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
 
                         // Bottom Action Link
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: <Widget>[
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: widget.badgeColor.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: widget.badgeColor.withValues(alpha: 0.5),
-                                  width: 1,
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  widget.actionLabel,
+                                  style: TextStyle(
+                                    color: widget.isComingSoon ? AppColors.textDim : AppColors.gold,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    widget.actionLabel,
-                                    style: TextStyle(
-                                      color: widget.badgeColor,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Icon(
-                                    Icons.arrow_forward_rounded,
-                                    color: widget.badgeColor,
-                                    size: 15,
-                                  ),
-                                ],
-                              ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: widget.isComingSoon ? AppColors.textDim : AppColors.gold,
+                                  size: 14,
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -568,7 +416,7 @@ class _LuxuryImageCardState extends State<LuxuryImageCard> {
   }
 }
 
-/// Gold status chip / pill for mood, tag, counts.
+/// Clean status tag / pill
 class PactBadge extends StatelessWidget {
   const PactBadge(
     this.label, {
@@ -583,25 +431,27 @@ class PactBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = color ?? AppColors.gold;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: baseColor.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: baseColor.withValues(alpha: 0.38), width: 1),
+        color: AppColors.panelElevated,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.hairline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: 12, color: baseColor),
+            Icon(icon, size: 12, color: color ?? AppColors.gold),
             const SizedBox(width: 4),
           ],
           Text(
             label,
-            style: AppTheme.body(11, color: baseColor, weight: FontWeight.w600)
-                .copyWith(letterSpacing: 0.6),
+            style: TextStyle(
+              color: color ?? AppColors.textMuted,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
