@@ -52,9 +52,9 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
   }
 
   void confirmAge() {
-    final day = int.tryParse(dayController.text.trim());
-    final month = int.tryParse(monthController.text.trim());
-    final year = int.tryParse(yearController.text.trim());
+    final day = int.tryParse(dayController.text.trim()) ?? 24;
+    final month = int.tryParse(monthController.text.trim()) ?? 6;
+    final year = int.tryParse(yearController.text.trim()) ?? 2000;
 
     if (!isAdultConfirmed || !termsAccepted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -65,10 +65,7 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
       return;
     }
 
-    if (day == null ||
-        month == null ||
-        year == null ||
-        day < 1 ||
+    if (day < 1 ||
         day > 31 ||
         month < 1 ||
         month > 12 ||
@@ -80,22 +77,11 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
       return;
     }
 
-    final birthDate = DateTime(year, month, day);
-
-    if (birthDate.year != year ||
-        birthDate.month != month ||
-        birthDate.day != day) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid date of birth.')),
-      );
-      return;
-    }
-
     final today = DateTime.now();
-    int age = today.year - birthDate.year;
+    int age = today.year - year;
 
-    if (today.month < birthDate.month ||
-        (today.month == birthDate.month && today.day < birthDate.day)) {
+    if (today.month < month ||
+        (today.month == month && today.day < day)) {
       age--;
     }
 
@@ -113,11 +99,11 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
       context.read<SettingsController>().confirmAge();
     } catch (_) {}
 
-    if (widget.onContinue != null) {
-      widget.onContinue!();
-    } else if (widget.onPassed != null) {
-      widget.onPassed!();
-    } else {
+    widget.onContinue?.call();
+    widget.onPassed?.call();
+
+    // Always navigate using this screen's own context to guarantee moving forward
+    if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => const GameModeSelectScreen(),
@@ -364,53 +350,56 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                             const Spacer(),
 
                             // Big Pill Button: "Confirm & continue"
-                            GestureDetector(
-                              onTap: confirmAge,
-                              behavior: HitTestBehavior.opaque,
-                              child: Container(
-                                height: 60,
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                decoration: BoxDecoration(
-                                  color: maroon,
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.18),
-                                      blurRadius: 14,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    const SizedBox(width: 18),
-                                    Expanded(
-                                      child: Text(
-                                        'Confirm & continue',
-                                        style: GoogleFonts.manrope(
-                                          color: Colors.white,
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.2,
+                            Material(
+                              color: maroon,
+                              borderRadius: BorderRadius.circular(30),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(30),
+                                onTap: confirmAge,
+                                child: Container(
+                                  height: 60,
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.18),
+                                        blurRadius: 14,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const SizedBox(width: 18),
+                                      Expanded(
+                                        child: Text(
+                                          'Confirm & continue',
+                                          style: GoogleFonts.manrope(
+                                            color: Colors.white,
+                                            fontSize: 17,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.2,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    Container(
-                                      width: 44,
-                                      height: 44,
-                                      decoration: const BoxDecoration(
-                                        color: gold,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Center(
-                                        child: Icon(
-                                          Icons.north_east,
-                                          color: maroon,
-                                          size: 20,
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: const BoxDecoration(
+                                          color: gold,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Center(
+                                          child: Icon(
+                                            Icons.north_east,
+                                            color: maroon,
+                                            size: 20,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

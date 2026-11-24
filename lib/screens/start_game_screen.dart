@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'age_gate_screen.dart';
-import 'game_mode_screen.dart';
 
 /// Screen 2: Welcome / Luxury Landing Screen (Full Screen Responsive)
 /// Exact match to design without any letterboxing or side borders.
@@ -29,22 +28,7 @@ class WelcomeScreen extends StatelessWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => AgeVerificationScreen(
-          onContinue: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute<void>(
-                builder: (_) => const GameModeSelectScreen(),
-              ),
-            );
-          },
-          onPassed: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute<void>(
-                builder: (_) => const GameModeSelectScreen(),
-              ),
-            );
-          },
-        ),
+        builder: (_) => const AgeVerificationScreen(),
       ),
     );
   }
