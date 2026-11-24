@@ -6,7 +6,7 @@ import 'game_mode_screen.dart';
 import 'jenga_game_screen.dart';
 import 'online_entry_screen.dart';
 import 'roleplay_game_screen.dart';
-import 'setup_screen.dart';
+import 'truth_dare_screen.dart';
 
 enum GameCategory {
   truthAndDare,
@@ -67,7 +67,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
           Navigator.push(
             context,
             MaterialPageRoute<void>(
-              builder: (_) => const SetupScreen(),
+              builder: (_) => const TruthDareScreen(),
             ),
           );
         }

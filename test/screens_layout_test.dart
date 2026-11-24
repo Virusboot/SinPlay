@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinplay/screens/age_gate_screen.dart';
 import 'package:sinplay/screens/game_category_screen.dart';
 import 'package:sinplay/screens/game_mode_screen.dart';
+import 'package:sinplay/screens/truth_dare_screen.dart';
 import 'package:sinplay/services/storage_service.dart';
 import 'package:sinplay/state/game_controller.dart';
 import 'package:sinplay/state/settings_controller.dart';
@@ -92,5 +93,32 @@ void main() {
     expect(find.text('Jenga Challenge'), findsOneWidget);
     expect(find.text('Roleplay'), findsOneWidget);
     expect(find.text("Let’s play Truth & Dare"), findsOneWidget);
+  });
+
+  testWidgets('TruthDareScreen renders header, score pills, prompt, and Roll Again button', (tester) async {
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>(
+        create: (_) => SettingsController(storage),
+        child: const MaterialApp(
+          home: TruthDareScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Truth & Dare'), findsOneWidget);
+    expect(find.text('ROUND 04 / 10'), findsOneWidget);
+    expect(find.text('Saath Baithe'), findsOneWidget);
+    expect(find.text('Your turn, Aanya'), findsOneWidget);
+    expect(find.text('Aanya • 120 pts'), findsOneWidget);
+    expect(find.text('Rohan • 100 pts'), findsOneWidget);
+    expect(find.text('YOU ROLLED A 5'), findsOneWidget);
+    expect(find.text('A little courage?'), findsOneWidget);
+    expect(find.text('Roll Again'), findsOneWidget);
+    expect(find.text('End game'), findsOneWidget);
   });
 }
