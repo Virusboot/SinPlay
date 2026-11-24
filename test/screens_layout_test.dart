@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinplay/screens/age_gate_screen.dart';
 import 'package:sinplay/screens/game_category_screen.dart';
 import 'package:sinplay/screens/game_mode_screen.dart';
+import 'package:sinplay/screens/game_summary_screen.dart';
 import 'package:sinplay/screens/jenga_game_screen.dart';
 import 'package:sinplay/screens/roleplay_game_screen.dart';
 import 'package:sinplay/screens/truth_dare_screen.dart';
@@ -242,5 +243,42 @@ void main() {
     expect(find.text('Finish story'), findsOneWidget);
     expect(find.text('Skip — no pressure'), findsOneWidget);
     expect(find.text('End game'), findsOneWidget);
+  });
+
+  testWidgets('GameSummaryScreen renders SinPlay logo, trophy, stats card, and Play Again CTA', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>(
+        create: (_) => SettingsController(storage),
+        child: const MaterialApp(
+          home: GameSummaryScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Well played,'), findsOneWidget);
+    expect(find.text('great company.'), findsOneWidget);
+    expect(find.text('The best part? The stories you made.'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('TURNS'), findsOneWidget);
+    expect(find.text('240'), findsOneWidget);
+    expect(find.text('POINTS'), findsOneWidget);
+    expect(find.text('18m'), findsOneWidget);
+    expect(find.text('PLAYED'), findsOneWidget);
+    expect(find.text("TONIGHT'S SPARK"), findsOneWidget);
+    expect(find.text('01'), findsOneWidget);
+    expect(find.text('Aanya'), findsOneWidget);
+    expect(find.text('140 pts'), findsOneWidget);
+    expect(find.text('02'), findsOneWidget);
+    expect(find.text('Rohan'), findsOneWidget);
+    expect(find.text('100 pts'), findsOneWidget);
+    expect(find.text('Play Again'), findsOneWidget);
+    expect(find.text('Try another game'), findsOneWidget);
+    expect(find.text('Back home'), findsOneWidget);
   });
 }
