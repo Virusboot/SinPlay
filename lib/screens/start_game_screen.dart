@@ -129,9 +129,9 @@ class StartGameScreen extends StatelessWidget {
                 RichText(
                   text: TextSpan(
                     children: <TextSpan>[
-                      const TextSpan(
+                      TextSpan(
                         text: 'Less scrolling.\n',
-                        style: TextStyle(
+                        style: GoogleFonts.manrope(
                           color: Colors.white,
                           fontSize: 38,
                           fontWeight: FontWeight.w800,
@@ -141,7 +141,7 @@ class StartGameScreen extends StatelessWidget {
                       ),
                       TextSpan(
                         text: 'More connection.',
-                        style: GoogleFonts.playfairDisplay(
+                        style: GoogleFonts.bodoniModa(
                           color: const Color(0xFFE8D3A7),
                           fontSize: 38,
                           fontStyle: FontStyle.italic,

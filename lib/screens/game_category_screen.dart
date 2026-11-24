@@ -188,9 +188,9 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                             RichText(
                               text: TextSpan(
                                 children: <TextSpan>[
-                                  const TextSpan(
+                                  TextSpan(
                                     text: 'Pick your\n',
-                                    style: TextStyle(
+                                    style: GoogleFonts.manrope(
                                       color: Colors.white,
                                       fontSize: 34,
                                       fontWeight: FontWeight.w800,
@@ -200,7 +200,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                                   ),
                                   TextSpan(
                                     text: 'kind of fun.',
-                                    style: GoogleFonts.playfairDisplay(
+                                    style: GoogleFonts.bodoniModa(
                                       color: const Color(0xFFE8D3A7),
                                       fontSize: 34,
                                       fontStyle: FontStyle.italic,
@@ -437,7 +437,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Truth & Dare',
-                        style: GoogleFonts.playfairDisplay(
+                        style: GoogleFonts.bodoniModa(
                           color: const Color(0xFF351020),
                           fontSize: 27,
                           fontStyle: FontStyle.italic,
@@ -547,7 +547,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Jenga Challenge',
-                        style: GoogleFonts.playfairDisplay(
+                        style: GoogleFonts.bodoniModa(
                           color: const Color(0xFF351020),
                           fontSize: 27,
                           fontStyle: FontStyle.italic,
@@ -655,7 +655,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Roleplay',
-                        style: GoogleFonts.playfairDisplay(
+                        style: GoogleFonts.bodoniModa(
                           color: const Color(0xFF351020),
                           fontSize: 27,
                           fontStyle: FontStyle.italic,

@@ -151,9 +151,9 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                             RichText(
                               text: TextSpan(
                                 children: <TextSpan>[
-                                  const TextSpan(
+                                  TextSpan(
                                     text: 'Good vibes.\n',
-                                    style: TextStyle(
+                                    style: GoogleFonts.manrope(
                                       color: Colors.white,
                                       fontSize: 34,
                                       fontWeight: FontWeight.w800,
@@ -163,7 +163,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                                   ),
                                   TextSpan(
                                     text: 'Grown-ups only.',
-                                    style: GoogleFonts.playfairDisplay(
+                                    style: GoogleFonts.bodoniModa(
                                       color: const Color(0xFFE8D3A7),
                                       fontSize: 34,
                                       fontStyle: FontStyle.italic,

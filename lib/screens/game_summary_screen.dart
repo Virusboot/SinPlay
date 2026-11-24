@@ -210,9 +210,9 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                     const SizedBox(height: 20),
 
                     // Headline: "Well played, great company."
-                    const Text(
+                    Text(
                       'Well played,',
-                      style: TextStyle(
+                      style: GoogleFonts.manrope(
                         color: Colors.white,
                         fontSize: 32,
                         fontWeight: FontWeight.w700,
@@ -222,7 +222,7 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                     ),
                     Text(
                       'great company.',
-                      style: GoogleFonts.playfairDisplay(
+                      style: GoogleFonts.bodoniModa(
                         color: const Color(0xFFE8D393),
                         fontSize: 38,
                         fontStyle: FontStyle.italic,

@@ -220,9 +220,9 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                             RichText(
                               text: TextSpan(
                                 children: <TextSpan>[
-                                  const TextSpan(
+                                  TextSpan(
                                     text: 'Good vibes.\n',
-                                    style: TextStyle(
+                                    style: GoogleFonts.manrope(
                                       color: Colors.white,
                                       fontSize: 36,
                                       fontWeight: FontWeight.w800,
@@ -232,7 +232,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                                   ),
                                   TextSpan(
                                     text: 'Grown-ups only.',
-                                    style: GoogleFonts.playfairDisplay(
+                                    style: GoogleFonts.bodoniModa(
                                       color: const Color(0xFFE8D3A7),
                                       fontSize: 36,
                                       fontStyle: FontStyle.italic,

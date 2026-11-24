@@ -62,28 +62,29 @@ class AppColors {
 }
 
 class AppTheme {
-  static String get fontFamily => GoogleFonts.plusJakartaSans().fontFamily!;
+  static String get fontFamily => GoogleFonts.manrope().fontFamily!;
 
-  /// Editorial Serif Display Typography for hero title (weight 500-600)
-  static TextStyle displayHeading(double size, {Color? color, FontWeight? weight, double? letterSpacing}) =>
-      GoogleFonts.cormorantGaramond(
+  /// Luxury Bodoni Moda Editorial Serif Display Typography for hero title (italic accents)
+  static TextStyle displayHeading(double size, {Color? color, FontWeight? weight, double? letterSpacing, FontStyle? fontStyle}) =>
+      GoogleFonts.bodoniModa(
         fontSize: size,
         color: color ?? AppColors.textPrimary,
-        fontWeight: weight ?? FontWeight.w600,
+        fontWeight: weight ?? FontWeight.w400,
+        fontStyle: fontStyle ?? FontStyle.italic,
         letterSpacing: letterSpacing ?? 0.2,
         height: 1.15,
       );
 
   static TextStyle heading(double size, {Color? color, FontWeight? weight, double? letterSpacing}) =>
-      GoogleFonts.plusJakartaSans(
+      GoogleFonts.manrope(
         fontSize: size,
         color: color ?? AppColors.textPrimary,
-        fontWeight: weight ?? FontWeight.w600,
+        fontWeight: weight ?? FontWeight.w700,
         letterSpacing: letterSpacing ?? -0.2,
       );
 
   static TextStyle body(double size, {Color? color, FontWeight? weight, double? height}) =>
-      GoogleFonts.plusJakartaSans(
+      GoogleFonts.manrope(
         fontSize: size,
         color: color ?? AppColors.textPrimary,
         fontWeight: weight ?? FontWeight.w400,
@@ -101,7 +102,7 @@ class AppTheme {
         surface: AppColors.panel,
         onSurface: AppColors.textPrimary,
       ),
-      textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+      textTheme: GoogleFonts.manropeTextTheme(base.textTheme).apply(
         bodyColor: AppColors.textPrimary,
         displayColor: AppColors.textPrimary,
       ),
