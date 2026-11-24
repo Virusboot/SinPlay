@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 
-import '../state/settings_controller.dart';
 import 'age_gate_screen.dart';
 import 'game_mode_screen.dart';
 
@@ -27,28 +25,27 @@ class WelcomeScreen extends StatelessWidget {
       return;
     }
 
-    final settings = context.read<SettingsController>();
-    if (!settings.ageConfirmed) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => AgeGateScreen(
-            onPassed: () {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute<void>(
-                  builder: (_) => const GameModeSelectScreen(),
-                ),
-              );
-            },
-          ),
+    // Always navigate to Age Verification Screen so the user can verify & continue
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AgeVerificationScreen(
+          onContinue: () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => const GameModeSelectScreen(),
+              ),
+            );
+          },
+          onPassed: () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => const GameModeSelectScreen(),
+              ),
+            );
+          },
         ),
-      );
-    } else {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const GameModeSelectScreen(),
-        ),
-      );
-    }
+      ),
+    );
   }
 
   @override

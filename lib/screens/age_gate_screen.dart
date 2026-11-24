@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
+import 'game_mode_screen.dart';
 
 /// Screen 3: Age Verification Screen
 /// Exact pixel-for-pixel match to user's layout & styling
@@ -102,8 +103,17 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
       context.read<SettingsController>().confirmAge();
     } catch (_) {}
 
-    widget.onContinue?.call();
-    widget.onPassed?.call();
+    if (widget.onContinue != null) {
+      widget.onContinue!();
+    } else if (widget.onPassed != null) {
+      widget.onPassed!();
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => const GameModeSelectScreen(),
+        ),
+      );
+    }
   }
 
   @override
