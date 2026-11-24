@@ -1,14 +1,26 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/jenga_positions_data.dart';
 import '../state/settings_controller.dart';
-import '../theme/app_theme.dart';
-import '../widgets/common.dart';
 import '../widgets/telegram_call_banner.dart';
 
+/// Screen: Jenga Challenge Game Screen (Figma Exact Match)
+/// - Background: #F7EEDC (Cream)
+/// - Top curved header: Dark wine gradient (#381022 to #220815) with bottom corner radius 42
+/// - Header elements: Back chevron, "Jenga Challenge" title, Pause icon
+/// - Round 04 / 10 indicator, "Saath Baithe" / "Long Distance" mode label
+/// - "Your turn, Aanya" headline
+/// - 10-dash round progress bar (active gold, inactive dark wine)
+/// - Score pills: Aanya (active gold cream) & Rohan (inactive dark)
+/// - Center prompt: "YOU ROLLED A 5", "A little courage?"
+/// - 3D Jenga Tower Sticker: high-res 3D glossy blocks tower with block pulling out
+/// - Number input pill: "Write Number 1 to 100 :" with cream number badge "17"
+/// - CTA Pill Button: "Pull block any number"
+/// - Right-aligned footer: "End game"
 class JengaGameScreen extends StatefulWidget {
   const JengaGameScreen({
     super.key,
@@ -23,142 +35,306 @@ class JengaGameScreen extends StatefulWidget {
 
 class _JengaGameScreenState extends State<JengaGameScreen>
     with SingleTickerProviderStateMixin {
+  final Random _rng = Random();
   final Set<int> _pulledNumbers = <int>{};
-  int _score = 0;
-  bool _isRolling = false;
-  late final AnimationController _rollAnimController;
+  late AnimationController _towerAnimController;
 
-  // Active Challenge Timer
+  int _round = 4;
+  final int _maxRounds = 10;
+  final int _rolledValue = 5;
+  String _activePlayer = 'Aanya';
+  int _aanyaScore = 120;
+  int _rohanScore = 100;
+
+  int _selectedBlockNumber = 17;
+  bool _isPulling = false;
+
   Timer? _timer;
-  int _secondsLeft = 0;
-  bool _isTimerRunning = false;
 
   @override
   void initState() {
     super.initState();
-    _rollAnimController = AnimationController(
+    _towerAnimController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 700),
     );
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _rollAnimController.dispose();
+    _towerAnimController.dispose();
     super.dispose();
   }
 
-  void _pullRandomBlock() {
-    if (_pulledNumbers.length >= 100) {
-      _showAllCompletedDialog();
-      return;
-    }
+  void _onPullBlock() {
+    if (_isPulling) return;
 
     final settings = context.read<SettingsController>();
     settings.thud();
 
-    setState(() {
-      _isRolling = true;
-    });
-    _rollAnimController.forward(from: 0.0);
-
-    // Pick a random unpulled number between 1 and 100
-    Future.delayed(const Duration(milliseconds: 700), () {
+    setState(() => _isPulling = true);
+    _towerAnimController.forward(from: 0.0).then((_) {
       if (!mounted) return;
-      final available = List<int>.generate(100, (i) => i + 1)
-          .where((n) => !_pulledNumbers.contains(n))
-          .toList();
+      setState(() => _isPulling = false);
 
-      final randomNum = available[Random().nextInt(available.length)];
+      final targetNum = _selectedBlockNumber;
+      _pulledNumbers.add(targetNum);
+
       final pos = kJengaPositions.firstWhere(
-        (p) => p.number == randomNum,
-        orElse: () => kJengaPositions[(randomNum - 1) % kJengaPositions.length],
+        (p) => p.number == targetNum,
+        orElse: () => kJengaPositions[(targetNum - 1) % kJengaPositions.length],
       );
 
-      setState(() {
-        _isRolling = false;
-        _pulledNumbers.add(randomNum);
-        _secondsLeft = pos.timerSeconds;
-        _isTimerRunning = false;
-      });
-
-      _startTimer();
       _showPositionModal(pos);
     });
   }
 
-  void _pullSpecificBlock(int blockNumber) {
-    if (_pulledNumbers.contains(blockNumber)) return;
-    final pos = kJengaPositions.firstWhere(
-      (p) => p.number == blockNumber,
-      orElse: () => kJengaPositions[(blockNumber - 1) % kJengaPositions.length],
-    );
+  void _showNumberPickerDialog() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
 
-    setState(() {
-      _pulledNumbers.add(blockNumber);
-      _secondsLeft = pos.timerSeconds;
-      _isTimerRunning = false;
-    });
+    final controller =
+        TextEditingController(text: _selectedBlockNumber.toString());
 
-    _startTimer();
-    _showPositionModal(pos);
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    _isTimerRunning = true;
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return;
-      if (_secondsLeft > 0) {
-        setState(() => _secondsLeft--);
-      } else {
-        t.cancel();
-        setState(() => _isTimerRunning = false);
-        context.read<SettingsController>().thud();
-      }
-    });
-  }
-
-  void _toggleTimer() {
-    if (_isTimerRunning) {
-      _timer?.cancel();
-      setState(() => _isTimerRunning = false);
-    } else {
-      _startTimer();
-    }
-  }
-
-  void _showAllCompletedDialog() {
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.panelElevated,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: <Widget>[
-            const Icon(Icons.emoji_events_rounded, color: AppColors.gold, size: 28),
-            const SizedBox(width: 10),
-            Text('Tower Complete!', style: AppTheme.heading(18, color: Colors.white)),
-          ],
-        ),
-        content: Text(
-          'Aapne saare 100 Jenga intimacy blocks explore kar liye hain! Total score: $_score points.',
-          style: AppTheme.body(13, color: AppColors.textMuted),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              setState(() {
-                _pulledNumbers.clear();
-                _score = 0;
-              });
-            },
-            child: const Text('Reset Tower', style: TextStyle(color: AppColors.gold)),
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFFF7EEDC),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
           ),
-        ],
-      ),
+          title: const Text(
+            'Choose Block Number',
+            style: TextStyle(
+              color: Color(0xFF220815),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Text(
+                'Enter any block number between 1 and 100 to pull from the tower:',
+                style: TextStyle(
+                  color: Color(0xFF7A6F62),
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF220815),
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                ),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: const Color(0xFFEAE0CE),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                ),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(
+                  color: Color(0xFF7A6F62),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                final parsed = int.tryParse(controller.text);
+                if (parsed != null && parsed >= 1 && parsed <= 100) {
+                  setState(() => _selectedBlockNumber = parsed);
+                }
+                Navigator.pop(ctx);
+              },
+              child: const Text(
+                'Set Number',
+                style: TextStyle(
+                  color: Color(0xFF351020),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _onPausePressed() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFF7EEDC),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(
+              top: BorderSide(color: Color(0xFF2E0C1B), width: 1.5),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2E0C1B).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Game Paused',
+                style: TextStyle(
+                  color: Color(0xFF220815),
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Take a breath. No rush, consent comes first.',
+                style: TextStyle(
+                  color: Color(0xFF7A6F62),
+                  fontSize: 14,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              GestureDetector(
+                onTap: () => Navigator.pop(ctx),
+                child: Container(
+                  width: double.infinity,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2E0C1B),
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'Resume Game',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  width: double.infinity,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                      color: const Color(0xFF2E0C1B).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'Exit to Menu',
+                      style: TextStyle(
+                        color: Color(0xFF2E0C1B),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _onEndGame() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFFF7EEDC),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          title: const Text(
+            'End Game?',
+            style: TextStyle(
+              color: Color(0xFF220815),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          content: const Text(
+            'Are you sure you want to wrap up tonight\'s Jenga session?',
+            style: TextStyle(
+              color: Color(0xFF7A6F62),
+              fontSize: 14,
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text(
+                'Keep Playing',
+                style: TextStyle(
+                  color: Color(0xFF7A6F62),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                Navigator.pop(context);
+              },
+              child: const Text(
+                'End Game',
+                style: TextStyle(
+                  color: Color(0xFF351020),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -171,275 +347,201 @@ class _JengaGameScreenState extends State<JengaGameScreen>
         return StatefulBuilder(
           builder: (modalCtx, setModalState) {
             return Container(
-              height: MediaQuery.of(context).size.height * 0.88,
+              height: MediaQuery.of(context).size.height * 0.84,
               decoration: const BoxDecoration(
-                color: AppColors.nightSoft,
+                color: Color(0xFFF7EEDC),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(
-                  top: BorderSide(color: AppColors.gold, width: 2),
+                  top: BorderSide(color: Color(0xFF2E0C1B), width: 1.5),
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
               child: Column(
                 children: <Widget>[
-                  // Drag handle
+                  // Drag Handle
                   Container(
                     width: 44,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: const Color(0xFF2E0C1B).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
 
                   // Top Header: Number & Category Badge
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.panelElevated,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.hairline),
+                          color: const Color(0xFFEAD8B1),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           'Block #${pos.number}',
                           style: const TextStyle(
-                            color: AppColors.gold,
-                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF351020),
+                            fontWeight: FontWeight.w700,
                             fontSize: 13,
                           ),
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.panelElevated,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.hairline),
+                          color: const Color(0xFFEAE0CE),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           'Level ${pos.intensity} • ${pos.category}',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w500),
+                          style: const TextStyle(
+                            color: Color(0xFF6B3547),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
 
-                  // Graphic Sticker / Position Emblem Card
+                  // Position Title
+                  Text(
+                    pos.title,
+                    style: const TextStyle(
+                      color: Color(0xFF220815),
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Hindi Title
+                  Text(
+                    pos.hindiTitle,
+                    style: const TextStyle(
+                      color: Color(0xFF6B3547),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.35,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // Instruction Card
                   Expanded(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: Column(
-                        children: <Widget>[
-                          Container(
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.hairline, width: 1.0),
-                              boxShadow: const <BoxShadow>[
-                                BoxShadow(
-                                  color: Colors.black38,
-                                  blurRadius: 16,
-                                  offset: Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: Stack(
-                                children: <Widget>[
-                                  // Background Art
-                                  Positioned.fill(
-                                    child: Image.asset(
-                                      'assets/images/category_jenga.png',
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const SizedBox(),
-                                    ),
-                                  ),
-                                  // Ambient Dark Vignette
-                                  Positioned.fill(
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: <Color>[
-                                            const Color(0xFF15101C).withValues(alpha: 0.85),
-                                            const Color(0xFF0F0D15).withValues(alpha: 0.94),
-                                            AppColors.night,
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  // Card Details
-                                  Padding(
-                                    padding: const EdgeInsets.all(20),
-                                    child: Column(
-                                      children: <Widget>[
-                                        // Sticker Icon Box
-                                        Container(
-                                          width: 64,
-                                          height: 64,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: AppColors.panelElevated,
-                                            border: Border.all(color: AppColors.hairline),
-                                          ),
-                                          child: Icon(
-                                            pos.icon,
-                                            color: AppColors.gold,
-                                            size: 32,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 14),
-
-                                        // Title
-                                        Text(
-                                          pos.title,
-                                          style: AppTheme.displayHeading(22, color: AppColors.textPrimary, weight: FontWeight.w600),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          pos.hindiTitle,
-                                          style: AppTheme.body(13, color: AppColors.textMuted, weight: FontWeight.w500),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        const SizedBox(height: 16),
-
-                                        // Instruction Box
-                                        Container(
-                                          padding: const EdgeInsets.all(14),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0x33000000),
-                                            borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(color: AppColors.hairline),
-                                          ),
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: <Widget>[
-                                              Row(
-                                                children: <Widget>[
-                                                  const Icon(Icons.touch_app_rounded, color: AppColors.gold, size: 15),
-                                                  const SizedBox(width: 6),
-                                                  Text(
-                                                    'How to do this challenge',
-                                                    style: AppTheme.heading(12, color: AppColors.textMuted, weight: FontWeight.w600),
-                                                  ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 8),
-                                              Text(
-                                                pos.instruction,
-                                                style: AppTheme.body(13, color: AppColors.textPrimary, height: 1.5),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFCF6),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFE8DFD0)),
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const Text(
+                              'HOW TO PLAY',
+                              style: TextStyle(
+                                color: Color(0xFF8A7E72),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.2,
                               ),
                             ),
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          // Timer & Controls
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: AppColors.panelElevated,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: Colors.white12),
+                            const SizedBox(height: 8),
+                            Text(
+                              pos.instruction,
+                              style: const TextStyle(
+                                color: Color(0xFF220815),
+                                fontSize: 14.5,
+                                height: 1.45,
+                              ),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Row(
-                                  children: <Widget>[
-                                    Icon(
-                                      Icons.timer_rounded,
-                                      color: _secondsLeft <= 10 ? AppColors.crimson : AppColors.gold,
-                                      size: 24,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      '${_secondsLeft ~/ 60}:${(_secondsLeft % 60).toString().padLeft(2, '0')}',
-                                      style: AppTheme.heading(
-                                        20,
-                                        color: _secondsLeft <= 10 ? AppColors.crimson : Colors.white,
-                                        weight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: <Widget>[
-                                    IconButton(
-                                      icon: Icon(
-                                        _isTimerRunning ? Icons.pause_circle_rounded : Icons.play_circle_rounded,
-                                        color: AppColors.gold,
-                                        size: 32,
-                                      ),
-                                      onPressed: () {
-                                        _toggleTimer();
-                                        setModalState(() {});
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.replay_rounded, color: AppColors.textMuted, size: 22),
-                                      onPressed: () {
-                                        setState(() => _secondsLeft = pos.timerSeconds);
-                                        setModalState(() {});
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          if (widget.isLongDistance) ...<Widget>[
-                            const SizedBox(height: 14),
-                            const TelegramCallBanner(compact: true),
+                            if (widget.isLongDistance) ...<Widget>[
+                              const SizedBox(height: 16),
+                              const TelegramCallBanner(compact: true),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
                   // Action Buttons
                   Row(
                     children: <Widget>[
                       Expanded(
-                        child: GlowButton(
-                          label: 'Pass / Penalty',
-                          secondary: true,
-                          onTap: () {
-                            Navigator.pop(modalCtx);
-                          },
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(modalCtx),
+                          child: Container(
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEAE0CE),
+                              borderRadius: BorderRadius.circular(26),
+                            ),
+                            child: const Center(
+                              child: Text(
+                                'Pass',
+                                style: TextStyle(
+                                  color: Color(0xFF7A6F62),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 14),
                       Expanded(
-                        child: GlowButton(
-                          label: 'Done (+10 Pts)',
-                          icon: Icons.check_circle_rounded,
+                        child: GestureDetector(
                           onTap: () {
-                            setState(() => _score += 10);
                             context.read<SettingsController>().thud();
+                            setState(() {
+                              if (_activePlayer == 'Aanya') {
+                                _aanyaScore += 15;
+                                _activePlayer = 'Rohan';
+                              } else {
+                                _rohanScore += 15;
+                                _activePlayer = 'Aanya';
+                                if (_round < _maxRounds) _round++;
+                              }
+                              _selectedBlockNumber = _rng.nextInt(100) + 1;
+                            });
                             Navigator.pop(modalCtx);
                           },
+                          child: Container(
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF351020),
+                              borderRadius: BorderRadius.circular(26),
+                            ),
+                            child: const Center(
+                              child: Text(
+                                'Done (+15 pts)',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -455,181 +557,464 @@ class _JengaGameScreenState extends State<JengaGameScreen>
 
   @override
   Widget build(BuildContext context) {
-    final progress = _pulledNumbers.length / 100.0;
+    final roundStr = _round.toString().padLeft(2, '0');
+    final maxRoundStr = _maxRounds.toString().padLeft(2, '0');
+    final modeLabel =
+        widget.isLongDistance ? 'Long Distance' : 'Saath Baithe';
 
     return Scaffold(
-      backgroundColor: AppColors.night,
-      body: NightBackground(
-        child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              // Top Bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.goldSoft, size: 20),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                        const SizedBox(width: 4),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'JENGA 1 TO 100',
-                              style: AppTheme.heading(16, color: Colors.white, weight: FontWeight.w800).copyWith(
-                                letterSpacing: 1.5,
+      backgroundColor: const Color(0xFFF7EEDC),
+      body: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            // Top Curved Wine Header Card (Radius 42 on bottom corners)
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: <Color>[
+                    Color(0xFF381022),
+                    Color(0xFF220815),
+                  ],
+                ),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(42),
+                ),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      // Top Bar: Back Chevron, Title "Jenga Challenge", Pause Icon
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          GestureDetector(
+                            onTap: () => Navigator.pop(context),
+                            behavior: HitTestBehavior.opaque,
+                            child: const Padding(
+                              padding: EdgeInsets.all(4),
+                              child: CustomPaint(
+                                size: Size(22, 22),
+                                painter: _ChevronLeftPainter(
+                                  color: Color(0xFFF7EEDC),
+                                ),
                               ),
                             ),
-                            Text(
-                              'Intimacy Tower & Positions',
-                              style: AppTheme.body(11, color: AppColors.textMuted),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Row(
-                      children: <Widget>[
-                        // Score Badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.panelElevated,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
                           ),
-                          child: Row(
+                          const Text(
+                            'Jenga Challenge',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.1,
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: _onPausePressed,
+                            behavior: HitTestBehavior.opaque,
+                            child: const Padding(
+                              padding: EdgeInsets.all(4),
+                              child: CustomPaint(
+                                size: Size(22, 22),
+                                painter: _PauseBarsPainter(
+                                  color: Color(0xFFF7EEDC),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      // Round & Mode Row: "ROUND 04 / 10" & "● Saath Baithe"
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            'ROUND $roundStr / $maxRoundStr',
+                            style: const TextStyle(
+                              color: Color(0xFFD4AF7A),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
+                          Row(
                             children: <Widget>[
-                              const Icon(Icons.star_rounded, color: AppColors.gold, size: 16),
-                              const SizedBox(width: 4),
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFB39CA6),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
                               Text(
-                                '$_score PTS',
-                                style: AppTheme.heading(11, color: AppColors.goldSoft),
+                                modeLabel,
+                                style: const TextStyle(
+                                  color: Color(0xFFB39CA6),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                        if (widget.isLongDistance) ...<Widget>[
-                          const SizedBox(width: 8),
-                          const TelegramCallBanner(compact: true),
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // Turn Headline: "Your turn, Aanya"
+                      Text(
+                        'Your turn, $_activePlayer',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // 10 Progress Dashes
+                      Row(
+                        children: List<Widget>.generate(_maxRounds, (index) {
+                          final isActive = index < _round;
+                          return Expanded(
+                            child: Container(
+                              margin: EdgeInsets.only(
+                                right: index == _maxRounds - 1 ? 0 : 8,
+                              ),
+                              height: 3.5,
+                              decoration: BoxDecoration(
+                                color: isActive
+                                    ? const Color(0xFFE8D393)
+                                    : const Color(0xFF5A2A38),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      // Score Pills Row: Aanya (Active) & Rohan (Inactive)
+                      Row(
+                        children: <Widget>[
+                          // Player 1 Pill
+                          Expanded(
+                            child: Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: _activePlayer == 'Aanya'
+                                    ? const Color(0xFFEAD8B1)
+                                    : const Color(0xFF2B0C1A),
+                                borderRadius: BorderRadius.circular(20),
+                                border: _activePlayer == 'Aanya'
+                                    ? null
+                                    : Border.all(
+                                        color: Colors.white.withValues(alpha: 0.15),
+                                        width: 1.0,
+                                      ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Aanya • $_aanyaScore pts',
+                                  style: TextStyle(
+                                    color: _activePlayer == 'Aanya'
+                                        ? const Color(0xFF351020)
+                                        : Colors.white,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(width: 14),
+
+                          // Player 2 Pill
+                          Expanded(
+                            child: Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: _activePlayer == 'Rohan'
+                                    ? const Color(0xFFEAD8B1)
+                                    : const Color(0xFF2B0C1A),
+                                borderRadius: BorderRadius.circular(20),
+                                border: _activePlayer == 'Rohan'
+                                    ? null
+                                    : Border.all(
+                                        color: Colors.white.withValues(alpha: 0.15),
+                                        width: 1.0,
+                                      ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Rohan • $_rohanScore pts',
+                                  style: TextStyle(
+                                    color: _activePlayer == 'Rohan'
+                                        ? const Color(0xFF351020)
+                                        : Colors.white,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
+            ),
 
-              // Progress Bar
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: Column(
-                  children: <Widget>[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        Text(
-                          '${_pulledNumbers.length}/100 Blocks Drawn',
-                          style: AppTheme.body(11, color: AppColors.goldSoft, weight: FontWeight.w600),
-                        ),
-                        Text(
-                          '${100 - _pulledNumbers.length} Remaining',
-                          style: AppTheme.body(11, color: AppColors.textDim),
-                        ),
-                      ],
+            // Cream Section
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 26, 24, 32),
+              child: Column(
+                children: <Widget>[
+                  // Rolled value label: "YOU ROLLED A 5"
+                  Text(
+                    'YOU ROLLED A $_rolledValue',
+                    style: const TextStyle(
+                      color: Color(0xFF7A6F62),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
                     ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 6,
-                        backgroundColor: Colors.white12,
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  // Prompt Headline: "A little courage?"
+                  const Text(
+                    'A little courage?',
+                    style: TextStyle(
+                      color: Color(0xFF220815),
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Center 3D Jenga Tower Sticker
+                  Center(
+                    child: AnimatedBuilder(
+                      animation: _towerAnimController,
+                      builder: (context, child) {
+                        final tilt =
+                            sin(_towerAnimController.value * pi * 2) * 0.05;
+                        return Transform.rotate(
+                          angle: tilt,
+                          child: child,
+                        );
+                      },
+                      child: Image.asset(
+                        'assets/images/jenga_tower_sticker.png',
+                        width: 200,
+                        height: 250,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
                       ),
                     ),
-                  ],
-                ),
-              ),
-
-              // Main Auto-Pull Button
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: GlowButton(
-                  label: _isRolling ? 'DRAWING BLOCK...' : '🎲 AUTOMATIC PULL BLOCK (1-100)',
-                  icon: Icons.casino_rounded,
-                  onTap: _isRolling ? null : _pullRandomBlock,
-                ),
-              ),
-
-              // 100-Block Interactive Tower Grid
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.panel.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white12),
                   ),
-                  child: GridView.builder(
-                    physics: const BouncingScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 5,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: 1.4,
-                    ),
-                    itemCount: 100,
-                    itemBuilder: (context, index) {
-                      final num = index + 1;
-                      final isPulled = _pulledNumbers.contains(num);
 
-                      return InkWell(
-                        onTap: () => _pullSpecificBlock(num),
-                        borderRadius: BorderRadius.circular(10),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          decoration: BoxDecoration(
-                            color: isPulled
-                                ? AppColors.panelElevated.withValues(alpha: 0.3)
-                                : (num % 10 == 0
-                                    ? AppColors.gold.withValues(alpha: 0.25)
-                                    : AppColors.panelElevated),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: isPulled
-                                  ? Colors.white10
-                                  : (num % 10 == 0 ? AppColors.gold : Colors.white24),
-                              width: isPulled ? 0.8 : 1.2,
+                  const SizedBox(height: 24),
+
+                  // Number Input Pill: "Write Number 1 to 100 : [ 17 ]"
+                  GestureDetector(
+                    onTap: _showNumberPickerDialog,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 52,
+                      padding: const EdgeInsets.fromLTRB(18, 5, 6, 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAE0CE),
+                        borderRadius: BorderRadius.circular(26),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          const Expanded(
+                            child: Text(
+                              'Write Number 1 to 100 :',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Color(0xFF220815),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.1,
+                              ),
                             ),
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            '$num',
-                            style: TextStyle(
-                              color: isPulled
-                                  ? AppColors.textDim
-                                  : (num % 10 == 0 ? AppColors.goldBright : Colors.white),
-                              fontSize: 13,
-                              fontWeight: isPulled ? FontWeight.normal : FontWeight.bold,
-                              decoration: isPulled ? TextDecoration.lineThrough : null,
+                          Container(
+                            width: 108,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF7EEDC),
+                              borderRadius: BorderRadius.circular(21),
                             ),
+                            child: Center(
+                              child: Text(
+                                '$_selectedBlockNumber',
+                                style: const TextStyle(
+                                  color: Color(0xFF220815),
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Big CTA Pill Button: "Pull block any number"
+                  GestureDetector(
+                    onTap: _onPullBlock,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      height: 64,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF351020),
+                        borderRadius: BorderRadius.circular(32),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: Text(
+                          'Pull block any number',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
                           ),
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
-                ),
+
+                  const SizedBox(height: 14),
+
+                  // Right-aligned "End game" footer link
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: GestureDetector(
+                      onTap: _onEndGame,
+                      behavior: HitTestBehavior.opaque,
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          'End game',
+                          style: TextStyle(
+                            color: Color(0xFF7A6F62),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// Exact vector painter for Action icon-1.svg from Untitled_icon (4).zip (Left Chevron):
+/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
+/// <path d="M12.8333 5.5L7.33325 11L12.8333 16.5" stroke-width="1.8" .../>
+class _ChevronLeftPainter extends CustomPainter {
+  const _ChevronLeftPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 22.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(12.8333 * scale, 5.5 * scale)
+      ..lineTo(7.33325 * scale, 11 * scale)
+      ..lineTo(12.8333 * scale, 16.5 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChevronLeftPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Action icon.svg from Untitled_icon (4).zip (Pause Bars):
+/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
+/// <path d="M8.25 4.58334V17.4167M13.75 4.58334V17.4167" stroke-width="1.8" .../>
+class _PauseBarsPainter extends CustomPainter {
+  const _PauseBarsPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 22.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(8.25 * scale, 4.58334 * scale)
+      ..lineTo(8.25 * scale, 17.4167 * scale)
+      ..moveTo(13.75 * scale, 4.58334 * scale)
+      ..lineTo(13.75 * scale, 17.4167 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PauseBarsPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

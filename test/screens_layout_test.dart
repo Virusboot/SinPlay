@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sinplay/screens/age_gate_screen.dart';
 import 'package:sinplay/screens/game_category_screen.dart';
 import 'package:sinplay/screens/game_mode_screen.dart';
+import 'package:sinplay/screens/jenga_game_screen.dart';
 import 'package:sinplay/screens/truth_dare_screen.dart';
 import 'package:sinplay/services/storage_service.dart';
 import 'package:sinplay/state/game_controller.dart';
@@ -120,6 +121,35 @@ void main() {
     expect(find.text('+20 POINTS'), findsOneWidget);
     expect(find.text('Challenge complete'), findsOneWidget);
     expect(find.text('Skip — no pressure'), findsOneWidget);
+    expect(find.text('End game'), findsOneWidget);
+  });
+
+  testWidgets('JengaGameScreen renders header, tower sticker, number pill, and CTA button', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>(
+        create: (_) => SettingsController(storage),
+        child: const MaterialApp(
+          home: JengaGameScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jenga Challenge'), findsOneWidget);
+    expect(find.text('ROUND 04 / 10'), findsOneWidget);
+    expect(find.text('Saath Baithe'), findsOneWidget);
+    expect(find.text('Your turn, Aanya'), findsOneWidget);
+    expect(find.text('Aanya • 120 pts'), findsOneWidget);
+    expect(find.text('Rohan • 100 pts'), findsOneWidget);
+    expect(find.text('YOU ROLLED A 5'), findsOneWidget);
+    expect(find.text('A little courage?'), findsOneWidget);
+    expect(find.text('Write Number 1 to 100 :'), findsOneWidget);
+    expect(find.text('17'), findsOneWidget);
+    expect(find.text('Pull block any number'), findsOneWidget);
     expect(find.text('End game'), findsOneWidget);
   });
 }
