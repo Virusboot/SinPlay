@@ -76,6 +76,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                   clipper: const _HeaderWaveClipper(),
                   child: Container(
                     width: double.infinity,
+                    constraints: const BoxConstraints(minHeight: 316),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.centerLeft,
@@ -89,7 +90,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 46),
+                        padding: const EdgeInsets.fromLTRB(24, 14, 24, 42),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -188,12 +189,12 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
 
                 // 3D Padlock Sticker sitting over the curve on the right
                 Positioned(
-                  bottom: 6,
-                  right: 22,
+                  bottom: -9,
+                  right: 20,
                   child: Image.asset(
                     'assets/images/padlock_sticker.png',
-                    width: 76,
-                    height: 86,
+                    width: 100,
+                    height: 100,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                   ),
@@ -203,7 +204,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
 
             // Body Content (Cream Section)
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 6, 24, 32),
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -235,17 +236,17 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                     child: Row(
                       children: <Widget>[
                         Expanded(
-                          flex: 1,
+                          flex: 10,
                           child: _buildDateCard('DAY', dayStr),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          flex: 1,
+                          flex: 10,
                           child: _buildDateCard('MONTH', monthStr),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          flex: 1,
+                          flex: 12,
                           child: _buildDateCard('YEAR', yearStr),
                         ),
                       ],
@@ -378,37 +379,45 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
 
   Widget _buildDateCard(String label, String value) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFFFFFCF6),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: const Color(0xFFE8DFD0),
+          width: 1.0,
+        ),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
             label,
             style: const TextStyle(
               color: Color(0xFF8A7E72),
-              fontSize: 10,
+              fontSize: 9.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.0,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             value,
             style: const TextStyle(
               color: Color(0xFF220815),
               fontSize: 22,
               fontWeight: FontWeight.w700,
+              height: 1.1,
             ),
           ),
         ],
@@ -425,14 +434,14 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           Container(
             width: 24,
             height: 24,
             decoration: BoxDecoration(
               color: checked ? const Color(0xFF2E0C1B) : Colors.transparent,
-              borderRadius: BorderRadius.circular(7),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: const Color(0xFF2E0C1B),
                 width: 1.8,
@@ -449,14 +458,14 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                   )
                 : null,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Text(
               text,
               style: const TextStyle(
                 color: Color(0xFF220815),
                 fontSize: 13.5,
-                height: 1.4,
+                height: 1.35,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -467,25 +476,23 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
   }
 }
 
-/// Header wave clipper creating the elegant downward and upward sweep
+/// Header wave clipper creating the flat baseline and upward sweep
 class _HeaderWaveClipper extends CustomClipper<Path> {
   const _HeaderWaveClipper();
 
   @override
   Path getClip(Size size) {
     final path = Path();
-    path.lineTo(0, size.height - 24);
-
-    // Smooth bezier curve dipping slightly in the center and sweeping up towards the right
+    path.lineTo(0, size.height);
+    path.lineTo(size.width * 0.54, size.height);
     path.cubicTo(
-      size.width * 0.36,
+      size.width * 0.72,
       size.height,
-      size.width * 0.65,
-      size.height - 10,
+      size.width * 0.90,
+      size.height - 75,
       size.width,
-      size.height - 76,
+      size.height - 180,
     );
-
     path.lineTo(size.width, 0);
     path.close();
     return path;

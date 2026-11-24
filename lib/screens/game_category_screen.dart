@@ -113,6 +113,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                   clipper: const _HeaderWaveClipper(),
                   child: Container(
                     width: double.infinity,
+                    constraints: const BoxConstraints(minHeight: 316),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.centerLeft,
@@ -126,7 +127,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 46),
+                        padding: const EdgeInsets.fromLTRB(24, 14, 24, 42),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -225,12 +226,12 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
 
                 // 3D Padlock Sticker sitting over the curve on the right
                 Positioned(
-                  bottom: 6,
-                  right: 22,
+                  bottom: -9,
+                  right: 20,
                   child: Image.asset(
                     'assets/images/padlock_sticker.png',
-                    width: 76,
-                    height: 86,
+                    width: 100,
+                    height: 100,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                   ),
@@ -240,7 +241,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
 
             // Scrollable Category Cards (Cream Section)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -702,24 +703,23 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
   }
 }
 
-/// Header wave clipper
+/// Header wave clipper creating the flat baseline and upward sweep
 class _HeaderWaveClipper extends CustomClipper<Path> {
   const _HeaderWaveClipper();
 
   @override
   Path getClip(Size size) {
     final path = Path();
-    path.lineTo(0, size.height - 24);
-
+    path.lineTo(0, size.height);
+    path.lineTo(size.width * 0.54, size.height);
     path.cubicTo(
-      size.width * 0.36,
+      size.width * 0.72,
       size.height,
-      size.width * 0.65,
-      size.height - 10,
+      size.width * 0.90,
+      size.height - 75,
       size.width,
-      size.height - 76,
+      size.height - 180,
     );
-
     path.lineTo(size.width, 0);
     path.close();
     return path;
