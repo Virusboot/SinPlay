@@ -116,9 +116,10 @@ void main() {
     expect(find.text('Your turn, Aanya'), findsOneWidget);
     expect(find.text('Aanya • 120 pts'), findsOneWidget);
     expect(find.text('Rohan • 100 pts'), findsOneWidget);
-    expect(find.text('YOU ROLLED A 5'), findsOneWidget);
-    expect(find.text('A little courage?'), findsOneWidget);
-    expect(find.text('Roll Again'), findsOneWidget);
+    expect(find.text('DARE'), findsOneWidget);
+    expect(find.text('+20 POINTS'), findsOneWidget);
+    expect(find.text('Challenge complete'), findsOneWidget);
+    expect(find.text('Skip — no pressure'), findsOneWidget);
     expect(find.text('End game'), findsOneWidget);
   });
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -5,18 +6,15 @@ import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
 
+enum TruthDareView {
+  challenge,
+  roll,
+}
+
 /// Screen: Truth & Dare Game Screen (Figma Exact Match)
-/// - Background: #F7EEDC (Cream)
-/// - Top curved header: Dark wine gradient (#381022 to #220815) with bottom corner radius 42
-/// - Header elements: Back chevron, "Truth & Dare" title, Pause icon
-/// - Round 04 / 10 indicator, "Saath Baithe" mode label
-/// - "Your turn, Aanya" headline
-/// - 10-dash round progress bar (active gold, inactive dark wine)
-/// - Score pills: Aanya (active gold cream) & Rohan (inactive dark)
-/// - Center prompt: "YOU ROLLED A 5", "A little courage?"
-/// - 3D Dice Sticker: high-res 3D red and gold dice with constellation stars
-/// - CTA Pill Button: "Roll Again" with refresh circular icon
-/// - Right-aligned footer: "End game"
+/// Supports both:
+/// 1. Challenge Card Phase (Exact match to Figma Dare card with countdown timer & Challenge Complete CTA)
+/// 2. Roll Phase (Exact match to 3D dice sticker & Roll Again CTA)
 class TruthDareScreen extends StatefulWidget {
   const TruthDareScreen({super.key});
 
@@ -29,6 +27,8 @@ class _TruthDareScreenState extends State<TruthDareScreen>
   final Random _rng = Random();
   late AnimationController _diceAnimController;
 
+  TruthDareView _currentView = TruthDareView.challenge;
+
   int _round = 4;
   final int _maxRounds = 10;
   int _rolledValue = 5;
@@ -36,32 +36,137 @@ class _TruthDareScreenState extends State<TruthDareScreen>
   int _aanyaScore = 120;
   int _rohanScore = 100;
 
-  final List<String> _couragePrompts = <String>[
-    'A little courage?',
-    'Whisper a secret confession.',
-    'Tell the story of our best night.',
-    'Hold eye contact for 30 seconds.',
-    'Share your wild curiosity.',
-    'Give a tender slow kiss.',
-  ];
+  // Challenge specifics
+  String _category = 'DARE';
+  int _points = 20;
+  String _prompt = 'Give your partner a compliment you’ve never said out loud.';
+  final String _subnote = 'Keep it real. Make it count.';
 
-  late String _currentPrompt;
+  // Timer specifics
+  int _secondsLeft = 45;
+  bool _isTimerRunning = true;
+  Timer? _countdownTimer;
+
   bool _isRolling = false;
+
+  final List<Map<String, dynamic>> _challenges = <Map<String, dynamic>>[
+    <String, dynamic>{
+      'category': 'DARE',
+      'points': 20,
+      'prompt': 'Give your partner a compliment you’ve never said out loud.',
+      'subnote': 'Keep it real. Make it count.',
+      'time': 45,
+    },
+    <String, dynamic>{
+      'category': 'TRUTH',
+      'points': 15,
+      'prompt': 'What was the exact moment you felt the strongest spark between us?',
+      'subnote': 'Honesty is the real thrill.',
+      'time': 60,
+    },
+    <String, dynamic>{
+      'category': 'DARE',
+      'points': 25,
+      'prompt': 'Hold eye contact for 30 seconds without smiling or looking away.',
+      'subnote': 'Feel the unspoken tension.',
+      'time': 30,
+    },
+    <String, dynamic>{
+      'category': 'TRUTH',
+      'points': 20,
+      'prompt': 'What is one wild fantasy you’ve been shy to tell anyone?',
+      'subnote': 'No judgment. Just us.',
+      'time': 60,
+    },
+    <String, dynamic>{
+      'category': 'DARE',
+      'points': 30,
+      'prompt': 'Whisper a slow, seductive confession into your partner’s ear.',
+      'subnote': 'Let them feel your warmth.',
+      'time': 45,
+    },
+  ];
 
   @override
   void initState() {
     super.initState();
-    _currentPrompt = _couragePrompts[0];
     _diceAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
+    _startTimer();
   }
 
   @override
   void dispose() {
+    _countdownTimer?.cancel();
     _diceAnimController.dispose();
     super.dispose();
+  }
+
+  void _startTimer() {
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!_isTimerRunning) return;
+      if (_secondsLeft > 0) {
+        setState(() => _secondsLeft--);
+      } else {
+        timer.cancel();
+      }
+    });
+  }
+
+  void _toggleTimer() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+    setState(() => _isTimerRunning = !_isTimerRunning);
+  }
+
+  void _onChallengeComplete() {
+    final settings = context.read<SettingsController>();
+    settings.thud();
+
+    setState(() {
+      if (_activePlayer == 'Aanya') {
+        _aanyaScore += _points;
+        _activePlayer = 'Rohan';
+      } else {
+        _rohanScore += _points;
+        _activePlayer = 'Aanya';
+        if (_round < _maxRounds) _round++;
+      }
+
+      // Load next challenge or offer roll
+      final nextIdx = _rng.nextInt(_challenges.length);
+      final ch = _challenges[nextIdx];
+      _category = ch['category'] as String;
+      _points = ch['points'] as int;
+      _prompt = ch['prompt'] as String;
+      _secondsLeft = ch['time'] as int;
+      _isTimerRunning = true;
+    });
+  }
+
+  void _onSkip() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+
+    setState(() {
+      if (_activePlayer == 'Aanya') {
+        _activePlayer = 'Rohan';
+      } else {
+        _activePlayer = 'Aanya';
+        if (_round < _maxRounds) _round++;
+      }
+
+      final nextIdx = _rng.nextInt(_challenges.length);
+      final ch = _challenges[nextIdx];
+      _category = ch['category'] as String;
+      _points = ch['points'] as int;
+      _prompt = ch['prompt'] as String;
+      _secondsLeft = ch['time'] as int;
+      _isTimerRunning = true;
+    });
   }
 
   void _onRollAgain() {
@@ -76,16 +181,9 @@ class _TruthDareScreenState extends State<TruthDareScreen>
       setState(() {
         _isRolling = false;
         _rolledValue = _rng.nextInt(6) + 1;
-        _currentPrompt =
-            _couragePrompts[_rng.nextInt(_couragePrompts.length)];
-        if (_activePlayer == 'Aanya') {
-          _aanyaScore += 10;
-          _activePlayer = 'Rohan';
-        } else {
-          _rohanScore += 10;
-          _activePlayer = 'Aanya';
-          if (_round < _maxRounds) _round++;
-        }
+        _currentView = TruthDareView.challenge;
+        _secondsLeft = 45;
+        _isTimerRunning = true;
       });
     });
   }
@@ -247,6 +345,12 @@ class _TruthDareScreenState extends State<TruthDareScreen>
         );
       },
     );
+  }
+
+  String _formatTimer(int totalSeconds) {
+    final mins = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final secs = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$mins:$secs';
   }
 
   @override
@@ -477,120 +581,199 @@ class _TruthDareScreenState extends State<TruthDareScreen>
               ),
             ),
 
-            // Cream Section
-            Padding(
-              padding: const EdgeInsets.fromLTRB(26, 26, 26, 32),
-              child: Column(
-                children: <Widget>[
-                  // Rolled value label: "YOU ROLLED A 5"
-                  Text(
-                    'YOU ROLLED A $_rolledValue',
+            // Cream Section (Dynamic: Challenge Phase or Roll Phase)
+            if (_currentView == TruthDareView.challenge)
+              _buildChallengeView()
+            else
+              _buildRollView(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Challenge Card View (Figma Exact Match to uploaded screenshot)
+  Widget _buildChallengeView() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // DARE / TRUTH label & POINTS
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                _category,
+                style: const TextStyle(
+                  color: Color(0xFF351020),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              Text(
+                '+$_points POINTS',
+                style: const TextStyle(
+                  color: Color(0xFF6B3547),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          // Divider Line
+          Container(
+            height: 1.0,
+            width: double.infinity,
+            color: const Color(0xFFD9C6BE),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Main Prompt Text
+          Text(
+            _prompt,
+            style: const TextStyle(
+              color: Color(0xFF220815),
+              fontSize: 27,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+              letterSpacing: -0.3,
+            ),
+          ),
+
+          const SizedBox(height: 140),
+
+          // "Keep it real. Make it count."
+          Text(
+            _subnote,
+            style: const TextStyle(
+              color: Color(0xFF6B3547),
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Countdown Timer Pill Container
+          Container(
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAE0CE),
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: Row(
+              children: <Widget>[
+                // Clock Icon
+                const CustomPaint(
+                  size: Size(21, 21),
+                  painter: _ClockIconPainter(
+                    color: Color(0xFF351020),
+                  ),
+                ),
+                const SizedBox(width: 10),
+
+                // Timer text: "00:45"
+                Text(
+                  _formatTimer(_secondsLeft),
+                  style: const TextStyle(
+                    color: Color(0xFF351020),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+
+                const SizedBox(width: 8),
+
+                // "Timer running" / "Timer paused"
+                Expanded(
+                  child: Text(
+                    _isTimerRunning ? 'Timer running' : 'Timer paused',
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Color(0xFF7A6F62),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
+                ),
 
-                  const SizedBox(height: 6),
+                const SizedBox(width: 10),
 
-                  // Prompt Headline: "A little courage?"
-                  Text(
-                    _currentPrompt,
-                    style: const TextStyle(
-                      color: Color(0xFF220815),
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 36),
-
-                  // Center 3D Dice Sticker
-                  Center(
-                    child: RotationTransition(
-                      turns: Tween<double>(begin: 0.0, end: 1.0)
-                          .animate(CurvedAnimation(
-                        parent: _diceAnimController,
-                        curve: Curves.easeInOutCubic,
-                      )),
-                      child: Image.asset(
-                        'assets/images/truth_dare_dice.png',
-                        width: 220,
-                        height: 220,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
+                // Timer Pause / Resume Icon Button
+                GestureDetector(
+                  onTap: _toggleTimer,
+                  behavior: HitTestBehavior.opaque,
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: CustomPaint(
+                      size: Size(16, 16),
+                      painter: _TimerPausePainter(
+                        color: Color(0xFF351020),
                       ),
                     ),
                   ),
+                ),
+              ],
+            ),
+          ),
 
-                  const SizedBox(height: 48),
+          const SizedBox(height: 16),
 
-                  // Big CTA Pill Button: "Roll Again"
-                  GestureDetector(
-                    onTap: _onRollAgain,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      height: 62,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF351020),
-                        borderRadius: BorderRadius.circular(31),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.16),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          CustomPaint(
-                            size: Size(16, 16),
-                            painter: _RollAgainIconPainter(
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          Text(
-                            'Roll Again',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ],
+          // Big Pill Button: "Challenge complete" with Gold Checkmark Circle
+          GestureDetector(
+            onTap: _onChallengeComplete,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 64,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF351020),
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: <Widget>[
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Text(
+                      'Challenge complete',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
                       ),
                     ),
                   ),
-
-                  const SizedBox(height: 14),
-
-                  // Right-aligned "End game" link
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: GestureDetector(
-                      onTap: _onEndGame,
-                      behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          'End game',
-                          style: TextStyle(
-                            color: Color(0xFF7A6F62),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEAD8B1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: CustomPaint(
+                        size: Size(20, 20),
+                        painter: _CheckmarkDarkPainter(
+                          color: Color(0xFF351020),
                         ),
                       ),
                     ),
@@ -598,14 +781,193 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Footer Row: "Skip — no pressure" & "End game"
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Flexible(
+                child: GestureDetector(
+                  onTap: _onSkip,
+                  behavior: HitTestBehavior.opaque,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      'Skip — no pressure',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFF7A6F62),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: _onEndGame,
+                behavior: HitTestBehavior.opaque,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    'End game',
+                    style: TextStyle(
+                      color: Color(0xFF7A6F62),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Roll Dice View (Figma Exact Match with 3D dice sticker)
+  Widget _buildRollView() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(26, 26, 26, 32),
+      child: Column(
+        children: <Widget>[
+          // Rolled value label
+          Text(
+            'YOU ROLLED A $_rolledValue',
+            style: const TextStyle(
+              color: Color(0xFF7A6F62),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          // Prompt Headline
+          const Text(
+            'A little courage?',
+            style: TextStyle(
+              color: Color(0xFF220815),
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+            textAlign: TextAlign.center,
+          ),
+
+          const SizedBox(height: 36),
+
+          // Center 3D Dice Sticker
+          Center(
+            child: RotationTransition(
+              turns: Tween<double>(begin: 0.0, end: 1.0)
+                  .animate(CurvedAnimation(
+                parent: _diceAnimController,
+                curve: Curves.easeInOutCubic,
+              )),
+              child: Image.asset(
+                'assets/images/truth_dare_dice.png',
+                width: 220,
+                height: 220,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 48),
+
+          // Big CTA Pill Button: "Roll Again"
+          GestureDetector(
+            onTap: _onRollAgain,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 62,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFF351020),
+                borderRadius: BorderRadius.circular(31),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.16),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: Center(
+                      child: Icon(
+                        Icons.refresh,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Text(
+                    'Roll Again',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Right-aligned "End game" link
+          Align(
+            alignment: Alignment.centerRight,
+            child: GestureDetector(
+              onTap: _onEndGame,
+              behavior: HitTestBehavior.opaque,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 4,
+                ),
+                child: Text(
+                  'End game',
+                  style: TextStyle(
+                    color: Color(0xFF7A6F62),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Exact vector painter for Action icon-2.svg (Left Chevron):
+/// Exact vector painter for Action icon-4.svg (Left Chevron):
 /// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
 /// <path d="M12.8333 5.5L7.33325 11L12.8333 16.5" stroke-width="1.8" .../>
 class _ChevronLeftPainter extends CustomPainter {
@@ -635,7 +997,7 @@ class _ChevronLeftPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Exact vector painter for Action icon-1.svg (Pause Bars):
+/// Exact vector painter for Action icon-3.svg (Top Bar Pause Bars):
 /// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
 /// <path d="M8.25 4.58334V17.4167M13.75 4.58334V17.4167" stroke-width="1.8" .../>
 class _PauseBarsPainter extends CustomPainter {
@@ -666,97 +1028,101 @@ class _PauseBarsPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Exact vector painter for Action icon.svg (Circular Roll Again Arrow):
-/// <svg width="16" height="16" viewBox="0 0 16 16" fill="none" ...>
-/// <path d="M13.3334 4.66667V7.60278M13.3334 7.60278V8M10 8H13.3334..."/>
-class _RollAgainIconPainter extends CustomPainter {
-  const _RollAgainIconPainter({required this.color});
+/// Exact vector painter for Action icon.svg (Checkmark in gold circle):
+/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
+/// <path d="M5.5 11L9.16667 14.6666L16.5 7.33331" stroke-width="1.8" .../>
+class _CheckmarkDarkPainter extends CustomPainter {
+  const _CheckmarkDarkPainter({required this.color});
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / 16.0;
+    final scale = size.width / 22.0;
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 1.8 * s
+      ..strokeWidth = 1.8 * scale
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
     final path = Path()
-      ..moveTo(13.3334 * s, 4.66667 * s)
-      ..lineTo(13.3334 * s, 7.60278 * s)
-      ..moveTo(10.0 * s, 8.0 * s)
-      ..lineTo(13.3334 * s, 8.0 * s)
-      ..cubicTo(
-        13.2918 * s,
-        6.48655 * s,
-        12.9004 * s,
-        5.40772 * s,
-        12.2093 * s,
-        4.52164 * s,
-      )
-      ..cubicTo(
-        11.4366 * s,
-        3.5308 * s,
-        10.3389 * s,
-        2.84461 * s,
-        9.10963 * s,
-        2.58406 * s,
-      )
-      ..cubicTo(
-        7.8804 * s,
-        2.32352 * s,
-        6.59866 * s,
-        2.50535 * s,
-        5.4904 * s,
-        3.09749 * s,
-      )
-      ..cubicTo(
-        4.38213 * s,
-        3.68964 * s,
-        3.51853 * s,
-        4.65407 * s,
-        3.05187 * s,
-        5.82073 * s,
-      )
-      ..cubicTo(
-        2.5852 * s,
-        6.98739 * s,
-        2.54544 * s,
-        8.28136 * s,
-        2.9396 * s,
-        9.47448 * s,
-      )
-      ..cubicTo(
-        3.33376 * s,
-        10.6676 * s,
-        4.13652 * s,
-        11.6832 * s,
-        5.20634 * s,
-        12.3423 * s,
-      )
-      ..cubicTo(
-        6.27615 * s,
-        13.0014 * s,
-        7.54432 * s,
-        13.2615 * s,
-        8.78722 * s,
-        13.077 * s,
-      )
-      ..cubicTo(
-        10.0301 * s,
-        12.8924 * s,
-        11.1679 * s,
-        12.2749 * s,
-        12.0 * s,
-        11.3333 * s,
-      );
+      ..moveTo(5.5 * scale, 11.0 * scale)
+      ..lineTo(9.16667 * scale, 14.6666 * scale)
+      ..lineTo(16.5 * scale, 7.33331 * scale);
 
     canvas.drawPath(path, paint);
   }
 
   @override
-  bool shouldRepaint(covariant _RollAgainIconPainter oldDelegate) =>
+  bool shouldRepaint(covariant _CheckmarkDarkPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Action icon-1.svg (Timer Pause Bars):
+/// <svg width="16" height="16" viewBox="0 0 16 16" fill="none" ...>
+/// <path d="M6 3.33331V12.6666M10 3.33331V12.6666" stroke-width="1.8" .../>
+class _TimerPausePainter extends CustomPainter {
+  const _TimerPausePainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 16.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(6.0 * scale, 3.33331 * scale)
+      ..lineTo(6.0 * scale, 12.6666 * scale)
+      ..moveTo(10.0 * scale, 3.33331 * scale)
+      ..lineTo(10.0 * scale, 12.6666 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TimerPausePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Action icon-2.svg (Clock Outline & Hands):
+/// <svg width="23" height="23" viewBox="0 0 23 23" fill="none" ...>
+/// <path d="M19.1666 11.5C..."/>
+/// <path d="M11.5 6.70831V11.5L14.375 13.4166".../>
+class _ClockIconPainter extends CustomPainter {
+  const _ClockIconPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 23.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final circlePath = Path()
+      ..addOval(Rect.fromCircle(
+        center: Offset(11.5 * scale, 11.5 * scale),
+        radius: 7.6667 * scale,
+      ));
+
+    final handsPath = Path()
+      ..moveTo(11.5 * scale, 6.70831 * scale)
+      ..lineTo(11.5 * scale, 11.5 * scale)
+      ..lineTo(14.375 * scale, 13.4166 * scale);
+
+    canvas.drawPath(circlePath, paint);
+    canvas.drawPath(handsPath, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClockIconPainter oldDelegate) =>
       oldDelegate.color != color;
 }
