@@ -63,8 +63,10 @@ class StartGameScreen extends StatelessWidget {
           ),
         ),
         child: SafeArea(
+          top: true,
+          bottom: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[

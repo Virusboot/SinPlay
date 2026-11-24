@@ -216,25 +216,25 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
                             const SizedBox(height: 20),
 
-                            // Headline: "How do you\nwant to play?"
+                            // Headline: "Good vibes.\nGrown-ups only." (Figma exact match)
                             RichText(
                               text: TextSpan(
                                 children: <TextSpan>[
                                   const TextSpan(
-                                    text: 'How do you\n',
+                                    text: 'Good vibes.\n',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 34,
+                                      fontSize: 36,
                                       fontWeight: FontWeight.w800,
                                       height: 1.15,
                                       letterSpacing: -0.5,
                                     ),
                                   ),
                                   TextSpan(
-                                    text: 'want to play?',
+                                    text: 'Grown-ups only.',
                                     style: GoogleFonts.playfairDisplay(
                                       color: const Color(0xFFE8D3A7),
-                                      fontSize: 34,
+                                      fontSize: 36,
                                       fontStyle: FontStyle.italic,
                                       fontWeight: FontWeight.w400,
                                       height: 1.15,
@@ -248,7 +248,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
                             // Subtitle
                             Text(
-                              'Choose your setting for tonight.',
+                              "SinPlay is for adults aged 18 and over.\nLet's make sure you're in the right place.",
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.8),
                                 fontSize: 13.5,
@@ -260,6 +260,19 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                         ),
                       ),
                     ),
+                  ),
+                ),
+
+                // 3D Padlock Sticker sitting over the curve on the right (Figma Image 9)
+                Positioned(
+                  bottom: -9,
+                  right: 20,
+                  child: Image.asset(
+                    'assets/images/padlock_sticker.png',
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
                   ),
                 ),
               ],

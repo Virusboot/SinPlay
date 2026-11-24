@@ -230,6 +230,19 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                     ),
                   ),
                 ),
+
+                // 3D Padlock Sticker sitting over the curve on the right (Figma Image 10)
+                Positioned(
+                  bottom: -9,
+                  right: 20,
+                  child: Image.asset(
+                    'assets/images/padlock_sticker.png',
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                  ),
+                ),
               ],
             ),
 
