@@ -6,6 +6,7 @@ import 'package:sinplay/screens/age_gate_screen.dart';
 import 'package:sinplay/screens/game_category_screen.dart';
 import 'package:sinplay/screens/game_mode_screen.dart';
 import 'package:sinplay/screens/jenga_game_screen.dart';
+import 'package:sinplay/screens/roleplay_game_screen.dart';
 import 'package:sinplay/screens/truth_dare_screen.dart';
 import 'package:sinplay/services/storage_service.dart';
 import 'package:sinplay/state/game_controller.dart';
@@ -180,6 +181,35 @@ void main() {
     expect(find.text('Timer running'), findsOneWidget);
     expect(find.text('Challenge complete'), findsOneWidget);
     expect(find.text('Skip — no pressure'), findsOneWidget);
+    expect(find.text('End game'), findsOneWidget);
+  });
+
+  testWidgets('RoleplayGameScreen renders header, masks sticker, role pills, and Start Story CTA', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>(
+        create: (_) => SettingsController(storage),
+        child: const MaterialApp(
+          home: RoleplayGameScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Roleplay'), findsOneWidget);
+    expect(find.text('ROUND 04 / 10'), findsOneWidget);
+    expect(find.text('Saath Baithe'), findsOneWidget);
+    expect(find.text('Your turn, Aanya'), findsOneWidget);
+    expect(find.text('Aanya • 120 pts'), findsOneWidget);
+    expect(find.text('Rohan • 100 pts'), findsOneWidget);
+    expect(find.text('Select Role'), findsOneWidget);
+    expect(find.text('Select Your Role'), findsOneWidget);
+    expect(find.text('Select Your Partner Role'), findsOneWidget);
+    expect(find.text('Start Story'), findsOneWidget);
     expect(find.text('End game'), findsOneWidget);
   });
 }
