@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -7,21 +5,30 @@ import 'package:provider/provider.dart';
 import '../state/settings_controller.dart';
 import 'age_gate_screen.dart';
 import 'game_mode_screen.dart';
-import 'settings_screen.dart';
 
-/// Screen 2: Luxury Landing / Onboarding Screen
-/// Matches the reference design pixel-for-pixel:
-/// - Background: linear-gradient(90deg, #461328 0%, #1B0912 100%)
-/// - Headline: "Less scrolling.\nMore connection."
-/// - Center: Concentric rings + 3D dice & romance stickers
-/// - Button: Pill button with diagonal action arrow icon
-class StartGameScreen extends StatelessWidget {
-  const StartGameScreen({super.key});
+/// Screen 2: Welcome / Luxury Landing Screen
+/// Exact pixel-for-pixel match to user's layout & styling
+class WelcomeScreen extends StatelessWidget {
+  final VoidCallback? onStartGame;
+
+  const WelcomeScreen({
+    super.key,
+    this.onStartGame,
+  });
+
+  static const cream = Color(0xFFF7EEDC);
+  static const gold = Color(0xFFE9D394);
+  static const burgundy = Color(0xFF461328);
+  static const dark = Color(0xFF180811);
 
   void _onStartPressed(BuildContext context) {
+    if (onStartGame != null) {
+      onStartGame!();
+      return;
+    }
+
     final settings = context.read<SettingsController>();
     if (!settings.ageConfirmed) {
-      // Step 3: 18+ Verification required
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => AgeGateScreen(
@@ -36,7 +43,6 @@ class StartGameScreen extends StatelessWidget {
         ),
       );
     } else {
-      // Step 4: Game Mode Select
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => const GameModeSelectScreen(),
@@ -47,176 +53,138 @@ class StartGameScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          // Exact CSS gradient: linear-gradient(90deg, #461328 0%, #1B0912 100%)
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: <Color>[
-              Color(0xFF461328),
-              Color(0xFF1B0912),
-            ],
-          ),
-        ),
-        child: SafeArea(
-          top: true,
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Top Bar: "A LITTLE PLAY. A LOT OF SPARK." & 18+ Badge
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    const Expanded(
+      backgroundColor: dark,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return Center(
+            child: FittedBox(
+              fit: BoxFit.contain,
+              child: SizedBox(
+                width: 390,
+                height: 844,
+                child: Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    // Background: Exact Radial Gradient
+                    const Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            center: Alignment(-0.65, -0.1),
+                            radius: 1.2,
+                            colors: [
+                              Color(0xFF54182F),
+                              Color(0xFF310D1D),
+                              Color(0xFF180811),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Header tagline
+                    Positioned(
+                      left: 24,
+                      top: 76,
                       child: Text(
                         'A LITTLE PLAY. A LOT OF SPARK.',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Color(0xFFD4AF7A),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.6,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const SettingsScreen(),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.25),
-                            width: 1.0,
-                          ),
-                        ),
-                        child: const Text(
-                          '18+',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                // Headline: "Less scrolling.\nMore connection."
-                RichText(
-                  text: TextSpan(
-                    children: <TextSpan>[
-                      TextSpan(
-                        text: 'Less scrolling.\n',
                         style: GoogleFonts.manrope(
-                          color: Colors.white,
-                          fontSize: 38,
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                          letterSpacing: -0.5,
+                          color: gold,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.2,
                         ),
                       ),
-                      TextSpan(
-                        text: 'More connection.',
-                        style: GoogleFonts.bodoniModa(
-                          color: const Color(0xFFE8D3A7),
-                          fontSize: 38,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.w400,
-                          height: 1.15,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
 
-                const Spacer(flex: 1),
-
-                // Center Illustration with Concentric Orbital Hairline Rings & Stickers
-                Center(
-                  child: CustomPaint(
-                    painter: const _ConcentricRingsPainter(),
-                    child: SizedBox(
-                      width: 320,
-                      height: screenHeight < 700 ? 250 : 290,
-                      child: Stack(
-                        clipBehavior: Clip.none,
+                    // 18+ badge
+                    Positioned(
+                      right: 25,
+                      top: 63,
+                      child: Container(
+                        width: 42,
+                        height: 32,
                         alignment: Alignment.center,
-                        children: <Widget>[
-                          // 3D Dice with Constellation Stars
-                          Image.asset(
-                            'assets/images/onboarding_dice.png',
-                            width: 220,
-                            height: 220,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: const Color(0xFFB58B9A),
+                            width: 0.8,
                           ),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '18+',
+                          style: GoogleFonts.manrope(
+                            color: cream,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
 
-                          // Top-Right Cream Speech Bubble Sticker
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF7EEDC),
-                                borderRadius: BorderRadius.circular(18),
-                                boxShadow: <BoxShadow>[
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.25),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: const Text(
-                                'MAKE TONIGHT\nA GOOD STORY',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Color(0xFF220815),
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.25,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
+                    // Main heading: Less scrolling. (Manrope) & More connection. (Bodoni Moda)
+                    Positioned(
+                      left: 24,
+                      top: 120,
+                      child: Text(
+                        'Less scrolling.',
+                        style: GoogleFonts.manrope(
+                          color: cream,
+                          fontSize: 38,
+                          height: 1.12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -1.8,
+                        ),
+                      ),
+                    ),
+
+                    Positioned(
+                      left: 24,
+                      top: 168,
+                      child: Text(
+                        'More connection.',
+                        style: GoogleFonts.bodoniModa(
+                          color: gold,
+                          fontSize: 40,
+                          height: 1.1,
+                          fontStyle: FontStyle.italic,
+                          letterSpacing: -1.7,
+                        ),
+                      ),
+                    ),
+
+                    // Dice and decorative illustration (Concentric rings + 3D transparent dice sticker)
+                    Positioned(
+                      left: 0,
+                      top: 220,
+                      width: 390,
+                      height: 380,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          const CustomPaint(
+                            size: Size(390, 380),
+                            painter: _ConcentricRingsPainter(),
+                          ),
+                          Center(
+                            child: Image.asset(
+                              'assets/images/onboarding_dice.png',
+                              width: 230,
+                              height: 230,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
                             ),
                           ),
-
-                          // Bottom-Right 3D Interlocking Hearts Sticker
                           Positioned(
-                            bottom: 24,
-                            right: 4,
+                            left: 255,
+                            top: 248,
                             child: Image.asset(
                               'assets/images/mode_hearts.png',
-                              width: 90,
-                              height: 64,
+                              width: 88,
+                              height: 62,
                               fit: BoxFit.contain,
                               filterQuality: FilterQuality.high,
                             ),
@@ -224,163 +192,252 @@ class StartGameScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
-                ),
 
-                const Spacer(flex: 1),
-
-                // Description
-                Text(
-                  'Break the ice, take a chance, and make tonight a story worth telling.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 15,
-                    height: 1.45,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // Mode pill label
-                Text(
-                  'TOGETHER OR MILES APART',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.45),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.8,
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                // Big Pill CTA Button: "Start Game" with diagonal Action Icon
-                GestureDetector(
-                  onTap: () => _onStartPressed(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    height: 60,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEAD8B1),
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        const SizedBox(width: 18),
-                        const Expanded(
-                          child: Text(
-                            'Start Game',
-                            style: TextStyle(
-                              color: Color(0xFF1B0912),
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF1B0912),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Center(
-                            child: CustomPaint(
-                              size: Size(20, 20),
-                              painter: _ActionArrowPainter(
-                                color: Color(0xFFEAD8B1),
+                    // Speech bubble rotated over dice
+                    Positioned(
+                      left: 223,
+                      top: 294,
+                      width: 139,
+                      height: 68,
+                      child: Transform.rotate(
+                        angle: 0.19,
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: cream,
+                            borderRadius: BorderRadius.circular(40),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.25),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
                               ),
+                            ],
+                          ),
+                          child: Text(
+                            'MAKE TONIGHT\nA GOOD STORY',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.manrope(
+                              color: const Color(0xFF35111F),
+                              fontSize: 10,
+                              height: 1.2,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
 
-                const SizedBox(height: 14),
-
-                // Footer Notice
-                Center(
-                  child: Text(
-                    'By continuing, you agree to our Terms & Privacy.',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.45),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w400,
+                    // Description
+                    Positioned(
+                      left: 24,
+                      top: 620,
+                      width: 340,
+                      child: Text(
+                        'Break the ice, take a chance, and make\n'
+                        'tonight a story worth telling.',
+                        style: GoogleFonts.manrope(
+                          color: cream,
+                          fontSize: 15,
+                          height: 1.35,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
                     ),
-                  ),
+
+                    Positioned(
+                      left: 24,
+                      top: 669,
+                      child: Text(
+                        'TOGETHER OR MILES APART',
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFFC8AEB8),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+
+                    // Start game button
+                    Positioned(
+                      left: 24,
+                      top: 709,
+                      width: 342,
+                      height: 64,
+                      child: Material(
+                        color: gold,
+                        borderRadius: BorderRadius.circular(40),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(40),
+                          onTap: () => _onStartPressed(context),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned(
+                                left: 24,
+                                child: Text(
+                                  'Start Game',
+                                  style: GoogleFonts.manrope(
+                                    color: const Color(0xFF260C17),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                right: 12,
+                                child: Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFF280C19),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.north_east,
+                                    color: gold,
+                                    size: 25,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Terms
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 792,
+                      child: Text(
+                        'By continuing, you agree to our Terms & Privacy.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFFC3A7B2),
+                          fontSize: 10,
+                        ),
+                      ),
+                    ),
+
+                    // Bottom gesture indicator
+                    Positioned(
+                      bottom: 17,
+                      left: 139,
+                      child: Container(
+                        width: 112,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: cream,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 }
 
-/// Custom painter for the concentric orbital background rings
+/// Backward compatibility alias so existing routers and tests work seamlessly
+typedef StartGameScreen = WelcomeScreen;
+
+// --------------------------------------------------
+// BACKGROUND RINGS & STARS PAINTER
+// --------------------------------------------------
+
 class _ConcentricRingsPainter extends CustomPainter {
   const _ConcentricRingsPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
+    final ringPaint = Paint()
+      ..color = const Color(0xFFB67B90).withValues(alpha: 0.17)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+
     final center = Offset(size.width * 0.5, size.height * 0.5);
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.045)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
 
-    // Draw concentric circles
-    canvas.drawCircle(center, 70, paint);
-    canvas.drawCircle(center, 110, paint);
-    canvas.drawCircle(center, 150, paint);
-    canvas.drawCircle(center, 190, paint);
+    canvas.drawCircle(center, 162, ringPaint);
+    canvas.drawCircle(center, 130, ringPaint);
+
+    // Decorative constellation stars matching Figma
+    _drawStar(canvas, const Offset(207, 84), 13);
+    _drawStar(canvas, const Offset(260, 139), 9);
+    _drawStar(canvas, const Offset(80, 220), 10);
+    _drawStar(canvas, const Offset(260, 240), 8);
+    _drawStar(canvas, const Offset(108, 272), 7);
+
+    _drawSparkle(canvas, const Offset(202, 99));
+    _drawSparkle(canvas, const Offset(76, 220));
+    _drawSparkle(canvas, const Offset(261, 166));
   }
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Exact vector painter for the user's Action icon.svg:
-/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
-/// <path d="M5.5 16.5L16.5 5.5M16.5 16.5V5.5H5.5" stroke-width="1.8" .../>
-class _ActionArrowPainter extends CustomPainter {
-  const _ActionArrowPainter({required this.color});
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width / 22.0;
+  void _drawStar(Canvas canvas, Offset center, double radius) {
     final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.8 * scale
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+      ..color = const Color(0xFFDCCFC0).withValues(alpha: 0.75)
+      ..strokeWidth = 0.8;
 
+    canvas.drawLine(
+      Offset(center.dx - radius, center.dy),
+      Offset(center.dx + radius, center.dy),
+      paint,
+    );
+
+    canvas.drawLine(
+      Offset(center.dx, center.dy - radius),
+      Offset(center.dx, center.dy + radius),
+      paint,
+    );
+
+    canvas.drawCircle(
+      center,
+      2,
+      Paint()..color = Colors.white,
+    );
+  }
+
+  void _drawSparkle(Canvas canvas, Offset center) {
     final path = Path()
-      ..moveTo(5.5 * scale, 16.5 * scale)
-      ..lineTo(16.5 * scale, 5.5 * scale)
-      ..moveTo(16.5 * scale, 16.5 * scale)
-      ..lineTo(16.5 * scale, 5.5 * scale)
-      ..lineTo(5.5 * scale, 5.5 * scale);
+      ..moveTo(center.dx, center.dy - 13)
+      ..quadraticBezierTo(
+        center.dx + 3,
+        center.dy - 3,
+        center.dx + 13,
+        center.dy,
+      )
+      ..quadraticBezierTo(
+        center.dx + 3,
+        center.dy + 3,
+        center.dx,
+        center.dy + 13,
+      )
+      ..quadraticBezierTo(
+        center.dx - 3,
+        center.dy + 3,
+        center.dx - 13,
+        center.dy,
+      )
+      ..quadraticBezierTo(
+        center.dx - 3,
+        center.dy - 3,
+        center.dx,
+        center.dy - 13,
+      );
 
-    canvas.drawPath(path, paint);
+    canvas.drawPath(
+      path,
+      Paint()..color = const Color(0xFFE9E1D5),
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _ActionArrowPainter oldDelegate) =>
-      oldDelegate.color != color;
+  bool shouldRepaint(covariant _ConcentricRingsPainter oldDelegate) => false;
 }
