@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../state/settings_controller.dart';
 import 'game_category_screen.dart';
 import 'game_mode_screen.dart';
+import 'truth_dare_screen.dart';
 
 /// Screen: Game Summary Screen (Figma Exact Match)
 /// - Background: Rich wine angled radial spotlight (#6B263D to #200B16)
@@ -75,7 +76,12 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
   void _onPlayAgain() {
     final settings = context.read<SettingsController>();
     settings.thud();
-    Navigator.of(context).pop();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const TruthDareScreen(),
+      ),
+    );
   }
 
   void _onTryAnotherGame() {

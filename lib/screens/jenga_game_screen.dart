@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../data/jenga_positions_data.dart';
 import '../state/settings_controller.dart';
+import 'game_summary_screen.dart';
 
 enum JengaGameView {
   tower,
@@ -423,7 +424,20 @@ class _JengaGameScreenState extends State<JengaGameScreen>
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
-                Navigator.pop(context);
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => GameSummaryScreen(
+                      turns: _round,
+                      totalPoints: _aanyaScore + _rohanScore,
+                      timePlayedMinutes: 18,
+                      player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
+                      player1Points: max(_aanyaScore, _rohanScore),
+                      player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',
+                      player2Points: min(_aanyaScore, _rohanScore),
+                    ),
+                  ),
+                );
               },
               child: const Text(
                 'End Game',

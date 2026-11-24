@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
@@ -76,7 +77,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                   clipper: const _HeaderWaveClipper(),
                   child: Container(
                     width: double.infinity,
-                    constraints: const BoxConstraints(minHeight: 316),
+                    constraints: const BoxConstraints(minHeight: 270),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.centerLeft,
@@ -90,7 +91,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 14, 24, 42),
+                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 36),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -141,9 +142,9 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
 
                             // Headline: "Good vibes.\nGrown-ups only."
                             RichText(
-                              text: const TextSpan(
+                              text: TextSpan(
                                 children: <TextSpan>[
-                                  TextSpan(
+                                  const TextSpan(
                                     text: 'Good vibes.\n',
                                     style: TextStyle(
                                       color: Colors.white,
@@ -155,11 +156,10 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                                   ),
                                   TextSpan(
                                     text: 'Grown-ups only.',
-                                    style: TextStyle(
-                                      color: Color(0xFFE8D3A7),
+                                    style: GoogleFonts.playfairDisplay(
+                                      color: const Color(0xFFE8D3A7),
                                       fontSize: 34,
                                       fontStyle: FontStyle.italic,
-                                      fontFamily: 'serif',
                                       fontWeight: FontWeight.w400,
                                       height: 1.15,
                                     ),
@@ -488,10 +488,10 @@ class _HeaderWaveClipper extends CustomClipper<Path> {
     path.cubicTo(
       size.width * 0.72,
       size.height,
-      size.width * 0.90,
-      size.height - 75,
+      size.width * 0.88,
+      size.height * 0.74,
       size.width,
-      size.height - 180,
+      size.height * 0.44,
     );
     path.lineTo(size.width, 0);
     path.close();

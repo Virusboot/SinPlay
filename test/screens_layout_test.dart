@@ -8,6 +8,7 @@ import 'package:sinplay/screens/game_mode_screen.dart';
 import 'package:sinplay/screens/game_summary_screen.dart';
 import 'package:sinplay/screens/jenga_game_screen.dart';
 import 'package:sinplay/screens/roleplay_game_screen.dart';
+import 'package:sinplay/screens/start_game_screen.dart';
 import 'package:sinplay/screens/truth_dare_screen.dart';
 import 'package:sinplay/services/storage_service.dart';
 import 'package:sinplay/state/game_controller.dart';
@@ -22,6 +23,27 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
     storage = StorageService(prefs);
+  });
+
+  testWidgets('StartGameScreen renders headline, dice image, and Start Game CTA', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>(
+        create: (_) => SettingsController(storage),
+        child: const MaterialApp(
+          home: StartGameScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('A LITTLE PLAY. A LOT OF SPARK.'), findsOneWidget);
+    expect(find.text('18+'), findsOneWidget);
+    expect(find.text('Start Game'), findsOneWidget);
+    expect(find.text('TOGETHER OR MILES APART'), findsOneWidget);
   });
 
   testWidgets('AgeGateScreen renders all cards, checkboxes, and buttons', (tester) async {

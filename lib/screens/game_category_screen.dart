@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
@@ -113,7 +114,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                   clipper: const _HeaderWaveClipper(),
                   child: Container(
                     width: double.infinity,
-                    constraints: const BoxConstraints(minHeight: 316),
+                    constraints: const BoxConstraints(minHeight: 270),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.centerLeft,
@@ -127,7 +128,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 14, 24, 42),
+                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 36),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -178,9 +179,9 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
 
                             // Headline: "Pick your\nkind of fun."
                             RichText(
-                              text: const TextSpan(
+                              text: TextSpan(
                                 children: <TextSpan>[
-                                  TextSpan(
+                                  const TextSpan(
                                     text: 'Pick your\n',
                                     style: TextStyle(
                                       color: Colors.white,
@@ -192,11 +193,10 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                                   ),
                                   TextSpan(
                                     text: 'kind of fun.',
-                                    style: TextStyle(
-                                      color: Color(0xFFE8D3A7),
+                                    style: GoogleFonts.playfairDisplay(
+                                      color: const Color(0xFFE8D3A7),
                                       fontSize: 34,
                                       fontStyle: FontStyle.italic,
-                                      fontFamily: 'serif',
                                       fontWeight: FontWeight.w400,
                                       height: 1.15,
                                     ),
@@ -405,13 +405,13 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
+                      const Text(
                         'THE ICEBREAKER',
                         style: TextStyle(
                           color: Color(0xFF6B3B4C),
@@ -420,20 +420,19 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                           letterSpacing: 1.4,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         'Truth & Dare',
-                        style: TextStyle(
-                          color: Color(0xFF351020),
+                        style: GoogleFonts.playfairDisplay(
+                          color: const Color(0xFF351020),
                           fontSize: 27,
-                          fontFamily: 'serif',
                           fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.w700,
                           height: 1.1,
                         ),
                       ),
-                      SizedBox(height: 6),
-                      Text(
+                      const SizedBox(height: 6),
+                      const Text(
                         'Honest answers.\nBold little dares.',
                         style: TextStyle(
                           color: Color(0xFF5A2C3C),
@@ -516,13 +515,13 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
+                      const Text(
                         'A LITTLE SUSPENSE',
                         style: TextStyle(
                           color: Color(0xFF5E6437),
@@ -531,20 +530,19 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                           letterSpacing: 1.4,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         'Jenga Challenge',
-                        style: TextStyle(
-                          color: Color(0xFF351020),
+                        style: GoogleFonts.playfairDisplay(
+                          color: const Color(0xFF351020),
                           fontSize: 27,
-                          fontFamily: 'serif',
                           fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.w700,
                           height: 1.1,
                         ),
                       ),
-                      SizedBox(height: 6),
-                      Text(
+                      const SizedBox(height: 6),
+                      const Text(
                         'Every number has a twist.',
                         style: TextStyle(
                           color: Color(0xFF52582B),
@@ -625,13 +623,13 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
+                      const Text(
                         'LET IMAGINATION LEAD',
                         style: TextStyle(
                           color: Color(0xFF574A6E),
@@ -640,20 +638,19 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                           letterSpacing: 1.4,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         'Roleplay',
-                        style: TextStyle(
-                          color: Color(0xFF351020),
+                        style: GoogleFonts.playfairDisplay(
+                          color: const Color(0xFF351020),
                           fontSize: 27,
-                          fontFamily: 'serif',
                           fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.w700,
                           height: 1.1,
                         ),
                       ),
-                      SizedBox(height: 6),
-                      Text(
+                      const SizedBox(height: 6),
+                      const Text(
                         'New characters. Your story.',
                         style: TextStyle(
                           color: Color(0xFF4A3C63),
@@ -715,10 +712,10 @@ class _HeaderWaveClipper extends CustomClipper<Path> {
     path.cubicTo(
       size.width * 0.72,
       size.height,
-      size.width * 0.90,
-      size.height - 75,
+      size.width * 0.88,
+      size.height * 0.74,
       size.width,
-      size.height - 180,
+      size.height * 0.44,
     );
     path.lineTo(size.width, 0);
     path.close();

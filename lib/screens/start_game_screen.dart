@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
@@ -69,15 +70,20 @@ class StartGameScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    const Text(
-                      'A LITTLE PLAY. A LOT OF SPARK.',
-                      style: TextStyle(
-                        color: Color(0xFFD4AF7A),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 2.2,
+                    const Expanded(
+                      child: Text(
+                        'A LITTLE PLAY. A LOT OF SPARK.',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Color(0xFFD4AF7A),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.6,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () {
                         Navigator.push(
@@ -117,9 +123,9 @@ class StartGameScreen extends StatelessWidget {
 
                 // Headline: "Less scrolling.\nMore connection."
                 RichText(
-                  text: const TextSpan(
+                  text: TextSpan(
                     children: <TextSpan>[
-                      TextSpan(
+                      const TextSpan(
                         text: 'Less scrolling.\n',
                         style: TextStyle(
                           color: Colors.white,
@@ -131,11 +137,10 @@ class StartGameScreen extends StatelessWidget {
                       ),
                       TextSpan(
                         text: 'More connection.',
-                        style: TextStyle(
-                          color: Color(0xFFE8D3A7),
+                        style: GoogleFonts.playfairDisplay(
+                          color: const Color(0xFFE8D3A7),
                           fontSize: 38,
                           fontStyle: FontStyle.italic,
-                          fontFamily: 'serif',
                           fontWeight: FontWeight.w400,
                           height: 1.15,
                         ),
