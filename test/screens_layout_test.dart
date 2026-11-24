@@ -207,9 +207,40 @@ void main() {
     expect(find.text('Aanya • 120 pts'), findsOneWidget);
     expect(find.text('Rohan • 100 pts'), findsOneWidget);
     expect(find.text('Select Role'), findsOneWidget);
-    expect(find.text('Select Your Role'), findsOneWidget);
-    expect(find.text('Select Your Partner Role'), findsOneWidget);
+    expect(find.text('Doctor'), findsOneWidget);
+    expect(find.text('Nurse'), findsOneWidget);
     expect(find.text('Start Story'), findsOneWidget);
+    expect(find.text('End game'), findsOneWidget);
+  });
+
+  testWidgets('RoleplayGameScreen storyPlay view renders Doctor & Nurse header, story script, 02:00 timer, and Finish story CTA', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>(
+        create: (_) => SettingsController(storage),
+        child: const MaterialApp(
+          home: RoleplayGameScreen(initialView: RoleplayScreenView.storyPlay),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Roleplay'), findsOneWidget);
+    expect(find.text('ROUND 04 / 10'), findsOneWidget);
+    expect(find.text('Saath Baithe'), findsOneWidget);
+    expect(find.text('Your turn, Aanya'), findsOneWidget);
+    expect(find.text('Aanya • 120 pts'), findsOneWidget);
+    expect(find.text('Rohan • 100 pts'), findsOneWidget);
+    expect(find.text('Doctor'), findsOneWidget);
+    expect(find.text('Nurse'), findsOneWidget);
+    expect(find.text('02:00'), findsOneWidget);
+    expect(find.text('Start story'), findsOneWidget);
+    expect(find.text('Finish story'), findsOneWidget);
+    expect(find.text('Skip — no pressure'), findsOneWidget);
     expect(find.text('End game'), findsOneWidget);
   });
 }

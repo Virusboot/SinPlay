@@ -4,28 +4,17 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/roleplay_data.dart';
 import '../state/settings_controller.dart';
 
 enum RoleplayScreenView {
   setup,
-  activeStory,
+  storyPlay,
 }
 
 /// Screen: Roleplay Game Screen (Figma Exact Match)
-/// - Background: #F7EEDC (Cream)
-/// - Top curved header: Dark wine gradient (#381022 to #220815) with bottom corner radius 42
-/// - Header elements: Back chevron, "Roleplay" title, Pause icon
-/// - Round 04 / 10 indicator, "Saath Baithe" / "Long Distance" mode label
-/// - "Your turn, Aanya" headline
-/// - 10-dash round progress bar (active gold, inactive dark wine)
-/// - Score pills: Aanya (active gold cream) & Rohan (inactive dark)
-/// - 3D Venetian Masks Sticker: High-res luxury masks with interactive floating/tilt
-/// - "Select Role" title
-/// - Pill 1: "Select Your Role" with triangle right caret
-/// - Pill 2: "Select Your Partner Role" with triangle right caret
-/// - CTA Pill Button: "Start Story" with circular gold checkmark icon button
-/// - Footer: "End game"
+/// Supports:
+/// 1. Role Selection Setup Phase (Exact match to 3D masks sticker, role pills & Start Story CTA)
+/// 2. Story Play Phase (Exact match to Doctor/Nurse role header, intimate couple script, 02:00 timer pill & Finish Story CTA)
 class RoleplayGameScreen extends StatefulWidget {
   const RoleplayGameScreen({
     super.key,
@@ -54,18 +43,17 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
   int _aanyaScore = 120;
   int _rohanScore = 100;
 
-  // Selected Roles
-  String _myRole = 'Select Your Role';
-  String _partnerRole = 'Select Your Partner Role';
-  RoleplayStory? _selectedStory;
+  // Selected Roles (defaults to Doctor & Nurse as in Figma screenshot)
+  String _myRole = 'Doctor';
+  String _partnerRole = 'Nurse';
 
-  // Active Story Act State
-  int _currentActIndex = 0;
-  Timer? _actTimer;
-  int _secondsLeft = 90;
+  // Story Play Timer State (2:00 = 120 seconds)
+  int _secondsLeft = 120;
   bool _isTimerRunning = false;
+  Timer? _storyTimer;
 
   final List<String> _availableMyRoles = <String>[
+    'Doctor',
     'The Demanding CEO',
     'The Mysterious Stranger',
     'The Charming Professor',
@@ -75,6 +63,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
   ];
 
   final List<String> _availablePartnerRoles = <String>[
+    'Nurse',
     'The Ambitious Executive',
     'The Cocktail Connoisseur',
     'The Rebellious Muse',
@@ -91,99 +80,90 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     );
-
-    if (kRoleplayStories.isNotEmpty) {
-      _selectedStory = kRoleplayStories.first;
-    }
   }
 
   @override
   void dispose() {
-    _actTimer?.cancel();
+    _storyTimer?.cancel();
     _maskAnimController.dispose();
     super.dispose();
   }
 
-  void _startStory() {
+  void _onStartStoryFromSetup() {
     final settings = context.read<SettingsController>();
     settings.thud();
 
-    // Default roles if unselected
-    if (_myRole == 'Select Your Role') {
-      _myRole = 'The Demanding CEO';
-    }
-    if (_partnerRole == 'Select Your Partner Role') {
-      _partnerRole = 'The Ambitious Executive';
-    }
-
     setState(() {
-      _currentView = RoleplayScreenView.activeStory;
-      _currentActIndex = 0;
-      _secondsLeft = _selectedStory?.acts.isNotEmpty == true
-          ? _selectedStory!.acts[0].durationSeconds
-          : 90;
-      _isTimerRunning = true;
-    });
-
-    _startActTimer();
-  }
-
-  void _startActTimer() {
-    _actTimer?.cancel();
-    _actTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      if (_secondsLeft > 0) {
-        setState(() => _secondsLeft--);
-      } else {
-        timer.cancel();
-        setState(() => _isTimerRunning = false);
-      }
+      _currentView = RoleplayScreenView.storyPlay;
+      _secondsLeft = 120;
+      _isTimerRunning = false;
     });
   }
 
-  void _toggleActTimer() {
+  void _toggleStoryTimer() {
     final settings = context.read<SettingsController>();
     settings.tap();
 
     setState(() {
       _isTimerRunning = !_isTimerRunning;
       if (_isTimerRunning) {
-        _startActTimer();
+        _storyTimer?.cancel();
+        _storyTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+          if (!mounted) {
+            timer.cancel();
+            return;
+          }
+          if (_secondsLeft > 0) {
+            setState(() => _secondsLeft--);
+          } else {
+            timer.cancel();
+            setState(() => _isTimerRunning = false);
+          }
+        });
       } else {
-        _actTimer?.cancel();
+        _storyTimer?.cancel();
       }
     });
   }
 
-  void _nextActOrFinish() {
+  void _onFinishStory() {
     final settings = context.read<SettingsController>();
     settings.thud();
+    _storyTimer?.cancel();
 
-    final acts = _selectedStory?.acts ?? <RoleplayAct>[];
-    if (_currentActIndex < acts.length - 1) {
-      setState(() {
-        _currentActIndex++;
-        _secondsLeft = acts[_currentActIndex].durationSeconds;
-        _isTimerRunning = true;
-      });
-      _startActTimer();
-    } else {
-      _actTimer?.cancel();
-      setState(() {
-        if (_activePlayer == 'Aanya') {
-          _aanyaScore += 30;
-          _activePlayer = 'Rohan';
-        } else {
-          _rohanScore += 30;
-          _activePlayer = 'Aanya';
-          if (_round < _maxRounds) _round++;
-        }
-        _currentView = RoleplayScreenView.setup;
-      });
-    }
+    setState(() {
+      if (_activePlayer == 'Aanya') {
+        _aanyaScore += 30;
+        _activePlayer = 'Rohan';
+      } else {
+        _rohanScore += 30;
+        _activePlayer = 'Aanya';
+        if (_round < _maxRounds) _round++;
+      }
+      _currentView = RoleplayScreenView.setup;
+    });
+  }
+
+  void _onSkipStory() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+    _storyTimer?.cancel();
+
+    setState(() {
+      if (_activePlayer == 'Aanya') {
+        _activePlayer = 'Rohan';
+      } else {
+        _activePlayer = 'Aanya';
+        if (_round < _maxRounds) _round++;
+      }
+      _currentView = RoleplayScreenView.setup;
+    });
+  }
+
+  String _formattedTimer() {
+    final minutes = (_secondsLeft ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_secondsLeft % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
   }
 
   void _showRolePicker({required bool isMyRole}) {
@@ -492,9 +472,9 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                         children: <Widget>[
                           GestureDetector(
                             onTap: () {
-                              if (_currentView == RoleplayScreenView.activeStory) {
+                              if (_currentView == RoleplayScreenView.storyPlay) {
                                 setState(() {
-                                  _actTimer?.cancel();
+                                  _storyTimer?.cancel();
                                   _currentView = RoleplayScreenView.setup;
                                 });
                               } else {
@@ -689,18 +669,18 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
               ),
             ),
 
-            // Main Body: Setup Screen or Active Scene
+            // Main Body: Switches between Setup Screen and Story Play Screen
             if (_currentView == RoleplayScreenView.setup)
               _buildSetupBody()
             else
-              _buildActiveStoryBody(),
+              _buildStoryPlayBody(),
           ],
         ),
       ),
     );
   }
 
-  /// Setup View matching Figma screenshot 100%
+  /// Phase 1: Setup View matching Figma screenshot 100%
   Widget _buildSetupBody() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
@@ -825,7 +805,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
 
           // CTA Pill Button: "Start Story" with circular gold checkmark badge
           GestureDetector(
-            onTap: _startStory,
+            onTap: _onStartStoryFromSetup,
             behavior: HitTestBehavior.opaque,
             child: Container(
               height: 64,
@@ -902,183 +882,198 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
     );
   }
 
-  /// Active Act View when Story is Playing
-  Widget _buildActiveStoryBody() {
-    final story = _selectedStory;
-    final acts = story?.acts ?? <RoleplayAct>[];
-    final currentAct = _currentActIndex < acts.length ? acts[_currentActIndex] : null;
-
-    final minutes = (_secondsLeft ~/ 60).toString().padLeft(2, '0');
-    final seconds = (_secondsLeft % 60).toString().padLeft(2, '0');
-    final timeStr = '$minutes:$seconds';
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // Act Header
-          Row(
+  /// Phase 2: Story Play View matching Figma screenshot 100%
+  /// Shows Doctor / Nurse role header, pink line, rich romantic roleplay scene, timer pill & Finish story CTA
+  Widget _buildStoryPlayBody() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // Top Roles Row (Doctor on left, Nurse on right)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                'ACT ${_currentActIndex + 1} OF ${acts.length}',
+                _myRole,
                 style: const TextStyle(
                   color: Color(0xFF220815),
-                  fontSize: 11.5,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
+                  letterSpacing: 0.1,
                 ),
               ),
-              const Text(
-                '+30 POINTS',
-                style: TextStyle(
-                  color: Color(0xFF943D61),
-                  fontSize: 10.5,
+              Text(
+                _partnerRole,
+                style: const TextStyle(
+                  color: Color(0xFF6B3547),
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
+                  letterSpacing: 0.1,
                 ),
               ),
             ],
           ),
+        ),
 
-          const SizedBox(height: 10),
+        const SizedBox(height: 10),
 
-          // Thin Pink Line
-          Container(
+        // Thin Pink Separator Line
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Container(
             width: double.infinity,
             height: 1.0,
-            color: const Color(0xFFE2B8C6).withValues(alpha: 0.8),
+            color: const Color(0xFFCD91A0).withValues(alpha: 0.8),
           ),
+        ),
 
-          const SizedBox(height: 16),
-
-          // Act Title & Atmosphere
-          Text(
-            currentAct?.title ?? 'Sensual Tension',
-            style: const TextStyle(
-              color: Color(0xFF220815),
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
-            ),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: 6),
-
-          Text(
-            currentAct?.atmosphere ?? 'The door is locked, rain strikes the window panes.',
-            style: const TextStyle(
-              color: Color(0xFF7A6F62),
-              fontSize: 13,
-              fontStyle: FontStyle.italic,
-            ),
-            textAlign: TextAlign.center,
-          ),
-
-          const SizedBox(height: 18),
-
-          // Dialogue Card 1: My Role
-          Container(
-            padding: const EdgeInsets.all(16),
+        // Story Script Content Card
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+          child: Container(
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: const Color(0xFFFFFCF6),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFEAE0CE)),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: const Color(0xFFE8DFD0),
+                width: 1.2,
+              ),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  '$_activePlayer ($_myRole)',
-                  style: const TextStyle(
-                    color: Color(0xFF351020),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '"${currentAct?.char1Line ?? "You know why you're here tonight..."}"',
-                  style: const TextStyle(
-                    color: Color(0xFF220815),
-                    fontSize: 14.5,
-                    fontStyle: FontStyle.italic,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Dialogue Card 2: Partner Role
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFCF6),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFEAE0CE)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Partner ($_partnerRole)',
-                  style: const TextStyle(
-                    color: Color(0xFF6B3547),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '"${currentAct?.char2Line ?? "Make me understand, don't hold back."}"',
-                  style: const TextStyle(
-                    color: Color(0xFF220815),
-                    fontSize: 14.5,
-                    fontStyle: FontStyle.italic,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Physical Action Command Box
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEAE0CE),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: <Widget>[
-                const Icon(Icons.touch_app_rounded, color: Color(0xFF351020), size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    currentAct?.actionCommand ?? 'Slowly step closer and maintain unbreakable eye contact.',
-                    style: const TextStyle(
-                      color: Color(0xFF351020),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                // Scene Badge
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAD8B1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'SCENE: AFTER HOURS CLINIC',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFF351020),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ),
                 ),
+
+                const SizedBox(height: 14),
+
+                // Doctor Dialogue
+                RichText(
+                  text: TextSpan(
+                    children: <TextSpan>[
+                      TextSpan(
+                        text: '$_myRole: ',
+                        style: const TextStyle(
+                          color: Color(0xFF351020),
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const TextSpan(
+                        text: '"Lock the clinic door and dim the lights. Tonight’s private examination requires my complete, hands-on attention."',
+                        style: TextStyle(
+                          color: Color(0xFF220815),
+                          fontSize: 14,
+                          fontStyle: FontStyle.italic,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Nurse Dialogue
+                RichText(
+                  text: TextSpan(
+                    children: <TextSpan>[
+                      TextSpan(
+                        text: '$_partnerRole: ',
+                        style: const TextStyle(
+                          color: Color(0xFF6B3547),
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const TextSpan(
+                        text: '"The door is locked, Doctor... but your pulse seems dangerously elevated. Let me check how fast your heart is racing for me."',
+                        style: TextStyle(
+                          color: Color(0xFF220815),
+                          fontSize: 14,
+                          fontStyle: FontStyle.italic,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Physical Action Command Box
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF7EEDC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFFE2B8C6),
+                      width: 1.0,
+                    ),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Icon(
+                        Icons.auto_awesome_rounded,
+                        color: Color(0xFF853655),
+                        size: 18,
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Place your fingertips gently on your partner’s throat to feel their pulse. Maintain unbreakable eye contact, lean in close, and whisper their diagnosis.',
+                          style: TextStyle(
+                            color: Color(0xFF351020),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
+        ),
 
-          const SizedBox(height: 16),
-
-          // Timer Pill
-          GestureDetector(
-            onTap: _toggleActTimer,
+        // Timer Pill Container: "02:00" & "Start story ▷"
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: GestureDetector(
+            onTap: _toggleStoryTimer,
             behavior: HitTestBehavior.opaque,
             child: Container(
               height: 48,
@@ -1095,7 +1090,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    timeStr,
+                    _formattedTimer(),
                     style: const TextStyle(
                       color: Color(0xFF220815),
                       fontSize: 16.5,
@@ -1105,28 +1100,33 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                   ),
                   const Spacer(),
                   Text(
-                    _isTimerRunning ? 'Scene active' : 'Scene paused',
+                    _isTimerRunning ? 'Story running' : 'Start story',
                     style: const TextStyle(
                       color: Color(0xFF7A6F62),
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const CustomPaint(
-                    size: Size(14, 14),
-                    painter: _TimerPausePainter(color: Color(0xFF351020)),
+                  const SizedBox(width: 10),
+                  CustomPaint(
+                    size: const Size(14, 14),
+                    painter: _isTimerRunning
+                        ? const _TimerPausePainter(color: Color(0xFF351020))
+                        : const _TriangleCaretPainter(color: Color(0xFF351020)),
                   ),
                 ],
               ),
             ),
           ),
+        ),
 
-          const SizedBox(height: 16),
+        const SizedBox(height: 16),
 
-          // Next Act / Complete CTA Button
-          GestureDetector(
-            onTap: _nextActOrFinish,
+        // CTA Pill Button: "Finish story" with circular gold checkmark badge
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: GestureDetector(
+            onTap: _onFinishStory,
             behavior: HitTestBehavior.opaque,
             child: Container(
               height: 64,
@@ -1145,10 +1145,10 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
               child: Row(
                 children: <Widget>[
                   const SizedBox(width: 18),
-                  Expanded(
+                  const Expanded(
                     child: Text(
-                      _currentActIndex < acts.length - 1 ? 'Next Act' : 'Complete Scene',
-                      style: const TextStyle(
+                      'Finish story',
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
@@ -1176,8 +1176,56 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
               ),
             ),
           ),
-        ],
-      ),
+        ),
+
+        const SizedBox(height: 14),
+
+        // Footer: "Skip — no pressure" & "End game"
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Flexible(
+                child: GestureDetector(
+                  onTap: _onSkipStory,
+                  behavior: HitTestBehavior.opaque,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    child: Text(
+                      'Skip — no pressure',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFF7A6F62),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: _onEndGame,
+                behavior: HitTestBehavior.opaque,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  child: Text(
+                    'End game',
+                    style: TextStyle(
+                      color: Color(0xFF7A6F62),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 32),
+      ],
     );
   }
 }
