@@ -39,8 +39,9 @@ class _TruthDareScreenState extends State<TruthDareScreen>
   // Challenge specifics
   String _category = 'DARE';
   int _points = 20;
-  String _prompt = 'Give your partner a compliment you’ve never said out loud.';
-  final String _subnote = 'Keep it real. Make it count.';
+  String _prompt = 'Kiss each other for 2 minutes';
+  String? _challengeImage = 'assets/images/couple_kiss_blended.png';
+  String _subnote = '';
 
   // Timer specifics
   int _secondsLeft = 45;
@@ -53,7 +54,16 @@ class _TruthDareScreenState extends State<TruthDareScreen>
     <String, dynamic>{
       'category': 'DARE',
       'points': 20,
+      'prompt': 'Kiss each other for 2 minutes',
+      'image': 'assets/images/couple_kiss_blended.png',
+      'subnote': '',
+      'time': 45,
+    },
+    <String, dynamic>{
+      'category': 'DARE',
+      'points': 20,
       'prompt': 'Give your partner a compliment you’ve never said out loud.',
+      'image': null,
       'subnote': 'Keep it real. Make it count.',
       'time': 45,
     },
@@ -142,6 +152,8 @@ class _TruthDareScreenState extends State<TruthDareScreen>
       _category = ch['category'] as String;
       _points = ch['points'] as int;
       _prompt = ch['prompt'] as String;
+      _challengeImage = ch['image'] as String?;
+      _subnote = (ch['subnote'] as String?) ?? '';
       _secondsLeft = ch['time'] as int;
       _isTimerRunning = true;
     });
@@ -164,6 +176,8 @@ class _TruthDareScreenState extends State<TruthDareScreen>
       _category = ch['category'] as String;
       _points = ch['points'] as int;
       _prompt = ch['prompt'] as String;
+      _challengeImage = ch['image'] as String?;
+      _subnote = (ch['subnote'] as String?) ?? '';
       _secondsLeft = ch['time'] as int;
       _isTimerRunning = true;
     });
@@ -633,33 +647,53 @@ class _TruthDareScreenState extends State<TruthDareScreen>
             color: const Color(0xFFD9C6BE),
           ),
 
-          const SizedBox(height: 24),
-
-          // Main Prompt Text
-          Text(
-            _prompt,
-            style: const TextStyle(
-              color: Color(0xFF220815),
-              fontSize: 27,
-              fontWeight: FontWeight.w700,
-              height: 1.2,
-              letterSpacing: -0.3,
+          // Main Prompt Text or Illustrated Challenge
+          if (_challengeImage != null) ...<Widget>[
+            const SizedBox(height: 14),
+            Center(
+              child: Image.asset(
+                _challengeImage!,
+                width: 260,
+                height: 210,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
             ),
-          ),
-
-          const SizedBox(height: 140),
-
-          // "Keep it real. Make it count."
-          Text(
-            _subnote,
-            style: const TextStyle(
-              color: Color(0xFF6B3547),
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+            const SizedBox(height: 14),
+            Text(
+              _prompt,
+              style: const TextStyle(
+                color: Color(0xFF685B52),
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
+              textAlign: TextAlign.center,
             ),
-          ),
-
-          const SizedBox(height: 16),
+            const SizedBox(height: 24),
+          ] else ...<Widget>[
+            const SizedBox(height: 24),
+            Text(
+              _prompt,
+              style: const TextStyle(
+                color: Color(0xFF220815),
+                fontSize: 27,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+                letterSpacing: -0.3,
+              ),
+            ),
+            const SizedBox(height: 140),
+            Text(
+              _subnote,
+              style: const TextStyle(
+                color: Color(0xFF6B3547),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
 
           // Countdown Timer Pill Container
           Container(

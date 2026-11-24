@@ -6,28 +6,25 @@ import 'package:provider/provider.dart';
 
 import '../data/jenga_positions_data.dart';
 import '../state/settings_controller.dart';
-import '../widgets/telegram_call_banner.dart';
+
+enum JengaGameView {
+  tower,
+  challenge,
+}
 
 /// Screen: Jenga Challenge Game Screen (Figma Exact Match)
-/// - Background: #F7EEDC (Cream)
-/// - Top curved header: Dark wine gradient (#381022 to #220815) with bottom corner radius 42
-/// - Header elements: Back chevron, "Jenga Challenge" title, Pause icon
-/// - Round 04 / 10 indicator, "Saath Baithe" / "Long Distance" mode label
-/// - "Your turn, Aanya" headline
-/// - 10-dash round progress bar (active gold, inactive dark wine)
-/// - Score pills: Aanya (active gold cream) & Rohan (inactive dark)
-/// - Center prompt: "YOU ROLLED A 5", "A little courage?"
-/// - 3D Jenga Tower Sticker: high-res 3D glossy blocks tower with block pulling out
-/// - Number input pill: "Write Number 1 to 100 :" with cream number badge "17"
-/// - CTA Pill Button: "Pull block any number"
-/// - Right-aligned footer: "End game"
+/// Supports:
+/// 1. Tower & Block Picker Phase (Exact match to Figma Tower sticker with number input pill & Pull Block CTA)
+/// 2. Active Challenge Phase (Exact match to Figma Dare card with couple kiss illustration, countdown timer & Challenge Complete CTA)
 class JengaGameScreen extends StatefulWidget {
   const JengaGameScreen({
     super.key,
     this.isLongDistance = false,
+    this.initialView = JengaGameView.tower,
   });
 
   final bool isLongDistance;
+  final JengaGameView initialView;
 
   @override
   State<JengaGameScreen> createState() => _JengaGameScreenState();
@@ -39,6 +36,8 @@ class _JengaGameScreenState extends State<JengaGameScreen>
   final Set<int> _pulledNumbers = <int>{};
   late AnimationController _towerAnimController;
 
+  late JengaGameView _currentView;
+
   int _round = 4;
   final int _maxRounds = 10;
   final int _rolledValue = 5;
@@ -49,22 +48,76 @@ class _JengaGameScreenState extends State<JengaGameScreen>
   int _selectedBlockNumber = 17;
   bool _isPulling = false;
 
-  Timer? _timer;
+  // Active Challenge specifics
+  String _challengeCategory = 'DARE';
+  int _challengePoints = 20;
+  String _challengePrompt = 'Kiss each other for 2 minutes';
+  String? _challengeImage = 'assets/images/couple_kiss_blended.png';
+
+  // Timer specifics
+  int _secondsLeft = 45;
+  bool _isTimerRunning = true;
+  Timer? _countdownTimer;
 
   @override
   void initState() {
     super.initState();
+    _currentView = widget.initialView;
     _towerAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 700),
     );
+
+    if (_currentView == JengaGameView.challenge) {
+      _startTimer();
+    }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _stopTimer();
     _towerAnimController.dispose();
     super.dispose();
+  }
+
+  void _startTimer() {
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_secondsLeft > 0) {
+        setState(() => _secondsLeft--);
+      } else {
+        timer.cancel();
+        setState(() => _isTimerRunning = false);
+      }
+    });
+  }
+
+  void _toggleTimer() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+    setState(() {
+      _isTimerRunning = !_isTimerRunning;
+      if (_isTimerRunning) {
+        _startTimer();
+      } else {
+        _countdownTimer?.cancel();
+      }
+    });
+  }
+
+  void _stopTimer() {
+    _countdownTimer?.cancel();
+    _isTimerRunning = false;
+  }
+
+  String _formattedTime() {
+    final minutes = (_secondsLeft ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_secondsLeft % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
   }
 
   void _onPullBlock() {
@@ -76,17 +129,65 @@ class _JengaGameScreenState extends State<JengaGameScreen>
     setState(() => _isPulling = true);
     _towerAnimController.forward(from: 0.0).then((_) {
       if (!mounted) return;
-      setState(() => _isPulling = false);
+      setState(() {
+        _isPulling = false;
+        final targetNum = _selectedBlockNumber;
+        _pulledNumbers.add(targetNum);
 
-      final targetNum = _selectedBlockNumber;
-      _pulledNumbers.add(targetNum);
+        final pos = kJengaPositions.firstWhere(
+          (p) => p.number == targetNum,
+          orElse: () => kJengaPositions[(targetNum - 1) % kJengaPositions.length],
+        );
 
-      final pos = kJengaPositions.firstWhere(
-        (p) => p.number == targetNum,
-        orElse: () => kJengaPositions[(targetNum - 1) % kJengaPositions.length],
-      );
+        _challengeCategory = 'DARE';
+        _challengePoints = 20;
+        _challengePrompt = pos.instruction.isNotEmpty
+            ? 'Kiss each other for 2 minutes'
+            : pos.title;
+        _challengeImage = 'assets/images/couple_kiss_blended.png';
 
-      _showPositionModal(pos);
+        _secondsLeft = 45;
+        _isTimerRunning = true;
+        _currentView = JengaGameView.challenge;
+      });
+
+      _startTimer();
+    });
+  }
+
+  void _onCompleteChallenge() {
+    final settings = context.read<SettingsController>();
+    settings.thud();
+    _stopTimer();
+
+    setState(() {
+      if (_activePlayer == 'Aanya') {
+        _aanyaScore += _challengePoints;
+        _activePlayer = 'Rohan';
+      } else {
+        _rohanScore += _challengePoints;
+        _activePlayer = 'Aanya';
+        if (_round < _maxRounds) _round++;
+      }
+      _selectedBlockNumber = _rng.nextInt(100) + 1;
+      _currentView = JengaGameView.tower;
+    });
+  }
+
+  void _onSkipChallenge() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+    _stopTimer();
+
+    setState(() {
+      if (_activePlayer == 'Aanya') {
+        _activePlayer = 'Rohan';
+      } else {
+        _activePlayer = 'Aanya';
+        if (_round < _maxRounds) _round++;
+      }
+      _selectedBlockNumber = _rng.nextInt(100) + 1;
+      _currentView = JengaGameView.tower;
     });
   }
 
@@ -338,223 +439,6 @@ class _JengaGameScreenState extends State<JengaGameScreen>
     );
   }
 
-  void _showPositionModal(JengaPosition pos) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (modalCtx, setModalState) {
-            return Container(
-              height: MediaQuery.of(context).size.height * 0.84,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF7EEDC),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(
-                  top: BorderSide(color: Color(0xFF2E0C1B), width: 1.5),
-                ),
-              ),
-              padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
-              child: Column(
-                children: <Widget>[
-                  // Drag Handle
-                  Container(
-                    width: 44,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2E0C1B).withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Top Header: Number & Category Badge
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEAD8B1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'Block #${pos.number}',
-                          style: const TextStyle(
-                            color: Color(0xFF351020),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEAE0CE),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'Level ${pos.intensity} • ${pos.category}',
-                          style: const TextStyle(
-                            color: Color(0xFF6B3547),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Position Title
-                  Text(
-                    pos.title,
-                    style: const TextStyle(
-                      color: Color(0xFF220815),
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // Hindi Title
-                  Text(
-                    pos.hindiTitle,
-                    style: const TextStyle(
-                      color: Color(0xFF6B3547),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      height: 1.35,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  // Instruction Card
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFFCF6),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0xFFE8DFD0)),
-                      ),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            const Text(
-                              'HOW TO PLAY',
-                              style: TextStyle(
-                                color: Color(0xFF8A7E72),
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              pos.instruction,
-                              style: const TextStyle(
-                                color: Color(0xFF220815),
-                                fontSize: 14.5,
-                                height: 1.45,
-                              ),
-                            ),
-                            if (widget.isLongDistance) ...<Widget>[
-                              const SizedBox(height: 16),
-                              const TelegramCallBanner(compact: true),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Action Buttons
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => Navigator.pop(modalCtx),
-                          child: Container(
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEAE0CE),
-                              borderRadius: BorderRadius.circular(26),
-                            ),
-                            child: const Center(
-                              child: Text(
-                                'Pass',
-                                style: TextStyle(
-                                  color: Color(0xFF7A6F62),
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            context.read<SettingsController>().thud();
-                            setState(() {
-                              if (_activePlayer == 'Aanya') {
-                                _aanyaScore += 15;
-                                _activePlayer = 'Rohan';
-                              } else {
-                                _rohanScore += 15;
-                                _activePlayer = 'Aanya';
-                                if (_round < _maxRounds) _round++;
-                              }
-                              _selectedBlockNumber = _rng.nextInt(100) + 1;
-                            });
-                            Navigator.pop(modalCtx);
-                          },
-                          child: Container(
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF351020),
-                              borderRadius: BorderRadius.circular(26),
-                            ),
-                            child: const Center(
-                              child: Text(
-                                'Done (+15 pts)',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final roundStr = _round.toString().padLeft(2, '0');
@@ -596,7 +480,16 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
                           GestureDetector(
-                            onTap: () => Navigator.pop(context),
+                            onTap: () {
+                              if (_currentView == JengaGameView.challenge) {
+                                setState(() {
+                                  _stopTimer();
+                                  _currentView = JengaGameView.tower;
+                                });
+                              } else {
+                                Navigator.pop(context);
+                              }
+                            },
                             behavior: HitTestBehavior.opaque,
                             child: const Padding(
                               padding: EdgeInsets.all(4),
@@ -785,165 +678,113 @@ class _JengaGameScreenState extends State<JengaGameScreen>
               ),
             ),
 
-            // Cream Section
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 26, 24, 32),
-              child: Column(
+            // Main Body: Switches between Tower View and Active Challenge View
+            if (_currentView == JengaGameView.tower)
+              _buildTowerBody()
+            else
+              _buildChallengeBody(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Phase 1: Tower & Block Picker View
+  Widget _buildTowerBody() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 26, 24, 32),
+      child: Column(
+        children: <Widget>[
+          // Rolled value label: "YOU ROLLED A 5"
+          Text(
+            'YOU ROLLED A $_rolledValue',
+            style: const TextStyle(
+              color: Color(0xFF7A6F62),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          // Prompt Headline: "A little courage?"
+          const Text(
+            'A little courage?',
+            style: TextStyle(
+              color: Color(0xFF220815),
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+            textAlign: TextAlign.center,
+          ),
+
+          const SizedBox(height: 20),
+
+          // Center 3D Jenga Tower Sticker
+          Center(
+            child: AnimatedBuilder(
+              animation: _towerAnimController,
+              builder: (context, child) {
+                final tilt = sin(_towerAnimController.value * pi * 2) * 0.05;
+                return Transform.rotate(
+                  angle: tilt,
+                  child: child,
+                );
+              },
+              child: Image.asset(
+                'assets/images/jenga_tower_sticker.png',
+                width: 200,
+                height: 250,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Number Input Pill: "Write Number 1 to 100 : [ 17 ]"
+          GestureDetector(
+            onTap: _showNumberPickerDialog,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.fromLTRB(18, 5, 6, 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAE0CE),
+                borderRadius: BorderRadius.circular(26),
+              ),
+              child: Row(
                 children: <Widget>[
-                  // Rolled value label: "YOU ROLLED A 5"
-                  Text(
-                    'YOU ROLLED A $_rolledValue',
-                    style: const TextStyle(
-                      color: Color(0xFF7A6F62),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-
-                  const SizedBox(height: 6),
-
-                  // Prompt Headline: "A little courage?"
-                  const Text(
-                    'A little courage?',
-                    style: TextStyle(
-                      color: Color(0xFF220815),
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Center 3D Jenga Tower Sticker
-                  Center(
-                    child: AnimatedBuilder(
-                      animation: _towerAnimController,
-                      builder: (context, child) {
-                        final tilt =
-                            sin(_towerAnimController.value * pi * 2) * 0.05;
-                        return Transform.rotate(
-                          angle: tilt,
-                          child: child,
-                        );
-                      },
-                      child: Image.asset(
-                        'assets/images/jenga_tower_sticker.png',
-                        width: 200,
-                        height: 250,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
+                  const Expanded(
+                    child: Text(
+                      'Write Number 1 to 100 :',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFF220815),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ),
-
-                  const SizedBox(height: 24),
-
-                  // Number Input Pill: "Write Number 1 to 100 : [ 17 ]"
-                  GestureDetector(
-                    onTap: _showNumberPickerDialog,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      height: 52,
-                      padding: const EdgeInsets.fromLTRB(18, 5, 6, 5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEAE0CE),
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          const Expanded(
-                            child: Text(
-                              'Write Number 1 to 100 :',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Color(0xFF220815),
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.1,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 108,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF7EEDC),
-                              borderRadius: BorderRadius.circular(21),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '$_selectedBlockNumber',
-                                style: const TextStyle(
-                                  color: Color(0xFF220815),
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                  Container(
+                    width: 108,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7EEDC),
+                      borderRadius: BorderRadius.circular(21),
                     ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Big CTA Pill Button: "Pull block any number"
-                  GestureDetector(
-                    onTap: _onPullBlock,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      height: 64,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF351020),
-                        borderRadius: BorderRadius.circular(32),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.18),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'Pull block any number',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // Right-aligned "End game" footer link
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: GestureDetector(
-                      onTap: _onEndGame,
-                      behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          'End game',
-                          style: TextStyle(
-                            color: Color(0xFF7A6F62),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
+                    child: Center(
+                      child: Text(
+                        '$_selectedBlockNumber',
+                        style: const TextStyle(
+                          color: Color(0xFF220815),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -951,14 +792,292 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Big CTA Pill Button: "Pull block any number"
+          GestureDetector(
+            onTap: _onPullBlock,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 64,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFF351020),
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Text(
+                  'Pull block any number',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Right-aligned "End game" footer link
+          Align(
+            alignment: Alignment.centerRight,
+            child: GestureDetector(
+              onTap: _onEndGame,
+              behavior: HitTestBehavior.opaque,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 4,
+                ),
+                child: Text(
+                  'End game',
+                  style: TextStyle(
+                    color: Color(0xFF7A6F62),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Phase 2: Active Challenge View (Figma Exact Match to Kiss Dare Screen)
+  Widget _buildChallengeBody() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // DARE and +20 POINTS header row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                _challengeCategory,
+                style: const TextStyle(
+                  color: Color(0xFF220815),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              Text(
+                '+$_challengePoints POINTS',
+                style: const TextStyle(
+                  color: Color(0xFF943D61),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+
+          // Thin pink separator line
+          Container(
+            width: double.infinity,
+            height: 1.0,
+            color: const Color(0xFFE2B8C6).withValues(alpha: 0.8),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Couple Kissing illustration
+          Center(
+            child: Image.asset(
+              _challengeImage ?? 'assets/images/couple_kiss_blended.png',
+              width: 260,
+              height: 210,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Instruction Text: "Kiss each other for 2 minutes"
+          Text(
+            _challengePrompt,
+            style: const TextStyle(
+              color: Color(0xFF685B52),
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
+            ),
+            textAlign: TextAlign.center,
+          ),
+
+          const SizedBox(height: 24),
+
+          // Timer Pill Container (#EAE0CE)
+          GestureDetector(
+            onTap: _toggleTimer,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAE0CE),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Row(
+                children: <Widget>[
+                  const CustomPaint(
+                    size: Size(20, 20),
+                    painter: _ClockIconPainter(color: Color(0xFF351020)),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    _formattedTime(),
+                    style: const TextStyle(
+                      color: Color(0xFF220815),
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    _isTimerRunning ? 'Timer running' : 'Timer paused',
+                    style: const TextStyle(
+                      color: Color(0xFF7A6F62),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const CustomPaint(
+                    size: Size(14, 14),
+                    painter: _TimerPausePainter(color: Color(0xFF351020)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // CTA Pill Button: "Challenge complete" with Circular Gold Checkmark button
+          GestureDetector(
+            onTap: _onCompleteChallenge,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 64,
+              decoration: BoxDecoration(
+                color: const Color(0xFF351020),
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                children: <Widget>[
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Text(
+                      'Challenge complete',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEAD8B1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: CustomPaint(
+                        size: Size(20, 20),
+                        painter: _CheckmarkDarkPainter(
+                          color: Color(0xFF351020),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Footer Row: "Skip — no pressure" (left) & "End game" (right)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Flexible(
+                child: GestureDetector(
+                  onTap: _onSkipChallenge,
+                  behavior: HitTestBehavior.opaque,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    child: Text(
+                      'Skip — no pressure',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFF7A6F62),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: _onEndGame,
+                behavior: HitTestBehavior.opaque,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  child: Text(
+                    'End game',
+                    style: TextStyle(
+                      color: Color(0xFF7A6F62),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Exact vector painter for Action icon-1.svg from Untitled_icon (4).zip (Left Chevron):
+/// Exact vector painter for Action icon-4.svg from Untitled_icon (5).zip (Left Chevron):
 /// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
 /// <path d="M12.8333 5.5L7.33325 11L12.8333 16.5" stroke-width="1.8" .../>
 class _ChevronLeftPainter extends CustomPainter {
@@ -988,7 +1107,7 @@ class _ChevronLeftPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// Exact vector painter for Action icon.svg from Untitled_icon (4).zip (Pause Bars):
+/// Exact vector painter for Action icon-3.svg from Untitled_icon (5).zip (Pause Bars):
 /// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
 /// <path d="M8.25 4.58334V17.4167M13.75 4.58334V17.4167" stroke-width="1.8" .../>
 class _PauseBarsPainter extends CustomPainter {
@@ -1016,5 +1135,104 @@ class _PauseBarsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PauseBarsPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Action icon.svg from Untitled_icon (5).zip (Checkmark):
+/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
+/// <path d="M5.5 11L9.16667 14.6666L16.5 7.33331" stroke-width="1.8" .../>
+class _CheckmarkDarkPainter extends CustomPainter {
+  const _CheckmarkDarkPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 22.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(5.5 * scale, 11.0 * scale)
+      ..lineTo(9.16667 * scale, 14.6666 * scale)
+      ..lineTo(16.5 * scale, 7.33331 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CheckmarkDarkPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Action icon-1.svg from Untitled_icon (5).zip (Timer Pause Bars):
+/// <svg width="16" height="16" viewBox="0 0 16 16" fill="none" ...>
+/// <path d="M6 3.33331V12.6666M10 3.33331V12.6666" stroke-width="1.8" .../>
+class _TimerPausePainter extends CustomPainter {
+  const _TimerPausePainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 16.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(6.0 * scale, 3.33331 * scale)
+      ..lineTo(6.0 * scale, 12.6666 * scale)
+      ..moveTo(10.0 * scale, 3.33331 * scale)
+      ..lineTo(10.0 * scale, 12.6666 * scale);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TimerPausePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Exact vector painter for Action icon-2.svg from Untitled_icon (5).zip (Clock Icon):
+/// <svg width="23" height="23" viewBox="0 0 23 23" fill="none" ...>
+/// <path d="M19.1666 11.5C...11.5Z" stroke-width="1.8" .../>
+/// <path d="M11.5 6.70831V11.5L14.375 13.4166" stroke-width="1.8" .../>
+class _ClockIconPainter extends CustomPainter {
+  const _ClockIconPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 23.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.8 * scale
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final circlePath = Path()
+      ..addOval(Rect.fromCircle(
+        center: Offset(11.5 * scale, 11.5 * scale),
+        radius: 7.6667 * scale,
+      ));
+
+    final handsPath = Path()
+      ..moveTo(11.5 * scale, 6.70831 * scale)
+      ..lineTo(11.5 * scale, 11.5 * scale)
+      ..lineTo(14.375 * scale, 13.4166 * scale);
+
+    canvas.drawPath(circlePath, paint);
+    canvas.drawPath(handsPath, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClockIconPainter oldDelegate) =>
       oldDelegate.color != color;
 }

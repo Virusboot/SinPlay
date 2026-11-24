@@ -152,4 +152,34 @@ void main() {
     expect(find.text('Pull block any number'), findsOneWidget);
     expect(find.text('End game'), findsOneWidget);
   });
+
+  testWidgets('JengaGameScreen challenge view renders kiss dare, timer, and challenge complete', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>(
+        create: (_) => SettingsController(storage),
+        child: const MaterialApp(
+          home: JengaGameScreen(initialView: JengaGameView.challenge),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jenga Challenge'), findsOneWidget);
+    expect(find.text('ROUND 04 / 10'), findsOneWidget);
+    expect(find.text('Saath Baithe'), findsOneWidget);
+    expect(find.text('Your turn, Aanya'), findsOneWidget);
+    expect(find.text('Aanya • 120 pts'), findsOneWidget);
+    expect(find.text('Rohan • 100 pts'), findsOneWidget);
+    expect(find.text('DARE'), findsOneWidget);
+    expect(find.text('+20 POINTS'), findsOneWidget);
+    expect(find.text('Kiss each other for 2 minutes'), findsOneWidget);
+    expect(find.text('Timer running'), findsOneWidget);
+    expect(find.text('Challenge complete'), findsOneWidget);
+    expect(find.text('Skip — no pressure'), findsOneWidget);
+    expect(find.text('End game'), findsOneWidget);
+  });
 }
