@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -201,11 +203,11 @@ class StartGameScreen extends StatelessWidget {
                   onTap: () => _onStartPressed(context),
                   behavior: HitTestBehavior.opaque,
                   child: Container(
-                    height: 64,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    height: 60,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEAD8B1),
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(30),
                       boxShadow: <BoxShadow>[
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.3),
@@ -222,15 +224,15 @@ class StartGameScreen extends StatelessWidget {
                             'Start Game',
                             style: TextStyle(
                               color: Color(0xFF1B0912),
-                              fontSize: 18,
+                              fontSize: 17,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.2,
                             ),
                           ),
                         ),
                         Container(
-                          width: 46,
-                          height: 46,
+                          width: 44,
+                          height: 44,
                           decoration: const BoxDecoration(
                             color: Color(0xFF1B0912),
                             shape: BoxShape.circle,
@@ -262,7 +264,7 @@ class StartGameScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
               ],
             ),
           ),

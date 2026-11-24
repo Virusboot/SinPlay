@@ -815,11 +815,11 @@ class _JengaGameScreenState extends State<JengaGameScreen>
             onTap: _onPullBlock,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 64,
+              height: 60,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: const Color(0xFF351020),
-                borderRadius: BorderRadius.circular(32),
+                borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.18),
@@ -866,6 +866,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
               ),
             ),
           ),
+          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
         ],
       ),
     );
@@ -994,10 +995,10 @@ class _JengaGameScreenState extends State<JengaGameScreen>
             onTap: _onCompleteChallenge,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 64,
+              height: 60,
               decoration: BoxDecoration(
                 color: const Color(0xFF351020),
-                borderRadius: BorderRadius.circular(32),
+                borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.18),
@@ -1006,7 +1007,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                   ),
                 ],
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 children: <Widget>[
                   const SizedBox(width: 16),
@@ -1022,8 +1023,8 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                     ),
                   ),
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 44,
+                    height: 44,
                     decoration: const BoxDecoration(
                       color: Color(0xFFEAD8B1),
                       shape: BoxShape.circle,
@@ -1042,7 +1043,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           // Footer Row: "Skip — no pressure" (left) & "End game" (right)
           Row(
@@ -1085,6 +1086,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
               ),
             ],
           ),
+          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
         ],
       ),
     );

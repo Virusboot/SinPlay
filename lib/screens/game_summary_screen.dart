@@ -476,10 +476,10 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                       onTap: _onPlayAgain,
                       behavior: HitTestBehavior.opaque,
                       child: Container(
-                        height: 64,
+                        height: 60,
                         decoration: BoxDecoration(
                           color: const Color(0xFFE8D393),
-                          borderRadius: BorderRadius.circular(32),
+                          borderRadius: BorderRadius.circular(30),
                           boxShadow: <BoxShadow>[
                             BoxShadow(
                               color: const Color(0xFFE8D393).withValues(alpha: 0.3),
@@ -488,7 +488,7 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                             ),
                           ],
                         ),
-                        padding: const EdgeInsets.only(left: 28, right: 10),
+                        padding: const EdgeInsets.only(left: 24, right: 8),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
@@ -502,8 +502,8 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                               ),
                             ),
                             Container(
-                              width: 46,
-                              height: 46,
+                              width: 44,
+                              height: 44,
                               decoration: const BoxDecoration(
                                 color: Color(0xFF351020),
                                 shape: BoxShape.circle,
@@ -522,7 +522,7 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                       ),
                     ),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
 
                     // Footer Links Row: "Try another game" (left) & "Back home" (right)
                     Padding(
@@ -573,7 +573,7 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
                   ],
                 ),
               ),

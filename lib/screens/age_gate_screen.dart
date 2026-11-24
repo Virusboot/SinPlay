@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -64,35 +66,40 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7EEDC),
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Top Curved Wave Background + Padlock 3D Sticker
-            Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                ClipPath(
-                  clipper: const _HeaderWaveClipper(),
-                  child: Container(
-                    width: double.infinity,
-                    constraints: const BoxConstraints(minHeight: 270),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: <Color>[
-                          Color(0xFF381022),
-                          Color(0xFF220815),
-                        ],
-                      ),
-                    ),
-                    child: SafeArea(
-                      bottom: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 36),
-                        child: Column(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // Top Curved Wave Background + Padlock 3D Sticker
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        ClipPath(
+                          clipper: const _HeaderWaveClipper(),
+                          child: Container(
+                            width: double.infinity,
+                            constraints: const BoxConstraints(minHeight: 270),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                                colors: <Color>[
+                                  Color(0xFF381022),
+                                  Color(0xFF220815),
+                                ],
+                              ),
+                            ),
+                            child: SafeArea(
+                              bottom: false,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(24, 12, 24, 36),
+                                child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             // Top Bar: "A LITTLE PLAY. A LOT OF SPARK." & "18+" badge
@@ -291,7 +298,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                     },
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
 
                   // Confirm & Continue Pill Button
                   GestureDetector(
@@ -306,11 +313,11 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                     child: Opacity(
                       opacity: _canContinue ? 1.0 : 0.5,
                       child: Container(
-                        height: 64,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        height: 60,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
                           color: const Color(0xFF2E0C1B),
-                          borderRadius: BorderRadius.circular(32),
+                          borderRadius: BorderRadius.circular(30),
                           boxShadow: <BoxShadow>[
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.18),
@@ -334,8 +341,8 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                               ),
                             ),
                             Container(
-                              width: 46,
-                              height: 46,
+                              width: 44,
+                              height: 44,
                               decoration: const BoxDecoration(
                                 color: Color(0xFFEAD8B1),
                                 shape: BoxShape.circle,
@@ -368,11 +375,16 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                       ),
                     ),
                   ),
+                  SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
                 ],
               ),
             ),
           ],
-        ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

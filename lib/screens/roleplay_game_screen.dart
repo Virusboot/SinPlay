@@ -822,11 +822,11 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
             onTap: _onStartStoryFromSetup,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 64,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: 60,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: const Color(0xFF351020),
-                borderRadius: BorderRadius.circular(32),
+                borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.18),
@@ -850,8 +850,8 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                     ),
                   ),
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 44,
+                    height: 44,
                     decoration: const BoxDecoration(
                       color: Color(0xFFEAD8B1),
                       shape: BoxShape.circle,
@@ -891,6 +891,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
               ),
             ),
           ),
+          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
         ],
       ),
     );
@@ -1143,11 +1144,11 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
             onTap: _onFinishStory,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 64,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: 60,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: const Color(0xFF351020),
-                borderRadius: BorderRadius.circular(32),
+                borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.18),
@@ -1171,8 +1172,8 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                     ),
                   ),
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 44,
+                    height: 44,
                     decoration: const BoxDecoration(
                       color: Color(0xFFEAD8B1),
                       shape: BoxShape.circle,
@@ -1238,6 +1239,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
             ],
           ),
         ),
+        SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
         const SizedBox(height: 32),
       ],
     );

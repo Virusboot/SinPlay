@@ -697,7 +697,7 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                 letterSpacing: -0.3,
               ),
             ),
-            const SizedBox(height: 140),
+            const SizedBox(height: 48),
             Text(
               _subnote,
               style: const TextStyle(
@@ -783,11 +783,11 @@ class _TruthDareScreenState extends State<TruthDareScreen>
             onTap: _onChallengeComplete,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 64,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: 60,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: const Color(0xFF351020),
-                borderRadius: BorderRadius.circular(32),
+                borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.18),
@@ -804,15 +804,15 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                       'Challenge complete',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.2,
                       ),
                     ),
                   ),
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 44,
+                    height: 44,
                     decoration: const BoxDecoration(
                       color: Color(0xFFEAD8B1),
                       shape: BoxShape.circle,
@@ -880,6 +880,7 @@ class _TruthDareScreenState extends State<TruthDareScreen>
               ),
             ],
           ),
+          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
         ],
       ),
     );
@@ -943,11 +944,11 @@ class _TruthDareScreenState extends State<TruthDareScreen>
             onTap: _onRollAgain,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 62,
+              height: 60,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: const Color(0xFF351020),
-                borderRadius: BorderRadius.circular(31),
+                borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.16),
@@ -1009,6 +1010,7 @@ class _TruthDareScreenState extends State<TruthDareScreen>
               ),
             ),
           ),
+          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
         ],
       ),
     );
