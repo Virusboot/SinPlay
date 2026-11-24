@@ -216,7 +216,7 @@ void main() {
       ChangeNotifierProvider<SettingsController>(
         create: (_) => SettingsController(storage),
         child: const MaterialApp(
-          home: RoleplayGameScreen(),
+          home: RoleplayGameScreen(initialView: RoleplayScreenView.setup),
         ),
       ),
     );

@@ -153,19 +153,73 @@ class StartGameScreen extends StatelessWidget {
 
                 const Spacer(flex: 1),
 
-                // Center Illustration with Concentric Orbital Hairline Rings
+                // Center Illustration with Concentric Orbital Hairline Rings & Stickers
                 Center(
                   child: CustomPaint(
                     painter: const _ConcentricRingsPainter(),
                     child: SizedBox(
                       width: 320,
-                      height: screenHeight < 700 ? 230 : 280,
-                      child: Center(
-                        child: Image.asset(
-                          'assets/images/onboarding_dice.png',
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.high,
-                        ),
+                      height: screenHeight < 700 ? 250 : 290,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          // 3D Dice with Constellation Stars
+                          Image.asset(
+                            'assets/images/onboarding_dice.png',
+                            width: 220,
+                            height: 220,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                          ),
+
+                          // Top-Right Cream Speech Bubble Sticker
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF7EEDC),
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.25),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const Text(
+                                'MAKE TONIGHT\nA GOOD STORY',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Color(0xFF220815),
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.25,
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Bottom-Right 3D Interlocking Hearts Sticker
+                          Positioned(
+                            bottom: 24,
+                            right: 4,
+                            child: Image.asset(
+                              'assets/images/mode_hearts.png',
+                              width: 90,
+                              height: 64,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

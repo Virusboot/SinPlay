@@ -462,243 +462,253 @@ class _JengaGameScreenState extends State<JengaGameScreen>
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7EEDC),
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Top Curved Wine Header Card (Radius 42 on bottom corners)
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: <Color>[
-                    Color(0xFF381022),
-                    Color(0xFF220815),
-                  ],
-                ),
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(42),
-                ),
-              ),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      // Top Bar: Back Chevron, Title "Jenga Challenge", Pause Icon
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          GestureDetector(
-                            onTap: () {
-                              if (_currentView == JengaGameView.challenge) {
-                                setState(() {
-                                  _stopTimer();
-                                  _currentView = JengaGameView.tower;
-                                });
-                              } else {
-                                Navigator.pop(context);
-                              }
-                            },
-                            behavior: HitTestBehavior.opaque,
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: CustomPaint(
-                                size: Size(22, 22),
-                                painter: _ChevronLeftPainter(
-                                  color: Color(0xFFF7EEDC),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const Text(
-                            'Jenga Challenge',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.1,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: _onPausePressed,
-                            behavior: HitTestBehavior.opaque,
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: CustomPaint(
-                                size: Size(22, 22),
-                                painter: _PauseBarsPainter(
-                                  color: Color(0xFFF7EEDC),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // Top Curved Wine Header Card (Radius 42 on bottom corners)
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: <Color>[
+                            Color(0xFF381022),
+                            Color(0xFF220815),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(42),
+                        ),
                       ),
-
-                      const SizedBox(height: 22),
-
-                      // Round & Mode Row: "ROUND 04 / 10" & "● Saath Baithe"
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Text(
-                            'ROUND $roundStr / $maxRoundStr',
-                            style: const TextStyle(
-                              color: Color(0xFFD4AF7A),
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.4,
-                            ),
-                          ),
-                          Row(
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFB39CA6),
-                                  shape: BoxShape.circle,
+                              // Top Bar: Back Chevron, Title "Jenga Challenge", Pause Icon
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  GestureDetector(
+                                    onTap: () {
+                                      if (_currentView == JengaGameView.challenge) {
+                                        setState(() {
+                                          _stopTimer();
+                                          _currentView = JengaGameView.tower;
+                                        });
+                                      } else {
+                                        Navigator.pop(context);
+                                      }
+                                    },
+                                    behavior: HitTestBehavior.opaque,
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(4),
+                                      child: CustomPaint(
+                                        size: Size(22, 22),
+                                        painter: _ChevronLeftPainter(
+                                          color: Color(0xFFF7EEDC),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const Text(
+                                    'Jenga Challenge',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.1,
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: _onPausePressed,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(4),
+                                      child: CustomPaint(
+                                        size: Size(22, 22),
+                                        painter: _PauseBarsPainter(
+                                          color: Color(0xFFF7EEDC),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 22),
+
+                              // Round & Mode Row: "ROUND 04 / 10" & "● Saath Baithe"
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    'ROUND $roundStr / $maxRoundStr',
+                                    style: const TextStyle(
+                                      color: Color(0xFFD4AF7A),
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.4,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: <Widget>[
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFFB39CA6),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        modeLabel,
+                                        style: const TextStyle(
+                                          color: Color(0xFFB39CA6),
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              // Turn Headline: "Your turn, Aanya"
+                              Text(
+                                'Your turn, $_activePlayer',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
+                                  letterSpacing: -0.3,
                                 ),
                               ),
-                              const SizedBox(width: 6),
-                              Text(
-                                modeLabel,
-                                style: const TextStyle(
-                                  color: Color(0xFFB39CA6),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                ),
+
+                              const SizedBox(height: 14),
+
+                              // 10 Progress Dashes
+                              Row(
+                                children: List<Widget>.generate(_maxRounds, (index) {
+                                  final isActive = index < _round;
+                                  return Expanded(
+                                    child: Container(
+                                      margin: EdgeInsets.only(
+                                        right: index == _maxRounds - 1 ? 0 : 8,
+                                      ),
+                                      height: 3.5,
+                                      decoration: BoxDecoration(
+                                        color: isActive
+                                            ? const Color(0xFFE8D393)
+                                            : const Color(0xFF5A2A38),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+
+                              const SizedBox(height: 18),
+
+                              // Score Pills Row: Aanya (Active) & Rohan (Inactive)
+                              Row(
+                                children: <Widget>[
+                                  // Player 1 Pill
+                                  Expanded(
+                                    child: Container(
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: _activePlayer == 'Aanya'
+                                            ? const Color(0xFFEAD8B1)
+                                            : const Color(0xFF2B0C1A),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: _activePlayer == 'Aanya'
+                                            ? null
+                                            : Border.all(
+                                                color: Colors.white.withValues(alpha: 0.15),
+                                                width: 1.0,
+                                              ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          'Aanya • $_aanyaScore pts',
+                                          style: TextStyle(
+                                            color: _activePlayer == 'Aanya'
+                                                ? const Color(0xFF351020)
+                                                : Colors.white,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  const SizedBox(width: 14),
+
+                                  // Player 2 Pill
+                                  Expanded(
+                                    child: Container(
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: _activePlayer == 'Rohan'
+                                            ? const Color(0xFFEAD8B1)
+                                            : const Color(0xFF2B0C1A),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: _activePlayer == 'Rohan'
+                                            ? null
+                                            : Border.all(
+                                                color: Colors.white.withValues(alpha: 0.15),
+                                                width: 1.0,
+                                              ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          'Rohan • $_rohanScore pts',
+                                          style: TextStyle(
+                                            color: _activePlayer == 'Rohan'
+                                                ? const Color(0xFF351020)
+                                                : Colors.white,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Turn Headline: "Your turn, Aanya"
-                      Text(
-                        'Your turn, $_activePlayer',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                          letterSpacing: -0.3,
                         ),
                       ),
+                    ),
 
-                      const SizedBox(height: 14),
-
-                      // 10 Progress Dashes
-                      Row(
-                        children: List<Widget>.generate(_maxRounds, (index) {
-                          final isActive = index < _round;
-                          return Expanded(
-                            child: Container(
-                              margin: EdgeInsets.only(
-                                right: index == _maxRounds - 1 ? 0 : 8,
-                              ),
-                              height: 3.5,
-                              decoration: BoxDecoration(
-                                color: isActive
-                                    ? const Color(0xFFE8D393)
-                                    : const Color(0xFF5A2A38),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // Score Pills Row: Aanya (Active) & Rohan (Inactive)
-                      Row(
-                        children: <Widget>[
-                          // Player 1 Pill
-                          Expanded(
-                            child: Container(
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: _activePlayer == 'Aanya'
-                                    ? const Color(0xFFEAD8B1)
-                                    : const Color(0xFF2B0C1A),
-                                borderRadius: BorderRadius.circular(20),
-                                border: _activePlayer == 'Aanya'
-                                    ? null
-                                    : Border.all(
-                                        color: Colors.white.withValues(alpha: 0.15),
-                                        width: 1.0,
-                                      ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Aanya • $_aanyaScore pts',
-                                  style: TextStyle(
-                                    color: _activePlayer == 'Aanya'
-                                        ? const Color(0xFF351020)
-                                        : Colors.white,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 14),
-
-                          // Player 2 Pill
-                          Expanded(
-                            child: Container(
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: _activePlayer == 'Rohan'
-                                    ? const Color(0xFFEAD8B1)
-                                    : const Color(0xFF2B0C1A),
-                                borderRadius: BorderRadius.circular(20),
-                                border: _activePlayer == 'Rohan'
-                                    ? null
-                                    : Border.all(
-                                        color: Colors.white.withValues(alpha: 0.15),
-                                        width: 1.0,
-                                      ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Rohan • $_rohanScore pts',
-                                  style: TextStyle(
-                                    color: _activePlayer == 'Rohan'
-                                        ? const Color(0xFF351020)
-                                        : Colors.white,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    // Main Body: Switches between Tower View and Active Challenge View
+                    Expanded(
+                      child: _currentView == JengaGameView.tower
+                          ? _buildTowerBody()
+                          : _buildChallengeBody(),
+                    ),
+                  ],
                 ),
               ),
             ),
-
-            // Main Body: Switches between Tower View and Active Challenge View
-            if (_currentView == JengaGameView.tower)
-              _buildTowerBody()
-            else
-              _buildChallengeBody(),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -757,7 +767,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
             ),
           ),
 
-          const SizedBox(height: 24),
+          const Spacer(),
 
           // Number Input Pill: "Write Number 1 to 100 : [ 17 ]"
           GestureDetector(
@@ -940,7 +950,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
             textAlign: TextAlign.center,
           ),
 
-          const SizedBox(height: 24),
+          const Spacer(),
 
           // Timer Pill Container (#EAE0CE)
           GestureDetector(

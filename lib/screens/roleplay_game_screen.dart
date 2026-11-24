@@ -20,7 +20,7 @@ class RoleplayGameScreen extends StatefulWidget {
   const RoleplayGameScreen({
     super.key,
     this.isLongDistance = false,
-    this.initialView = RoleplayScreenView.setup,
+    this.initialView = RoleplayScreenView.storyPlay,
   });
 
   final bool isLongDistance;
@@ -453,243 +453,253 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7EEDC),
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Top Curved Wine Header Card (Radius 42 on bottom corners)
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: <Color>[
-                    Color(0xFF381022),
-                    Color(0xFF220815),
-                  ],
-                ),
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(42),
-                ),
-              ),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      // Top Bar: Back Chevron, Title "Roleplay", Pause Icon
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          GestureDetector(
-                            onTap: () {
-                              if (_currentView == RoleplayScreenView.storyPlay) {
-                                setState(() {
-                                  _storyTimer?.cancel();
-                                  _currentView = RoleplayScreenView.setup;
-                                });
-                              } else {
-                                Navigator.pop(context);
-                              }
-                            },
-                            behavior: HitTestBehavior.opaque,
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: CustomPaint(
-                                size: Size(22, 22),
-                                painter: _ChevronLeftPainter(
-                                  color: Color(0xFFF7EEDC),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const Text(
-                            'Roleplay',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.1,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: _onPausePressed,
-                            behavior: HitTestBehavior.opaque,
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: CustomPaint(
-                                size: Size(22, 22),
-                                painter: _PauseBarsPainter(
-                                  color: Color(0xFFF7EEDC),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // Top Curved Wine Header Card (Radius 42 on bottom corners)
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: <Color>[
+                            Color(0xFF381022),
+                            Color(0xFF220815),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(42),
+                        ),
                       ),
-
-                      const SizedBox(height: 22),
-
-                      // Round & Mode Row: "ROUND 04 / 10" & "● Saath Baithe"
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Text(
-                            'ROUND $roundStr / $maxRoundStr',
-                            style: const TextStyle(
-                              color: Color(0xFFD4AF7A),
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.4,
-                            ),
-                          ),
-                          Row(
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFB39CA6),
-                                  shape: BoxShape.circle,
+                              // Top Bar: Back Chevron, Title "Roleplay", Pause Icon
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  GestureDetector(
+                                    onTap: () {
+                                      if (_currentView == RoleplayScreenView.storyPlay) {
+                                        setState(() {
+                                          _storyTimer?.cancel();
+                                          _currentView = RoleplayScreenView.setup;
+                                        });
+                                      } else {
+                                        Navigator.pop(context);
+                                      }
+                                    },
+                                    behavior: HitTestBehavior.opaque,
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(4),
+                                      child: CustomPaint(
+                                        size: Size(22, 22),
+                                        painter: _ChevronLeftPainter(
+                                          color: Color(0xFFF7EEDC),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const Text(
+                                    'Roleplay',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.1,
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: _onPausePressed,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(4),
+                                      child: CustomPaint(
+                                        size: Size(22, 22),
+                                        painter: _PauseBarsPainter(
+                                          color: Color(0xFFF7EEDC),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 22),
+
+                              // Round & Mode Row: "ROUND 04 / 10" & "● Saath Baithe"
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    'ROUND $roundStr / $maxRoundStr',
+                                    style: const TextStyle(
+                                      color: Color(0xFFD4AF7A),
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.4,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: <Widget>[
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFFB39CA6),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        modeLabel,
+                                        style: const TextStyle(
+                                          color: Color(0xFFB39CA6),
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              // Turn Headline: "Your turn, Aanya"
+                              Text(
+                                'Your turn, $_activePlayer',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
+                                  letterSpacing: -0.3,
                                 ),
                               ),
-                              const SizedBox(width: 6),
-                              Text(
-                                modeLabel,
-                                style: const TextStyle(
-                                  color: Color(0xFFB39CA6),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                ),
+
+                              const SizedBox(height: 14),
+
+                              // 10 Progress Dashes
+                              Row(
+                                children: List<Widget>.generate(_maxRounds, (index) {
+                                  final isActive = index < _round;
+                                  return Expanded(
+                                    child: Container(
+                                      margin: EdgeInsets.only(
+                                        right: index == _maxRounds - 1 ? 0 : 8,
+                                      ),
+                                      height: 3.5,
+                                      decoration: BoxDecoration(
+                                        color: isActive
+                                            ? const Color(0xFFE8D393)
+                                            : const Color(0xFF5A2A38),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ),
+
+                              const SizedBox(height: 18),
+
+                              // Score Pills Row: Aanya (Active) & Rohan (Inactive)
+                              Row(
+                                children: <Widget>[
+                                  // Player 1 Pill
+                                  Expanded(
+                                    child: Container(
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: _activePlayer == 'Aanya'
+                                            ? const Color(0xFFEAD8B1)
+                                            : const Color(0xFF2B0C1A),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: _activePlayer == 'Aanya'
+                                            ? null
+                                            : Border.all(
+                                                color: Colors.white.withValues(alpha: 0.15),
+                                                width: 1.0,
+                                              ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          'Aanya • $_aanyaScore pts',
+                                          style: TextStyle(
+                                            color: _activePlayer == 'Aanya'
+                                                ? const Color(0xFF351020)
+                                                : Colors.white,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  const SizedBox(width: 14),
+
+                                  // Player 2 Pill
+                                  Expanded(
+                                    child: Container(
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: _activePlayer == 'Rohan'
+                                            ? const Color(0xFFEAD8B1)
+                                            : const Color(0xFF2B0C1A),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: _activePlayer == 'Rohan'
+                                            ? null
+                                            : Border.all(
+                                                color: Colors.white.withValues(alpha: 0.15),
+                                                width: 1.0,
+                                              ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          'Rohan • $_rohanScore pts',
+                                          style: TextStyle(
+                                            color: _activePlayer == 'Rohan'
+                                                ? const Color(0xFF351020)
+                                                : Colors.white,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Turn Headline: "Your turn, Aanya"
-                      Text(
-                        'Your turn, $_activePlayer',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                          letterSpacing: -0.3,
                         ),
                       ),
+                    ),
 
-                      const SizedBox(height: 14),
-
-                      // 10 Progress Dashes
-                      Row(
-                        children: List<Widget>.generate(_maxRounds, (index) {
-                          final isActive = index < _round;
-                          return Expanded(
-                            child: Container(
-                              margin: EdgeInsets.only(
-                                right: index == _maxRounds - 1 ? 0 : 8,
-                              ),
-                              height: 3.5,
-                              decoration: BoxDecoration(
-                                color: isActive
-                                    ? const Color(0xFFE8D393)
-                                    : const Color(0xFF5A2A38),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // Score Pills Row: Aanya (Active) & Rohan (Inactive)
-                      Row(
-                        children: <Widget>[
-                          // Player 1 Pill
-                          Expanded(
-                            child: Container(
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: _activePlayer == 'Aanya'
-                                    ? const Color(0xFFEAD8B1)
-                                    : const Color(0xFF2B0C1A),
-                                borderRadius: BorderRadius.circular(20),
-                                border: _activePlayer == 'Aanya'
-                                    ? null
-                                    : Border.all(
-                                        color: Colors.white.withValues(alpha: 0.15),
-                                        width: 1.0,
-                                      ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Aanya • $_aanyaScore pts',
-                                  style: TextStyle(
-                                    color: _activePlayer == 'Aanya'
-                                        ? const Color(0xFF351020)
-                                        : Colors.white,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 14),
-
-                          // Player 2 Pill
-                          Expanded(
-                            child: Container(
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: _activePlayer == 'Rohan'
-                                    ? const Color(0xFFEAD8B1)
-                                    : const Color(0xFF2B0C1A),
-                                borderRadius: BorderRadius.circular(20),
-                                border: _activePlayer == 'Rohan'
-                                    ? null
-                                    : Border.all(
-                                        color: Colors.white.withValues(alpha: 0.15),
-                                        width: 1.0,
-                                      ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Rohan • $_rohanScore pts',
-                                  style: TextStyle(
-                                    color: _activePlayer == 'Rohan'
-                                        ? const Color(0xFF351020)
-                                        : Colors.white,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    // Main Body: Switches between Setup Screen and Story Play Screen
+                    Expanded(
+                      child: _currentView == RoleplayScreenView.setup
+                          ? _buildSetupBody()
+                          : _buildStoryPlayBody(),
+                    ),
+                  ],
                 ),
               ),
             ),
-
-            // Main Body: Switches between Setup Screen and Story Play Screen
-            if (_currentView == RoleplayScreenView.setup)
-              _buildSetupBody()
-            else
-              _buildStoryPlayBody(),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -815,7 +825,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
             ),
           ),
 
-          const SizedBox(height: 16),
+          const Spacer(),
 
           // CTA Pill Button: "Start Story" with circular gold checkmark badge
           GestureDetector(
@@ -900,202 +910,77 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
   /// Phase 2: Story Play View matching Figma screenshot 100%
   /// Shows Doctor / Nurse role header, pink line, rich romantic roleplay scene, timer pill & Finish story CTA
   Widget _buildStoryPlayBody() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        // Top Roles Row (Doctor on left, Nurse on right)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text(
-                _myRole,
-                style: const TextStyle(
-                  color: Color(0xFF220815),
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.1,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // Top Roles Row (Doctor on left, Nurse on right)
+          GestureDetector(
+            onTap: () {
+              setState(() => _currentView = RoleplayScreenView.setup);
+            },
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Text(
+                  _myRole,
+                  style: const TextStyle(
+                    color: Color(0xFF220815),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.1,
+                  ),
                 ),
-              ),
-              Text(
-                _partnerRole,
-                style: const TextStyle(
-                  color: Color(0xFF6B3547),
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.1,
+                Text(
+                  _partnerRole,
+                  style: const TextStyle(
+                    color: Color(0xFF6B3547),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.1,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
 
-        const SizedBox(height: 10),
+          const SizedBox(height: 10),
 
-        // Thin Pink Separator Line
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Container(
+          // Thin Pink Separator Line
+          Container(
             width: double.infinity,
             height: 1.0,
             color: const Color(0xFFCD91A0).withValues(alpha: 0.8),
           ),
-        ),
 
-        // Story Script Content Card
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFCF6),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0xFFE8DFD0),
-                width: 1.2,
-              ),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Scene Badge
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEAD8B1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      'SCENE: AFTER HOURS CLINIC',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Color(0xFF351020),
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ),
-                ),
+          const SizedBox(height: 28),
 
-                const SizedBox(height: 14),
-
-                // Doctor Dialogue
-                RichText(
-                  text: TextSpan(
-                    children: <TextSpan>[
-                      TextSpan(
-                        text: '$_myRole: ',
-                        style: const TextStyle(
-                          color: Color(0xFF351020),
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const TextSpan(
-                        text: '"Lock the clinic door and dim the lights. Tonight’s private examination requires my complete, hands-on attention."',
-                        style: TextStyle(
-                          color: Color(0xFF220815),
-                          fontSize: 14,
-                          fontStyle: FontStyle.italic,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // Nurse Dialogue
-                RichText(
-                  text: TextSpan(
-                    children: <TextSpan>[
-                      TextSpan(
-                        text: '$_partnerRole: ',
-                        style: const TextStyle(
-                          color: Color(0xFF6B3547),
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const TextSpan(
-                        text: '"The door is locked, Doctor... but your pulse seems dangerously elevated. Let me check how fast your heart is racing for me."',
-                        style: TextStyle(
-                          color: Color(0xFF220815),
-                          fontSize: 14,
-                          fontStyle: FontStyle.italic,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Physical Action Command Box
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7EEDC),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFFE2B8C6),
-                      width: 1.0,
-                    ),
-                  ),
-                  child: const Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(
-                        Icons.auto_awesome_rounded,
-                        color: Color(0xFF853655),
-                        size: 18,
-                      ),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Place your fingertips gently on your partner’s throat to feel their pulse. Maintain unbreakable eye contact, lean in close, and whisper their diagnosis.',
-                          style: TextStyle(
-                            color: Color(0xFF351020),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            height: 1.35,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          // Story Text Prompt (Directly on cream background matching Figma design)
+          const Text(
+            'The clinic is completely quiet after hours. The lights are dimmed, and you both know tonight has nothing to do with medicine.\n\nStep closer, whisper what you need, and don’t break eye contact.',
+            style: TextStyle(
+              color: Color(0xFF220815),
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+              letterSpacing: -0.2,
             ),
           ),
-        ),
 
-        // Timer Pill Container: "02:00" & "Start story ▷"
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: GestureDetector(
+          const Spacer(),
+
+          // Timer Pill Container: "02:00" & "Start story ▷"
+          GestureDetector(
             onTap: _toggleStoryTimer,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
                 color: const Color(0xFFEAE0CE),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(26),
               ),
               child: Row(
                 children: <Widget>[
@@ -1108,7 +993,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                     _formattedTimer(),
                     style: const TextStyle(
                       color: Color(0xFF220815),
-                      fontSize: 16.5,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.2,
                     ),
@@ -1124,30 +1009,27 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                   ),
                   const SizedBox(width: 10),
                   CustomPaint(
-                    size: const Size(14, 14),
+                    size: const Size(12, 14),
                     painter: _isTimerRunning
                         ? const _TimerPausePainter(color: Color(0xFF351020))
-                        : const _TriangleCaretPainter(color: Color(0xFF351020)),
+                        : const _PlayArrowPainter(color: Color(0xFF351020)),
                   ),
                 ],
               ),
             ),
           ),
-        ),
 
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
 
-        // CTA Pill Button: "Finish story" with circular gold checkmark badge
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: GestureDetector(
+          // CTA Pill Button: "Finish story" with circular gold checkmark badge
+          GestureDetector(
             onTap: _onFinishStory,
             behavior: HitTestBehavior.opaque,
             child: Container(
               height: 60,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF351020),
+                color: const Color(0xFF2E0C1B),
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
@@ -1191,14 +1073,11 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
               ),
             ),
           ),
-        ),
 
-        const SizedBox(height: 14),
+          const SizedBox(height: 14),
 
-        // Footer: "Skip — no pressure" & "End game"
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
+          // Footer: "Skip — no pressure" & "End game"
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Flexible(
@@ -1238,10 +1117,9 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
               ),
             ],
           ),
-        ),
-        SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
-        const SizedBox(height: 32),
-      ],
+          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+        ],
+      ),
     );
   }
 }
@@ -1429,5 +1307,28 @@ class _TimerPausePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TimerPausePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Custom painter for Start story play triangle icon
+class _PlayArrowPainter extends CustomPainter {
+  const _PlayArrowPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    final path = Path()
+      ..moveTo(2, 1)
+      ..lineTo(size.width - 1, size.height * 0.5)
+      ..lineTo(2, size.height - 1)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlayArrowPainter oldDelegate) =>
       oldDelegate.color != color;
 }

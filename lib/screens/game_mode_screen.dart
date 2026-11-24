@@ -135,30 +135,35 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7EEDC),
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Top Curved Wave Background + Padlock 3D Sticker
-            Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                ClipPath(
-                  clipper: const _HeaderWaveClipper(),
-                  child: Container(
-                    width: double.infinity,
-                    constraints: const BoxConstraints(minHeight: 270),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: <Color>[
-                          Color(0xFF381022),
-                          Color(0xFF220815),
-                        ],
-                      ),
-                    ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // Top Curved Wave Background
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        ClipPath(
+                          clipper: const _HeaderWaveClipper(),
+                          child: Container(
+                            width: double.infinity,
+                            constraints: const BoxConstraints(minHeight: 270),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                                colors: <Color>[
+                                  Color(0xFF381022),
+                                  Color(0xFF220815),
+                                ],
+                              ),
+                            ),
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
@@ -211,12 +216,12 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
                             const SizedBox(height: 20),
 
-                            // Headline: "Good vibes.\nGrown-ups only."
+                            // Headline: "How do you\nwant to play?"
                             RichText(
                               text: TextSpan(
                                 children: <TextSpan>[
                                   const TextSpan(
-                                    text: 'Good vibes.\n',
+                                    text: 'How do you\n',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 34,
@@ -226,7 +231,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                                     ),
                                   ),
                                   TextSpan(
-                                    text: 'Grown-ups only.',
+                                    text: 'want to play?',
                                     style: GoogleFonts.playfairDisplay(
                                       color: const Color(0xFFE8D3A7),
                                       fontSize: 34,
@@ -243,10 +248,10 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
                             // Subtitle
                             Text(
-                              'SinPlay is for adults aged 18 and over.\nLet’s make sure you’re in the right place.',
+                              'Choose your setting for tonight.',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.8),
-                                fontSize: 13,
+                                fontSize: 13.5,
                                 height: 1.45,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -257,133 +262,126 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     ),
                   ),
                 ),
-
-                // 3D Padlock Sticker sitting over the curve on the right
-                Positioned(
-                  bottom: -9,
-                  right: 20,
-                  child: Image.asset(
-                    'assets/images/padlock_sticker.png',
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
-                ),
               ],
             ),
 
             // Scrollable Mode Cards (Cream Section)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 18, 24, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  // Card 1: Saath Baithe (Together)
-                  _buildTogetherCard(
-                    isSelected: _selectedMode == AppGameMode.together,
-                    onTap: () {
-                      settings.tap();
-                      setState(() => _selectedMode = AppGameMode.together);
-                    },
-                  ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // Card 1: Saath Baithe (Together)
+                    _buildTogetherCard(
+                      isSelected: _selectedMode == AppGameMode.together,
+                      onTap: () {
+                        settings.tap();
+                        setState(() => _selectedMode = AppGameMode.together);
+                      },
+                    ),
 
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 14),
 
-                  // Card 2: Long Distance
-                  _buildLongDistanceCard(
-                    isSelected: _selectedMode == AppGameMode.longDistance,
-                    onTap: () {
-                      settings.tap();
-                      setState(() => _selectedMode = AppGameMode.longDistance);
-                    },
-                  ),
+                    // Card 2: Long Distance
+                    _buildLongDistanceCard(
+                      isSelected: _selectedMode == AppGameMode.longDistance,
+                      onTap: () {
+                        settings.tap();
+                        setState(() => _selectedMode = AppGameMode.longDistance);
+                      },
+                    ),
 
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 14),
 
-                  // Card 3: Unknown Player (Coming Soon)
-                  _buildUnknownCard(
-                    isSelected: _selectedMode == AppGameMode.unknown,
-                    onTap: () {
-                      settings.tap();
-                      setState(() => _selectedMode = AppGameMode.unknown);
-                    },
-                  ),
+                    // Card 3: Unknown Player (Coming Soon)
+                    _buildUnknownCard(
+                      isSelected: _selectedMode == AppGameMode.unknown,
+                      onTap: () {
+                        settings.tap();
+                        setState(() => _selectedMode = AppGameMode.unknown);
+                      },
+                    ),
 
-                  const SizedBox(height: 24),
+                    const Spacer(),
 
-                  // Continue Pill Button
-                  GestureDetector(
-                    onTap: () => _onContinue(context),
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      height: 60,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2E0C1B),
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.18),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          const SizedBox(width: 18),
-                          const Expanded(
-                            child: Text(
-                              'Continue',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.2,
-                              ),
+                    // Continue Pill Button
+                    GestureDetector(
+                      onTap: () => _onContinue(context),
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        height: 60,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2E0C1B),
+                          borderRadius: BorderRadius.circular(30),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.18),
+                              blurRadius: 14,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFEAD8B1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Center(
-                              child: CustomPaint(
-                                size: Size(20, 20),
-                                painter: _ArrowDarkPainter(
-                                  color: Color(0xFF351020),
+                          ],
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            const SizedBox(width: 18),
+                            const Expanded(
+                              child: Text(
+                                'Continue',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.2,
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFEAD8B1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Center(
+                                child: CustomPaint(
+                                  size: Size(20, 20),
+                                  painter: _ArrowDarkPainter(
+                                    color: Color(0xFF351020),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
 
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 14),
 
-                  // Footer Notice
-                  const Center(
-                    child: Text(
-                      'Choose your people. Make your own rules.',
-                      style: TextStyle(
-                        color: Color(0xFF8A7E72),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
+                    // Footer Notice
+                    const Center(
+                      child: Text(
+                        'Choose your people. Make your own rules.',
+                        style: TextStyle(
+                          color: Color(0xFF8A7E72),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
-                ],
+                    SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+                  ],
+                ),
               ),
             ),
           ],
         ),
+      ),
+    ),
+  );
+        },
       ),
     );
   }

@@ -103,30 +103,35 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7EEDC),
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            // Top Curved Wave Background + Padlock 3D Sticker
-            Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                ClipPath(
-                  clipper: const _HeaderWaveClipper(),
-                  child: Container(
-                    width: double.infinity,
-                    constraints: const BoxConstraints(minHeight: 270),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: <Color>[
-                          Color(0xFF381022),
-                          Color(0xFF220815),
-                        ],
-                      ),
-                    ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // Top Curved Wave Background
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        ClipPath(
+                          clipper: const _HeaderWaveClipper(),
+                          child: Container(
+                            width: double.infinity,
+                            constraints: const BoxConstraints(minHeight: 270),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                                colors: <Color>[
+                                  Color(0xFF381022),
+                                  Color(0xFF220815),
+                                ],
+                              ),
+                            ),
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
@@ -225,152 +230,145 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                     ),
                   ),
                 ),
-
-                // 3D Padlock Sticker sitting over the curve on the right
-                Positioned(
-                  bottom: -9,
-                  right: 20,
-                  child: Image.asset(
-                    'assets/images/padlock_sticker.png',
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
-                ),
               ],
             ),
 
             // Scrollable Category Cards (Cream Section)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 18, 24, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  // Card 1: Truth & Dare (Rose)
-                  _buildTruthDareCard(
-                    isSelected: _selectedCategory == GameCategory.truthAndDare,
-                    onTap: () {
-                      settings.tap();
-                      setState(() => _selectedCategory = GameCategory.truthAndDare);
-                    },
-                  ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // Card 1: Truth & Dare (Rose)
+                    _buildTruthDareCard(
+                      isSelected: _selectedCategory == GameCategory.truthAndDare,
+                      onTap: () {
+                        settings.tap();
+                        setState(() => _selectedCategory = GameCategory.truthAndDare);
+                      },
+                    ),
 
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 14),
 
-                  // Card 2: Jenga Challenge (Sage Green)
-                  _buildJengaCard(
-                    isSelected: _selectedCategory == GameCategory.jenga,
-                    onTap: () {
-                      settings.tap();
-                      setState(() => _selectedCategory = GameCategory.jenga);
-                    },
-                  ),
+                    // Card 2: Jenga Challenge (Sage Green)
+                    _buildJengaCard(
+                      isSelected: _selectedCategory == GameCategory.jenga,
+                      onTap: () {
+                        settings.tap();
+                        setState(() => _selectedCategory = GameCategory.jenga);
+                      },
+                    ),
 
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 14),
 
-                  // Card 3: Roleplay (Lavender)
-                  _buildRoleplayCard(
-                    isSelected: _selectedCategory == GameCategory.roleplay,
-                    onTap: () {
-                      settings.tap();
-                      setState(() => _selectedCategory = GameCategory.roleplay);
-                    },
-                  ),
+                    // Card 3: Roleplay (Lavender)
+                    _buildRoleplayCard(
+                      isSelected: _selectedCategory == GameCategory.roleplay,
+                      onTap: () {
+                        settings.tap();
+                        setState(() => _selectedCategory = GameCategory.roleplay);
+                      },
+                    ),
 
-                  const SizedBox(height: 24),
+                    const Spacer(),
 
-                  // "Let's play ..." CTA Pill Button
-                  GestureDetector(
-                    onTap: () => _onPlayPressed(context),
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      height: 60,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2E0C1B),
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.18),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          const SizedBox(width: 18),
-                          Expanded(
-                            child: Text(
-                              _buttonText,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.2,
-                              ),
+                    // "Let's play ..." CTA Pill Button
+                    GestureDetector(
+                      onTap: () => _onPlayPressed(context),
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        height: 60,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2E0C1B),
+                          borderRadius: BorderRadius.circular(30),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.18),
+                              blurRadius: 14,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFEAD8B1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Center(
-                              child: CustomPaint(
-                                size: Size(20, 20),
-                                painter: _ArrowDarkPainter(
-                                  color: Color(0xFF351020),
+                          ],
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: Text(
+                                _buttonText,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.2,
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // Footer: Mode & Change Mode Link
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    behavior: HitTestBehavior.opaque,
-                    child: Center(
-                      child: Text.rich(
-                        TextSpan(
-                          children: <TextSpan>[
-                            TextSpan(
-                              text: '$modeLabel • 2 players • ',
-                              style: const TextStyle(
-                                color: Color(0xFF8A7E72),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFEAD8B1),
+                                shape: BoxShape.circle,
                               ),
-                            ),
-                            const TextSpan(
-                              text: 'Change mode',
-                              style: TextStyle(
-                                color: Color(0xFF351020),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                decoration: TextDecoration.underline,
+                              child: const Center(
+                                child: CustomPaint(
+                                  size: Size(20, 20),
+                                  painter: _ArrowDarkPainter(
+                                    color: Color(0xFF351020),
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
-                ],
+
+                    const SizedBox(height: 14),
+
+                    // Footer: Mode & Change Mode Link
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      behavior: HitTestBehavior.opaque,
+                      child: Center(
+                        child: Text.rich(
+                          TextSpan(
+                            children: <TextSpan>[
+                              TextSpan(
+                                text: '$modeLabel • 2 players • ',
+                                style: const TextStyle(
+                                  color: Color(0xFF8A7E72),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              const TextSpan(
+                                text: 'Change mode',
+                                style: TextStyle(
+                                  color: Color(0xFF351020),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+                  ],
+                ),
               ),
             ),
           ],
         ),
+      ),
+    ),
+  );
+        },
       ),
     );
   }

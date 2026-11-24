@@ -210,12 +210,13 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
             ),
 
             // Body Content (Cream Section)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 18, 24, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  // Date of birth section
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    // Date of birth section
                   const Text(
                     'BEFORE WE BEGIN',
                     style: TextStyle(
@@ -298,7 +299,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                     },
                   ),
 
-                  const SizedBox(height: 24),
+                  const Spacer(),
 
                   // Confirm & Continue Pill Button
                   GestureDetector(
@@ -379,11 +380,12 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                 ],
               ),
             ),
-          ],
-                ),
-              ),
-            ),
-          );
+          ),
+        ],
+      ),
+    ),
+  ),
+);
         },
       ),
     );
