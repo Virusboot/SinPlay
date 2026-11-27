@@ -290,21 +290,18 @@ class _GameScreenState extends State<GameScreen> {
             Row(
               children: <Widget>[
                 Container(
-                  width: 8,
-                  height: 8,
+                  width: 7,
+                  height: 7,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFF22C55E), // Live Emerald Dot
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(color: Color(0xFF22C55E), blurRadius: 6, spreadRadius: 1),
-                    ],
+                    color: Color(0xFF22C55E), // Solid Emerald Dot
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   'Game in Progress',
-                  style: AppTheme.heading(13, color: Colors.white).copyWith(
-                    fontWeight: FontWeight.w600,
+                  style: AppTheme.heading(13, color: AppColors.textPrimary).copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -318,8 +315,8 @@ class _GameScreenState extends State<GameScreen> {
                 const SizedBox(width: 6),
                 Text(
                   '${realm.label} Realm',
-                  style: AppTheme.heading(14, color: AppColors.goldSoft).copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: AppTheme.heading(14, color: AppColors.textPrimary).copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -329,14 +326,15 @@ class _GameScreenState extends State<GameScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              color: AppColors.panelElevated,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.hairline),
             ),
             child: Text(
               'Turn ${game.turnsDone + 1} / 20',
-              style: AppTheme.body(11, color: AppColors.goldSoft).copyWith(
-                fontWeight: FontWeight.w700,
+              style: AppTheme.body(11, color: AppColors.textMuted).copyWith(
+                fontWeight: FontWeight.w500,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -386,9 +384,9 @@ class _DiceView extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             isMyTurn ? 'Roll the Dice' : 'Waiting for Partner',
-            style: AppTheme.heading(26, color: Colors.white).copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
+            style: AppTheme.heading(24, color: AppColors.textPrimary).copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
             ),
           ),
 
@@ -404,49 +402,49 @@ class _DiceView extends StatelessWidget {
 
           // Next Realm Badge & Intensity Indicator
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
               color: AppColors.panelElevated,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.3)),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.hairline),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(realm.emoji, style: const TextStyle(fontSize: 16)),
+                Text(realm.emoji, style: const TextStyle(fontSize: 15)),
                 const SizedBox(width: 8),
                 Text(
                   realm.label,
-                  style: AppTheme.heading(13, color: Colors.white).copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: AppTheme.heading(13, color: AppColors.textPrimary).copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
-            'Intensity: ${game.unlockedLevel.label} 💜 (Level ${game.unlockedLevel.index + 1} of 4)',
+            'Intensity: ${game.unlockedLevel.label} • Level ${game.unlockedLevel.index + 1} of 4',
             style: AppTheme.body(12, color: AppColors.textMuted),
           ),
 
           const Spacer(flex: 3),
 
-          // Bottom Action Bar (Screen 7: ✦ , Large Gold "🎲 Roll" Pill, •••)
+          // Bottom Action Bar
           Row(
             children: <Widget>[
-              // Left: Safe Word / Sparkle Button
+              // Left: Safe Word / Pause Button
               IconButton.filled(
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.panelElevated,
-                  foregroundColor: AppColors.goldSoft,
+                  foregroundColor: AppColors.textMuted,
                   padding: const EdgeInsets.all(14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: AppColors.hairline),
                   ),
                 ),
-                icon: const Icon(Icons.auto_awesome, size: 20),
+                icon: const Icon(Icons.shield_outlined, size: 20),
                 onPressed: () {
                   context.read<SettingsController>().tap();
                   onPause();
@@ -454,10 +452,10 @@ class _DiceView extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // Center: Large Champagne Gold Pill "🎲 Roll"
+              // Center: Large Roll Pill
               Expanded(
                 child: SizedBox(
-                  height: 56,
+                  height: 52,
                   child: GlowButton(
                     label: rolling ? 'Rolling...' : 'Roll',
                     icon: Icons.casino_rounded,
@@ -474,8 +472,8 @@ class _DiceView extends StatelessWidget {
                   foregroundColor: AppColors.textMuted,
                   padding: const EdgeInsets.all(14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: AppColors.hairline),
                   ),
                 ),
                 icon: const Icon(Icons.more_horiz_rounded, size: 20),
@@ -492,43 +490,41 @@ class _DiceView extends StatelessWidget {
     );
   }
 
-  /// Screen 7 Celestial Glowing Pedestal with 3D Gold & Obsidian Die
+  /// Screen 7 Celestial Pedestal Stage with 3D Gold & Obsidian Die (Unslopped)
   Widget _buildCelestialPedestal(Realm realm) {
     return Stack(
       alignment: Alignment.center,
       children: <Widget>[
-        // Outer Radial Glowing Ring
+        // Subtle outer boundary indicator
         Container(
-          width: 220,
-          height: 220,
+          width: 190,
+          height: 190,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: <Color>[
-                AppColors.gold.withValues(alpha: 0.15),
-                AppColors.violetGlow.withValues(alpha: 0.08),
-                Colors.transparent,
-              ],
+            color: Colors.transparent,
+            border: Border.all(
+              color: AppColors.hairline,
+              width: 1.0,
             ),
           ),
         ),
 
-        // Pedestal Ring
+        // Pedestal Ring (Tactile surface step with hairline border)
         Container(
-          width: 170,
-          height: 170,
+          width: 156,
+          height: 156,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0xFF160A22),
+            color: AppColors.panelElevated,
             border: Border.all(
               color: AppColors.gold.withValues(alpha: 0.35),
-              width: 1.5,
+              width: 1.0,
             ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: AppColors.gold.withValues(alpha: 0.2),
-                blurRadius: 28,
-                spreadRadius: 2,
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
@@ -536,10 +532,10 @@ class _DiceView extends StatelessWidget {
 
         // 3D Gold & Obsidian Isometric Die
         AnimatedScale(
-          scale: rolling ? 1.08 : 1.0,
+          scale: rolling ? 1.05 : 1.0,
           duration: const Duration(milliseconds: 90),
           child: AnimatedRotation(
-            turns: rolling ? 0.08 : 0.0,
+            turns: rolling ? 0.06 : 0.0,
             duration: const Duration(milliseconds: 90),
             child: _Die3D(number: rolling ? fakeNumber : game.diceValue, realm: realm),
           ),
@@ -558,30 +554,24 @@ class _Die3D extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 108,
-      height: 108,
+      width: 104,
+      height: 104,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(22),
         gradient: const RadialGradient(
           center: Alignment(-0.35, -0.35),
           radius: 1.2,
           colors: <Color>[
-            Color(0xFF321E0F),
-            Color(0xFF1A0F05),
-            Color(0xFF0D0602),
+            Color(0xFF2A1C12),
+            Color(0xFF160E08),
+            Color(0xFF0C0704),
           ],
         ),
-        border: Border.all(color: AppColors.goldSoft, width: 2.2),
+        border: Border.all(color: AppColors.goldSoft, width: 1.2),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.gold.withValues(alpha: 0.45),
-            blurRadius: 24,
-            spreadRadius: 2,
-            offset: const Offset(0, 6),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.8),
-            blurRadius: 16,
+            color: Colors.black.withValues(alpha: 0.6),
+            blurRadius: 18,
             offset: const Offset(0, 8),
           ),
         ],
@@ -590,12 +580,12 @@ class _Die3D extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Text(realm.emoji, style: const TextStyle(fontSize: 34)),
+            Text(realm.emoji, style: const TextStyle(fontSize: 32)),
             const SizedBox(height: 2),
             Text(
               '$number',
               style: AppTheme.heading(24, color: AppColors.goldSoft).copyWith(
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -717,7 +707,7 @@ class _CardView extends StatelessWidget {
                 child: SizedBox(
                   height: 52,
                   child: GlowButton(
-                    label: 'Done ✔',
+                    label: 'Complete',
                     onTap: card == null
                         ? null
                         : () {
@@ -729,22 +719,22 @@ class _CardView extends StatelessWidget {
               ),
               const SizedBox(width: 10),
 
-              // +10 Points Pill
+              // Points indicator
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                 decoration: BoxDecoration(
                   color: AppColors.panelElevated,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.gold.withValues(alpha: 0.3)),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.hairline),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const Icon(Icons.favorite_rounded, color: AppColors.crimsonBright, size: 16),
+                    const Icon(Icons.favorite_rounded, color: AppColors.crimson, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       '+${level.points}',
-                      style: AppTheme.body(13, color: AppColors.goldSoft, weight: FontWeight.w700),
+                      style: AppTheme.body(13, color: AppColors.goldSoft, weight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -776,12 +766,12 @@ class _CardView extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.panelElevated.withValues(alpha: 0.9),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  color: AppColors.panelElevated,
+                  border: Border.all(color: AppColors.hairline),
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.4),
-                      blurRadius: 8,
+                      color: Colors.black.withValues(alpha: 0.3),
+                      blurRadius: 6,
                     ),
                   ],
                 ),
@@ -794,7 +784,7 @@ class _CardView extends StatelessWidget {
   }
 }
 
-/// Screen 8 Royal Filigree Tarot Card
+/// Screen 8 Royal Filigree Tarot Card (Unslopped)
 class _RoyalTarotCard extends StatelessWidget {
   const _RoyalTarotCard({
     required this.realm,
@@ -814,43 +804,38 @@ class _RoyalTarotCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: const RadialGradient(
-          center: Alignment(0.0, -0.4),
-          radius: 1.25,
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: <Color>[
-            Color(0xFF2E133A),
-            Color(0xFF14071E),
-            Color(0xFF09040D),
+            Color(0xFF1B1420),
+            Color(0xFF100A14),
+            Color(0xFF0A070D),
           ],
         ),
-        border: Border.all(color: AppColors.gold, width: 1.8),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 1.0),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.gold.withValues(alpha: 0.25),
-            blurRadius: 26,
-            spreadRadius: 1,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.7),
+            color: Colors.black.withValues(alpha: 0.55),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: <Widget>[
             // Inner Royal Filigree Outline
             Positioned.fill(
               child: Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(7),
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: AppColors.goldSoft.withValues(alpha: 0.35),
+                      color: AppColors.goldSoft.withValues(alpha: 0.2),
                       width: 1.0,
                     ),
                   ),
@@ -865,29 +850,23 @@ class _RoyalTarotCard extends StatelessWidget {
                 children: <Widget>[
                   // Top Emblem & Title
                   Container(
-                    width: 52,
-                    height: 52,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: AppColors.panelElevated,
-                      border: Border.all(color: AppColors.gold, width: 1.2),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: AppColors.gold.withValues(alpha: 0.3),
-                          blurRadius: 14,
-                        ),
-                      ],
+                      border: Border.all(color: AppColors.gold.withValues(alpha: 0.4), width: 1.0),
                     ),
                     child: Center(
-                      child: Text(realm.emoji, style: const TextStyle(fontSize: 26)),
+                      child: Text(realm.emoji, style: const TextStyle(fontSize: 24)),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     realm.label,
-                    style: AppTheme.heading(18, color: Colors.white).copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
+                    style: AppTheme.heading(17, color: AppColors.textPrimary).copyWith(
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -974,18 +953,10 @@ class _CardTimerState extends State<_CardTimer> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: AppColors.panelElevated,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: _running ? AppColors.gold : Colors.white.withValues(alpha: 0.12),
+            color: _running ? AppColors.gold : AppColors.hairline,
           ),
-          boxShadow: _running
-              ? <BoxShadow>[
-                  BoxShadow(
-                    color: AppColors.gold.withValues(alpha: 0.3),
-                    blurRadius: 10,
-                  ),
-                ]
-              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -998,8 +969,9 @@ class _CardTimerState extends State<_CardTimer> {
             const SizedBox(width: 6),
             Text(
               '$m:$s',
-              style: AppTheme.heading(14, color: AppColors.goldSoft).copyWith(
-                fontWeight: FontWeight.w700,
+              style: AppTheme.heading(13, color: AppColors.goldSoft).copyWith(
+                fontWeight: FontWeight.w600,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
           ],
@@ -1038,19 +1010,19 @@ class _PauseOverlay extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Container(
-                  width: 90,
-                  height: 90,
+                  width: 80,
+                  height: 80,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.06),
-                    border: Border.all(color: Colors.white24),
+                    color: AppColors.panelElevated,
+                    border: Border.all(color: AppColors.hairline),
                   ),
                   child: const Center(
-                    child: Text('🕊️', style: TextStyle(fontSize: 48)),
+                    child: Icon(Icons.shield_outlined, size: 36, color: AppColors.goldSoft),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Session Paused', style: AppTheme.heading(26, color: AppColors.goldSoft)),
+                Text('Session Paused', style: AppTheme.heading(24, color: AppColors.textPrimary)),
                 const SizedBox(height: 10),
                 Text(
                   canResume

@@ -32,6 +32,10 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
   late final TextEditingController monthController;
   late final TextEditingController yearController;
 
+  late final FocusNode dayFocusNode;
+  late final FocusNode monthFocusNode;
+  late final FocusNode yearFocusNode;
+
   bool isAdultConfirmed = true;
   bool termsAccepted = true;
 
@@ -41,6 +45,9 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
     dayController = TextEditingController(text: '24');
     monthController = TextEditingController(text: '06');
     yearController = TextEditingController(text: '2000');
+    dayFocusNode = FocusNode();
+    monthFocusNode = FocusNode();
+    yearFocusNode = FocusNode();
   }
 
   @override
@@ -48,6 +55,9 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
     dayController.dispose();
     monthController.dispose();
     yearController.dispose();
+    dayFocusNode.dispose();
+    monthFocusNode.dispose();
+    yearFocusNode.dispose();
     super.dispose();
   }
 
@@ -114,9 +124,36 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: cream,
-      body: LayoutBuilder(
+    return Theme(
+      data: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: cream,
+        colorScheme: const ColorScheme.light(
+          primary: maroon,
+          secondary: maroon,
+          surface: cream,
+          onSurface: maroon,
+        ),
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: maroon,
+          selectionColor: Color(0x3335101F),
+          selectionHandleColor: maroon,
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          filled: false,
+          fillColor: Colors.transparent,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          contentPadding: EdgeInsets.zero,
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: cream,
+        body: LayoutBuilder(
         builder: (context, constraints) {
           return SingleChildScrollView(
             physics: const ClampingScrollPhysics(),
@@ -296,17 +333,35 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                               children: [
                                 Expanded(
                                   flex: 3,
-                                  child: _buildDateField('DAY', dayController, 2),
+                                  child: _buildDateField(
+                                    label: 'DAY',
+                                    controller: dayController,
+                                    focusNode: dayFocusNode,
+                                    nextFocusNode: monthFocusNode,
+                                    maxLength: 2,
+                                  ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   flex: 3,
-                                  child: _buildDateField('MONTH', monthController, 2),
+                                  child: _buildDateField(
+                                    label: 'MONTH',
+                                    controller: monthController,
+                                    focusNode: monthFocusNode,
+                                    nextFocusNode: yearFocusNode,
+                                    maxLength: 2,
+                                  ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   flex: 4,
-                                  child: _buildDateField('YEAR', yearController, 4),
+                                  child: _buildDateField(
+                                    label: 'YEAR',
+                                    controller: yearController,
+                                    focusNode: yearFocusNode,
+                                    nextFocusNode: null,
+                                    maxLength: 4,
+                                  ),
                                 ),
                               ],
                             ),
@@ -431,67 +486,68 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
           );
         },
       ),
-    );
-  }
+    ),
+  );
+}
 
-  Widget _buildDateField(
-    String label,
-    TextEditingController controller,
-    int maxLength,
-  ) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 58),
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFCF7),
-        border: Border.all(
-          color: const Color(0xFFDCC8B9),
-          width: 1.0,
+  Widget _buildDateField({
+    required String label,
+    required TextEditingController controller,
+    required FocusNode focusNode,
+    FocusNode? nextFocusNode,
+    required int maxLength,
+  }) {
+    return GestureDetector(
+      onTap: () => focusNode.requestFocus(),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 58),
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFCF7),
+          border: Border.all(
+            color: const Color(0xFFDCC8B9),
+            width: 1.0,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.manrope(
-              color: const Color(0xFF806B72),
-              fontSize: 9.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Theme(
-            data: Theme.of(context).copyWith(
-              inputDecorationTheme: const InputDecorationTheme(
-                filled: false,
-                fillColor: Colors.transparent,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-              ),
-              textSelectionTheme: const TextSelectionThemeData(
-                cursorColor: maroon,
-                selectionColor: Color(0x3335101F),
-                selectionHandleColor: maroon,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.manrope(
+                color: const Color(0xFF806B72),
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
               ),
             ),
-            child: TextField(
+            const SizedBox(height: 2),
+            TextField(
               controller: controller,
+              focusNode: focusNode,
               keyboardType: TextInputType.number,
               maxLength: maxLength,
               textAlignVertical: TextAlignVertical.center,
               cursorColor: maroon,
+              onChanged: (val) {
+                if (val.length >= maxLength) {
+                  if (nextFocusNode != null) {
+                    nextFocusNode.requestFocus();
+                  } else {
+                    focusNode.unfocus();
+                  }
+                }
+              },
               style: GoogleFonts.manrope(
                 color: maroon,
                 fontSize: 22,
@@ -506,11 +562,13 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
