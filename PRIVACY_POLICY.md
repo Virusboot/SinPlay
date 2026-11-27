@@ -39,5 +39,5 @@ We prioritize your privacy and mutual comfort. The app includes built-in consent
 
 ### 5. Contact Us
 If you have any questions or feedback regarding this Privacy Policy, please contact us at:
-- **Email:** support@sinplay.app (or your developer email)
+- **Email:** kittuvirusstudio@gmail.com
 
