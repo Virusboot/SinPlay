@@ -4,8 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/cards_data.dart';
-import '../models/models.dart';
+import '../data/couple_deck_data.dart';
 import '../state/settings_controller.dart';
 import 'game_summary_screen.dart';
 
@@ -41,86 +40,54 @@ class _TruthDareScreenState extends State<TruthDareScreen>
 
   // Challenge specifics
   String _category = 'DARE';
+  String _theme = 'Romantic Dares';
+  String _emoji = '❤️';
   int _points = 20;
-  String _prompt = 'Give your partner a compliment you’ve never said out loud.';
+  String _prompt = '30 seconds tak meri eyes mein dekho bina smile ya blink kiye.';
   String? _challengeImage;
-  String _subnote = 'Keep it real. Make it count.';
+  String _subnote = 'Feel the unspoken tension.';
 
   // Timer specifics
-  int _secondsLeft = 45;
+  int _secondsLeft = 30;
   bool _isTimerRunning = true;
   Timer? _countdownTimer;
 
   bool _isRolling = false;
 
   final DateTime _sessionStartTime = DateTime.now();
-  final List<Map<String, dynamic>> _challenges = <Map<String, dynamic>>[
-    <String, dynamic>{
-      'category': 'DARE',
-      'points': 20,
-      'prompt': 'Kiss each other for 2 minutes',
-      'image': 'assets/images/couple_kiss_blended.png',
-      'subnote': '',
-      'time': 45,
-    },
-    <String, dynamic>{
-      'category': 'DARE',
-      'points': 20,
-      'prompt': 'Give your partner a compliment you’ve never said out loud.',
-      'image': null,
-      'subnote': 'Keep it real. Make it count.',
-      'time': 45,
-    },
-    <String, dynamic>{
-      'category': 'TRUTH',
-      'points': 15,
-      'prompt': 'What was the exact moment you felt the strongest spark between us?',
-      'subnote': 'Honesty is the real thrill.',
-      'time': 60,
-    },
-    <String, dynamic>{
-      'category': 'DARE',
-      'points': 25,
-      'prompt': 'Hold eye contact for 30 seconds without smiling or looking away.',
-      'subnote': 'Feel the unspoken tension.',
-      'time': 30,
-    },
-    <String, dynamic>{
-      'category': 'TRUTH',
-      'points': 20,
-      'prompt': 'What is one wild fantasy you’ve been shy to tell anyone?',
-      'subnote': 'No judgment. Just us.',
-      'time': 60,
-    },
-    <String, dynamic>{
-      'category': 'DARE',
-      'points': 30,
-      'prompt': 'Whisper a slow, seductive confession into your partner’s ear.',
-      'subnote': 'Let them feel your warmth.',
-      'time': 45,
-    },
-  ];
+  final List<Map<String, dynamic>> _challenges = <Map<String, dynamic>>[];
 
   @override
   void initState() {
     super.initState();
-    // Ingest rich cards from kBuiltInCards
-    for (final card in kBuiltInCards) {
-      final isDare = card.realm == Realm.dare;
-      final partnerName = _activePlayer == 'Aanya' ? 'Rohan' : 'Aanya';
-      final formattedText = card.text.replaceAll('{partner}', partnerName);
+    // Ingest all 200 tailored 2-player couple challenges
+    for (final card in kCoupleDeck) {
       _challenges.add(<String, dynamic>{
-        'category': isDare ? 'DARE' : 'TRUTH',
-        'points': card.level == Level.forbidden
-            ? 30
-            : card.level == Level.spicy
-                ? 25
-                : 20,
-        'prompt': formattedText,
-        'image': card.tags.contains('kiss') ? 'assets/images/couple_kiss_blended.png' : null,
-        'subnote': isDare ? 'Feel the chemistry.' : 'Honesty is intimate.',
-        'time': card.seconds ?? 45,
+        'category': card.category,
+        'theme': card.theme,
+        'emoji': card.emoji,
+        'points': card.points,
+        'prompt': card.prompt,
+        'image': card.image,
+        'subnote': card.subnote,
+        'time': card.seconds,
       });
+    }
+
+    // Pick initial challenge from couple deck (prefer DARE to match Figma reference)
+    if (_challenges.isNotEmpty) {
+      final initial = _challenges.firstWhere(
+        (c) => c['category'] == 'DARE',
+        orElse: () => _challenges.first,
+      );
+      _category = initial['category'] as String;
+      _theme = initial['theme'] as String;
+      _emoji = initial['emoji'] as String;
+      _points = initial['points'] as int;
+      _prompt = initial['prompt'] as String;
+      _challengeImage = initial['image'] as String?;
+      _subnote = initial['subnote'] as String;
+      _secondsLeft = initial['time'] as int;
     }
 
     _diceAnimController = AnimationController(
@@ -194,6 +161,8 @@ class _TruthDareScreenState extends State<TruthDareScreen>
       final nextIdx = _rng.nextInt(_challenges.length);
       final ch = _challenges[nextIdx];
       _category = ch['category'] as String;
+      _theme = (ch['theme'] as String?) ?? '';
+      _emoji = (ch['emoji'] as String?) ?? '❤️';
       _points = ch['points'] as int;
       _prompt = ch['prompt'] as String;
       _challengeImage = ch['image'] as String?;
@@ -238,6 +207,8 @@ class _TruthDareScreenState extends State<TruthDareScreen>
       final nextIdx = _rng.nextInt(_challenges.length);
       final ch = _challenges[nextIdx];
       _category = ch['category'] as String;
+      _theme = (ch['theme'] as String?) ?? '';
+      _emoji = (ch['emoji'] as String?) ?? '❤️';
       _points = ch['points'] as int;
       _prompt = ch['prompt'] as String;
       _challengeImage = ch['image'] as String?;
@@ -702,19 +673,49 @@ class _TruthDareScreenState extends State<TruthDareScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // DARE / TRUTH label & POINTS
+          // DARE / TRUTH label & THEME BADGE & POINTS
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                _category,
-                style: const TextStyle(
-                  color: Color(0xFF351020),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _category,
+                      style: const TextStyle(
+                        color: Color(0xFF351020),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    if (_theme.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF351020).withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '$_emoji $_theme',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF6B3547),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '+$_points POINTS',
                 style: const TextStyle(

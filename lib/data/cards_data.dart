@@ -1,4 +1,5 @@
 import '../models/models.dart';
+import 'couple_deck_data.dart';
 
 /// Compact raw card used only to keep the data below readable.
 class _R {
@@ -25,6 +26,8 @@ List<GameCard> _build(Realm realm, Level level, List<_R> raws) {
 /// Built-in cards. Sensual and suggestive, never graphic.
 /// `{partner}` is replaced by the other player's name.
 final List<GameCard> kBuiltInCards = <GameCard>[
+  // ───────────────────────── 200 CURATED 2-PLAYER COUPLE DECK ─────────────────────────
+  ...kCoupleDeck.map((c) => c.toGameCard()),
   // ───────────────────────── TRUTH ─────────────────────────
   ..._build(Realm.truth, Level.sweet, const <_R>[
     _R("{partner} ki wo kaun si baat hai jo tumhe pehli mulaqat mein hi pasand aayi thi?"),
