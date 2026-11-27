@@ -40,6 +40,11 @@ class _JengaGameScreenState extends State<JengaGameScreen>
 
   late JengaGameView _currentView;
 
+  /// Shuffled mapping of block numbers (1..100) to position indices for this game session.
+  /// Re-randomized every time a new game session starts so players can never predict
+  /// which position is hidden under any number!
+  late final List<int> _sessionBlockMapping;
+
   int _round = 4;
   final int _maxRounds = 10;
   final int _rolledValue = 5;
@@ -69,6 +74,9 @@ class _JengaGameScreenState extends State<JengaGameScreen>
       vsync: this,
       duration: const Duration(milliseconds: 700),
     );
+
+    // Mystery Jenga Shuffle: randomize all 100 positions per game session
+    _sessionBlockMapping = List<int>.generate(kJengaPositions.length, (i) => i)..shuffle(_rng);
 
     if (_currentView == JengaGameView.challenge) {
       _startTimer();
@@ -136,17 +144,19 @@ class _JengaGameScreenState extends State<JengaGameScreen>
         final targetNum = _selectedBlockNumber;
         _pulledNumbers.add(targetNum);
 
-        final pos = kJengaPositions.firstWhere(
-          (p) => p.number == targetNum,
-          orElse: () => kJengaPositions[(targetNum - 1) % kJengaPositions.length],
-        );
+        // Lookup dynamically shuffled position for this block number
+        final mappedIndex = (targetNum >= 1 && targetNum <= _sessionBlockMapping.length)
+            ? _sessionBlockMapping[targetNum - 1]
+            : (targetNum - 1).abs() % kJengaPositions.length;
+        final pos = kJengaPositions[mappedIndex];
 
         _challengeCategory = 'DARE';
         _challengePoints = 20;
-        _challengePrompt = pos.instruction.isNotEmpty
-            ? pos.instruction
-            : pos.title;
-        _challengeImage = (targetNum == 17 || pos.tag == 'kiss' || pos.title.toLowerCase().contains('kiss') || pos.instruction.toLowerCase().contains('kiss'))
+        _challengePrompt = '${pos.title} (${pos.hindiTitle})\n\n${pos.instruction}';
+        _challengeImage = (targetNum == 17 ||
+                pos.tag == 'kiss' ||
+                pos.title.toLowerCase().contains('kiss') ||
+                pos.instruction.toLowerCase().contains('kiss'))
             ? 'assets/images/couple_kiss_blended.png'
             : null;
 
