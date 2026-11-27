@@ -150,7 +150,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
             ? 'assets/images/couple_kiss_blended.png'
             : null;
 
-        _secondsLeft = 45;
+        _secondsLeft = pos.timerSeconds;
         _isTimerRunning = true;
         _currentView = JengaGameView.challenge;
       });
