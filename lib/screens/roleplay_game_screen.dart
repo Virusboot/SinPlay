@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/roleplay_data.dart';
 import '../state/settings_controller.dart';
 import 'game_summary_screen.dart';
 
@@ -48,31 +49,18 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
   // Selected Roles (defaults to Doctor & Nurse as in Figma screenshot)
   String _myRole = 'Doctor';
   String _partnerRole = 'Nurse';
+  RoleplayStory? _selectedStory;
+  String? _currentStoryTitle;
+  String _storyScriptPrompt =
+      'The clinic is completely quiet after hours. The lights are dimmed, and you both know tonight has nothing to do with medicine.\n\nStep closer, whisper what you need, and don’t break eye contact.';
 
   // Story Play Timer State (2:00 = 120 seconds)
   int _secondsLeft = 120;
   bool _isTimerRunning = false;
   Timer? _storyTimer;
 
-  final List<String> _availableMyRoles = <String>[
-    'Doctor',
-    'The Demanding CEO',
-    'The Mysterious Stranger',
-    'The Charming Professor',
-    'The Crown Prince',
-    'The Secret Admirer',
-    'The Intriguing Artist',
-  ];
-
-  final List<String> _availablePartnerRoles = <String>[
-    'Nurse',
-    'The Ambitious Executive',
-    'The Cocktail Connoisseur',
-    'The Rebellious Muse',
-    'The Forbidden Student',
-    'The Seductive Spy',
-    'The Innocent Tourist',
-  ];
+  late final List<String> _availableMyRoles;
+  late final List<String> _availablePartnerRoles;
 
   @override
   void initState() {
@@ -82,6 +70,15 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     );
+
+    final r1Set = <String>{'Doctor'};
+    final r2Set = <String>{'Nurse'};
+    for (final s in kCoupleRoleplayStories) {
+      r1Set.add(s.role1);
+      r2Set.add(s.role2);
+    }
+    _availableMyRoles = r1Set.toList();
+    _availablePartnerRoles = r2Set.toList();
   }
 
   @override
@@ -96,8 +93,14 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
     settings.thud();
 
     setState(() {
+      if (_selectedStory != null) {
+        _myRole = _selectedStory!.role1;
+        _partnerRole = _selectedStory!.role2;
+        _currentStoryTitle = '${_selectedStory!.number}. ${_selectedStory!.title} • ${_selectedStory!.category}';
+        _storyScriptPrompt = _selectedStory!.fullScript;
+        _secondsLeft = _selectedStory!.timerSeconds;
+      }
       _currentView = RoleplayScreenView.storyPlay;
-      _secondsLeft = 120;
       _isTimerRunning = false;
     });
   }
@@ -162,6 +165,14 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
         _activePlayer = 'Aanya';
         if (_round < _maxRounds) _round++;
       }
+      final nextStory = kCoupleRoleplayStories[Random().nextInt(kCoupleRoleplayStories.length)];
+      _selectedStory = nextStory;
+      _myRole = nextStory.role1;
+      _partnerRole = nextStory.role2;
+      _currentStoryTitle = '${nextStory.number}. ${nextStory.title} • ${nextStory.category}';
+      _storyScriptPrompt = nextStory.fullScript;
+      _secondsLeft = nextStory.timerSeconds;
+      _isTimerRunning = false;
       _currentView = RoleplayScreenView.setup;
     });
   }
@@ -197,6 +208,14 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
         _activePlayer = 'Aanya';
         if (_round < _maxRounds) _round++;
       }
+      final nextStory = kCoupleRoleplayStories[Random().nextInt(kCoupleRoleplayStories.length)];
+      _selectedStory = nextStory;
+      _myRole = nextStory.role1;
+      _partnerRole = nextStory.role2;
+      _currentStoryTitle = '${nextStory.number}. ${nextStory.title} • ${nextStory.category}';
+      _storyScriptPrompt = nextStory.fullScript;
+      _secondsLeft = nextStory.timerSeconds;
+      _isTimerRunning = false;
       _currentView = RoleplayScreenView.setup;
     });
   }
@@ -220,6 +239,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
       isScrollControlled: true,
       builder: (ctx) {
         return Container(
+          height: MediaQuery.of(context).size.height * 0.72,
           decoration: const BoxDecoration(
             color: Color(0xFFF7EEDC),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -227,9 +247,8 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
               top: BorderSide(color: Color(0xFF2E0C1B), width: 1.5),
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Container(
                 width: 44,
@@ -257,57 +276,292 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 20),
-              ...roles.map((role) {
-                final isSelected = isMyRole ? (_myRole == role) : (_partnerRole == role);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        if (isMyRole) {
-                          _myRole = role;
-                        } else {
-                          _partnerRole = role;
-                        }
-                      });
-                      Navigator.pop(ctx);
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      height: 52,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFFEAD8B1) : const Color(0xFFEAE0CE),
-                        borderRadius: BorderRadius.circular(26),
-                        border: isSelected
-                            ? Border.all(color: const Color(0xFF351020), width: 1.5)
-                            : null,
+              const SizedBox(height: 18),
+              Expanded(
+                child: ListView.separated(
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: roles.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (_, index) {
+                    final role = roles[index];
+                    final isSelected = isMyRole ? (_myRole == role) : (_partnerRole == role);
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          if (isMyRole) {
+                            _myRole = role;
+                          } else {
+                            _partnerRole = role;
+                          }
+                        });
+                        Navigator.pop(ctx);
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        height: 52,
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        decoration: BoxDecoration(
+                          color: isSelected ? const Color(0xFFEAD8B1) : const Color(0xFFEAE0CE),
+                          borderRadius: BorderRadius.circular(26),
+                          border: isSelected
+                              ? Border.all(color: const Color(0xFF351020), width: 1.5)
+                              : null,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                role,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: const Color(0xFF220815),
+                                  fontSize: 15,
+                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              const CustomPaint(
+                                size: Size(18, 18),
+                                painter: _CheckmarkDarkPainter(color: Color(0xFF351020)),
+                              ),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Text(
-                            role,
-                            style: TextStyle(
-                              color: const Color(0xFF220815),
-                              fontSize: 15,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                            ),
-                          ),
-                          if (isSelected)
-                            const CustomPaint(
-                              size: Size(18, 18),
-                              painter: _CheckmarkDarkPainter(color: Color(0xFF351020)),
-                            ),
-                        ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showStoryPicker() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+
+    String selectedCategory = 'All';
+    final categories = <String>[
+      'All',
+      'Romantic & Passionate',
+      'Dark & Mysterious',
+      'Wild & Bold Chemistry',
+      'Flirty & Intimate Roleplay',
+      'Dark Romance & Power Dynamics',
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final filteredStories = selectedCategory == 'All'
+                ? kCoupleRoleplayStories
+                : kCoupleRoleplayStories.where((s) => s.category == selectedCategory).toList();
+
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.82,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF7EEDC),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(
+                  top: BorderSide(color: Color(0xFF2E0C1B), width: 1.5),
+                ),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2E0C1B).withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
-                );
-              }),
-            ],
-          ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Choose Story',
+                        style: TextStyle(
+                          color: Color(0xFF220815),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          final rnd = kCoupleRoleplayStories[Random().nextInt(kCoupleRoleplayStories.length)];
+                          setState(() {
+                            _selectedStory = rnd;
+                            _myRole = rnd.role1;
+                            _partnerRole = rnd.role2;
+                            _currentStoryTitle = '${rnd.number}. ${rnd.title} • ${rnd.category}';
+                            _storyScriptPrompt = rnd.fullScript;
+                            _secondsLeft = rnd.timerSeconds;
+                          });
+                          Navigator.pop(ctx);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF351020),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Text(
+                            '🎲 Random',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      children: categories.map((cat) {
+                        final isSel = cat == selectedCategory;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(
+                              cat,
+                              style: TextStyle(
+                                color: isSel ? Colors.white : const Color(0xFF351020),
+                                fontSize: 12,
+                                fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                              ),
+                            ),
+                            selected: isSel,
+                            selectedColor: const Color(0xFF351020),
+                            backgroundColor: const Color(0xFFEAE0CE),
+                            showCheckmark: false,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide.none,
+                            ),
+                            onSelected: (_) {
+                              setModalState(() => selectedCategory = cat);
+                            },
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Expanded(
+                    child: ListView.separated(
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: filteredStories.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (_, index) {
+                        final story = filteredStories[index];
+                        final isSelected = _selectedStory?.number == story.number;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedStory = story;
+                              _myRole = story.role1;
+                              _partnerRole = story.role2;
+                              _currentStoryTitle = '${story.number}. ${story.title} • ${story.category}';
+                              _storyScriptPrompt = story.fullScript;
+                              _secondsLeft = story.timerSeconds;
+                            });
+                            Navigator.pop(ctx);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: isSelected ? const Color(0xFFEAD8B1) : const Color(0xFFEAE0CE),
+                              borderRadius: BorderRadius.circular(16),
+                              border: isSelected
+                                  ? Border.all(color: const Color(0xFF351020), width: 1.5)
+                                  : null,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF351020),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        '#${story.number}',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        story.title,
+                                        style: const TextStyle(
+                                          color: Color(0xFF220815),
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  story.tagline,
+                                  style: const TextStyle(
+                                    color: Color(0xFF685B52),
+                                    fontSize: 12.5,
+                                    height: 1.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${story.role1}  &  ${story.role2}',
+                                      style: const TextStyle(
+                                        color: Color(0xFF943D61),
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
@@ -867,6 +1121,47 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
             ),
           ),
 
+          const SizedBox(height: 12),
+
+          // Pill 3: "Choose Story (100 Stories)"
+          GestureDetector(
+            onTap: _showStoryPicker,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAE0CE),
+                borderRadius: BorderRadius.circular(26),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      _selectedStory != null
+                          ? '#${_selectedStory!.number} ${_selectedStory!.title}'
+                          : 'Choose Story (100 Stories)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF351020),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.auto_awesome,
+                    size: 16,
+                    color: Color(0xFF351020),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
           const Spacer(),
 
           // CTA Pill Button: "Start Story" with circular gold checkmark badge
@@ -997,21 +1292,50 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
             color: const Color(0xFFCD91A0).withValues(alpha: 0.8),
           ),
 
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
 
-          // Story Text Prompt (Directly on cream background matching Figma design)
-          const Text(
-            'The clinic is completely quiet after hours. The lights are dimmed, and you both know tonight has nothing to do with medicine.\n\nStep closer, whisper what you need, and don’t break eye contact.',
-            style: TextStyle(
-              color: Color(0xFF220815),
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
-              height: 1.4,
-              letterSpacing: -0.2,
+          // Story Text Prompt in Scrollable Area
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (_currentStoryTitle != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF351020),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        _currentStoryTitle!,
+                        style: const TextStyle(
+                          color: Color(0xFFEAD8B1),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  Text(
+                    _storyScriptPrompt,
+                    style: const TextStyle(
+                      color: Color(0xFF220815),
+                      fontSize: 18.5,
+                      fontWeight: FontWeight.w600,
+                      height: 1.45,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
 
-          const Spacer(),
+          const SizedBox(height: 16),
 
           // Timer Pill Container: "02:00" & "Start story ▷"
           GestureDetector(
