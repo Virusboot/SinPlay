@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/cards_data.dart';
+import '../models/models.dart';
 import '../state/settings_controller.dart';
 import 'game_summary_screen.dart';
 
@@ -51,6 +53,7 @@ class _TruthDareScreenState extends State<TruthDareScreen>
 
   bool _isRolling = false;
 
+  final DateTime _sessionStartTime = DateTime.now();
   final List<Map<String, dynamic>> _challenges = <Map<String, dynamic>>[
     <String, dynamic>{
       'category': 'DARE',
@@ -101,6 +104,25 @@ class _TruthDareScreenState extends State<TruthDareScreen>
   @override
   void initState() {
     super.initState();
+    // Ingest rich cards from kBuiltInCards
+    for (final card in kBuiltInCards) {
+      final isDare = card.realm == Realm.dare;
+      final partnerName = _activePlayer == 'Aanya' ? 'Rohan' : 'Aanya';
+      final formattedText = card.text.replaceAll('{partner}', partnerName);
+      _challenges.add(<String, dynamic>{
+        'category': isDare ? 'DARE' : 'TRUTH',
+        'points': card.level == Level.forbidden
+            ? 30
+            : card.level == Level.spicy
+                ? 25
+                : 20,
+        'prompt': formattedText,
+        'image': card.tags.contains('kiss') ? 'assets/images/couple_kiss_blended.png' : null,
+        'subnote': isDare ? 'Feel the chemistry.' : 'Honesty is intimate.',
+        'time': card.seconds ?? 45,
+      });
+    }
+
     _diceAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
@@ -137,6 +159,27 @@ class _TruthDareScreenState extends State<TruthDareScreen>
     final settings = context.read<SettingsController>();
     settings.thud();
 
+    if (_round >= _maxRounds && _activePlayer == 'Rohan') {
+      _countdownTimer?.cancel();
+      final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
+      final finalRohan = _rohanScore + _points;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => GameSummaryScreen(
+            turns: _round,
+            totalPoints: _aanyaScore + finalRohan,
+            timePlayedMinutes: elapsed,
+            player1Name: _aanyaScore >= finalRohan ? 'Aanya' : 'Rohan',
+            player1Points: max(_aanyaScore, finalRohan),
+            player2Name: _aanyaScore >= finalRohan ? 'Rohan' : 'Aanya',
+            player2Points: min(_aanyaScore, finalRohan),
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() {
       if (_activePlayer == 'Aanya') {
         _aanyaScore += _points;
@@ -163,6 +206,26 @@ class _TruthDareScreenState extends State<TruthDareScreen>
   void _onSkip() {
     final settings = context.read<SettingsController>();
     settings.tap();
+
+    if (_round >= _maxRounds && _activePlayer == 'Rohan') {
+      _countdownTimer?.cancel();
+      final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => GameSummaryScreen(
+            turns: _round,
+            totalPoints: _aanyaScore + _rohanScore,
+            timePlayedMinutes: elapsed,
+            player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
+            player1Points: max(_aanyaScore, _rohanScore),
+            player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',
+            player2Points: min(_aanyaScore, _rohanScore),
+          ),
+        ),
+      );
+      return;
+    }
 
     setState(() {
       if (_activePlayer == 'Aanya') {
@@ -346,13 +409,15 @@ class _TruthDareScreenState extends State<TruthDareScreen>
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
+                _countdownTimer?.cancel();
+                final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute<void>(
                     builder: (_) => GameSummaryScreen(
                       turns: _round,
                       totalPoints: _aanyaScore + _rohanScore,
-                      timePlayedMinutes: 18,
+                      timePlayedMinutes: elapsed,
                       player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
                       player1Points: max(_aanyaScore, _rohanScore),
                       player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',

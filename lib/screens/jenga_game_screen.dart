@@ -36,6 +36,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
   final Random _rng = Random();
   final Set<int> _pulledNumbers = <int>{};
   late AnimationController _towerAnimController;
+  final DateTime _sessionStartTime = DateTime.now();
 
   late JengaGameView _currentView;
 
@@ -143,9 +144,11 @@ class _JengaGameScreenState extends State<JengaGameScreen>
         _challengeCategory = 'DARE';
         _challengePoints = 20;
         _challengePrompt = pos.instruction.isNotEmpty
-            ? 'Kiss each other for 2 minutes'
+            ? pos.instruction
             : pos.title;
-        _challengeImage = 'assets/images/couple_kiss_blended.png';
+        _challengeImage = (targetNum == 17 || pos.tag == 'kiss' || pos.title.toLowerCase().contains('kiss') || pos.instruction.toLowerCase().contains('kiss'))
+            ? 'assets/images/couple_kiss_blended.png'
+            : null;
 
         _secondsLeft = 45;
         _isTimerRunning = true;
@@ -160,6 +163,26 @@ class _JengaGameScreenState extends State<JengaGameScreen>
     final settings = context.read<SettingsController>();
     settings.thud();
     _stopTimer();
+
+    if (_round >= _maxRounds && _activePlayer == 'Rohan') {
+      final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
+      final finalRohan = _rohanScore + _challengePoints;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => GameSummaryScreen(
+            turns: _round,
+            totalPoints: _aanyaScore + finalRohan,
+            timePlayedMinutes: elapsed,
+            player1Name: _aanyaScore >= finalRohan ? 'Aanya' : 'Rohan',
+            player1Points: max(_aanyaScore, finalRohan),
+            player2Name: _aanyaScore >= finalRohan ? 'Rohan' : 'Aanya',
+            player2Points: min(_aanyaScore, finalRohan),
+          ),
+        ),
+      );
+      return;
+    }
 
     setState(() {
       if (_activePlayer == 'Aanya') {
@@ -179,6 +202,25 @@ class _JengaGameScreenState extends State<JengaGameScreen>
     final settings = context.read<SettingsController>();
     settings.tap();
     _stopTimer();
+
+    if (_round >= _maxRounds && _activePlayer == 'Rohan') {
+      final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => GameSummaryScreen(
+            turns: _round,
+            totalPoints: _aanyaScore + _rohanScore,
+            timePlayedMinutes: elapsed,
+            player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
+            player1Points: max(_aanyaScore, _rohanScore),
+            player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',
+            player2Points: min(_aanyaScore, _rohanScore),
+          ),
+        ),
+      );
+      return;
+    }
 
     setState(() {
       if (_activePlayer == 'Aanya') {
@@ -424,13 +466,15 @@ class _JengaGameScreenState extends State<JengaGameScreen>
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
+                _stopTimer();
+                final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute<void>(
                     builder: (_) => GameSummaryScreen(
                       turns: _round,
                       totalPoints: _aanyaScore + _rohanScore,
-                      timePlayedMinutes: 18,
+                      timePlayedMinutes: elapsed,
                       player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
                       player1Points: max(_aanyaScore, _rohanScore),
                       player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',

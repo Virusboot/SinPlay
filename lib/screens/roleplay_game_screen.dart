@@ -37,6 +37,7 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
     with SingleTickerProviderStateMixin {
   late RoleplayScreenView _currentView;
   late AnimationController _maskAnimController;
+  final DateTime _sessionStartTime = DateTime.now();
 
   int _round = 4;
   final int _maxRounds = 10;
@@ -132,6 +133,26 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
     settings.thud();
     _storyTimer?.cancel();
 
+    if (_round >= _maxRounds && _activePlayer == 'Rohan') {
+      final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
+      final finalRohan = _rohanScore + 30;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => GameSummaryScreen(
+            turns: _round,
+            totalPoints: _aanyaScore + finalRohan,
+            timePlayedMinutes: elapsed,
+            player1Name: _aanyaScore >= finalRohan ? 'Aanya' : 'Rohan',
+            player1Points: max(_aanyaScore, finalRohan),
+            player2Name: _aanyaScore >= finalRohan ? 'Rohan' : 'Aanya',
+            player2Points: min(_aanyaScore, finalRohan),
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() {
       if (_activePlayer == 'Aanya') {
         _aanyaScore += 30;
@@ -149,6 +170,25 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
     final settings = context.read<SettingsController>();
     settings.tap();
     _storyTimer?.cancel();
+
+    if (_round >= _maxRounds && _activePlayer == 'Rohan') {
+      final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => GameSummaryScreen(
+            turns: _round,
+            totalPoints: _aanyaScore + _rohanScore,
+            timePlayedMinutes: elapsed,
+            player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
+            player1Points: max(_aanyaScore, _rohanScore),
+            player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',
+            player2Points: min(_aanyaScore, _rohanScore),
+          ),
+        ),
+      );
+      return;
+    }
 
     setState(() {
       if (_activePlayer == 'Aanya') {
@@ -416,13 +456,15 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
+                _storyTimer?.cancel();
+                final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute<void>(
                     builder: (_) => GameSummaryScreen(
                       turns: _round,
                       totalPoints: _aanyaScore + _rohanScore,
-                      timePlayedMinutes: 18,
+                      timePlayedMinutes: elapsed,
                       player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
                       player1Points: max(_aanyaScore, _rohanScore),
                       player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',
