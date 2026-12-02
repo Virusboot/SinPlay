@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../data/roleplay_data.dart';
@@ -807,13 +808,13 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                                       ),
                                     ),
                                   ),
-                                  const Text(
+                                  Text(
                                     'Roleplay',
-                                    style: TextStyle(
+                                    style: GoogleFonts.manrope(
                                       color: Colors.white,
                                       fontSize: 17,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.1,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.2,
                                     ),
                                   ),
                                   GestureDetector(
@@ -876,12 +877,12 @@ class _RoleplayGameScreenState extends State<RoleplayGameScreen>
                               // Turn Headline: "Your turn, Aanya"
                               Text(
                                 'Your turn, $_activePlayer',
-                                style: const TextStyle(
+                                style: GoogleFonts.manrope(
                                   color: Colors.white,
-                                  fontSize: 28,
+                                  fontSize: 27,
                                   fontWeight: FontWeight.w800,
                                   height: 1.15,
-                                  letterSpacing: -0.3,
+                                  letterSpacing: -0.5,
                                 ),
                               ),
 

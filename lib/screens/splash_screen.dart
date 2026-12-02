@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'start_game_screen.dart';
 
@@ -115,12 +116,12 @@ class _SplashScreenState extends State<SplashScreen>
                         const SizedBox(height: 18),
 
                         // Subtitle
-                        const Text(
+                        Text(
                           'DARK FANTASY COUPLES GAME',
-                          style: TextStyle(
-                            color: Color(0xFFD4AF7A),
+                          style: GoogleFonts.manrope(
+                            color: const Color(0xFFD4AF7A),
                             fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 3.5,
                           ),
                           textAlign: TextAlign.center,

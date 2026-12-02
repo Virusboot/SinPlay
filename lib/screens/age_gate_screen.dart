@@ -124,11 +124,14 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final lightBase = ThemeData.light(useMaterial3: true);
     return Theme(
-      data: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
+      data: lightBase.copyWith(
         scaffoldBackgroundColor: cream,
+        textTheme: GoogleFonts.manropeTextTheme(lightBase.textTheme).apply(
+          bodyColor: maroon,
+          displayColor: maroon,
+        ),
         colorScheme: const ColorScheme.light(
           primary: maroon,
           secondary: maroon,

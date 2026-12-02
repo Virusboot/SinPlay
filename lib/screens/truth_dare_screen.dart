@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../data/couple_deck_data.dart';
@@ -496,13 +497,13 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                                       ),
                                     ),
                                   ),
-                                  const Text(
+                                  Text(
                                     'Truth & Dare',
-                                    style: TextStyle(
+                                    style: GoogleFonts.manrope(
                                       color: Colors.white,
                                       fontSize: 17,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.1,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.2,
                                     ),
                                   ),
                                   GestureDetector(
@@ -565,12 +566,12 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                               // Turn Headline: "Your turn, Aanya"
                               Text(
                                 'Your turn, $_activePlayer',
-                                style: const TextStyle(
+                                style: GoogleFonts.manrope(
                                   color: Colors.white,
-                                  fontSize: 28,
+                                  fontSize: 27,
                                   fontWeight: FontWeight.w800,
                                   height: 1.15,
-                                  letterSpacing: -0.3,
+                                  letterSpacing: -0.5,
                                 ),
                               ),
 
@@ -788,12 +789,12 @@ class _TruthDareScreenState extends State<TruthDareScreen>
             const SizedBox(height: 24),
             Text(
               _prompt,
-              style: const TextStyle(
-                color: Color(0xFF220815),
-                fontSize: 27,
+              style: GoogleFonts.manrope(
+                color: const Color(0xFF220815),
+                fontSize: 25,
                 fontWeight: FontWeight.w700,
-                height: 1.25,
-                letterSpacing: -0.3,
+                height: 1.3,
+                letterSpacing: -0.4,
               ),
             ),
             const Spacer(),
@@ -1041,13 +1042,14 @@ class _TruthDareScreenState extends State<TruthDareScreen>
               ),
             ),
           ] else
-            const Text(
+            Text(
               'Truth or Dare?',
-              style: TextStyle(
-                color: Color(0xFF220815),
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
+              style: GoogleFonts.bodoniModa(
+                color: const Color(0xFF220815),
+                fontSize: 32,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
               ),
               textAlign: TextAlign.center,
             ),

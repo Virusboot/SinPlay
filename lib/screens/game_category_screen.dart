@@ -136,16 +136,16 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: <Widget>[
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'A LITTLE PLAY. A LOT OF SPARK.',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: Color(0xFFD4AF7A),
-                                      fontSize: 10.5,
+                                    style: GoogleFonts.manrope(
+                                      color: const Color(0xFFD4AF7A),
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.4,
+                                      letterSpacing: 1.5,
                                     ),
                                   ),
                                 ),
@@ -162,13 +162,13 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                                       width: 1.0,
                                     ),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     '18+',
-                                    style: TextStyle(
+                                    style: GoogleFonts.manrope(
                                       color: Colors.white,
-                                      fontSize: 12,
+                                      fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
-                                      letterSpacing: 0.5,
+                                      letterSpacing: 0.4,
                                     ),
                                   ),
                                 ),
@@ -210,7 +210,7 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                             // Subtitle
                             Text(
                               'One night. So many possibilities.',
-                              style: TextStyle(
+                              style: GoogleFonts.manrope(
                                 color: Colors.white.withValues(alpha: 0.8),
                                 fontSize: 13.5,
                                 height: 1.45,
@@ -325,20 +325,20 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 140),
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+        constraints: const BoxConstraints(minHeight: 134),
+        padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
           color: const Color(0xFFF0BDCA),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF351020) : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -354,13 +354,13 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Text(
+                      Text(
                         'THE ICEBREAKER',
-                        style: TextStyle(
-                          color: Color(0xFF6B3B4C),
-                          fontSize: 10.5,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF6B3B4C),
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
+                          letterSpacing: 1.6,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -375,13 +375,13 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Honest answers.\nBold little dares.',
-                        style: TextStyle(
-                          color: Color(0xFF5A2C3C),
-                          fontSize: 12,
-                          height: 1.3,
-                          fontWeight: FontWeight.w400,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF5A2C3C),
+                          fontSize: 12.5,
+                          height: 1.35,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -436,20 +436,20 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 140),
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+        constraints: const BoxConstraints(minHeight: 134),
+        padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
           color: const Color(0xFFE2E6B1),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF351020) : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -464,13 +464,13 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Text(
+                      Text(
                         'A LITTLE SUSPENSE',
-                        style: TextStyle(
-                          color: Color(0xFF5E6437),
-                          fontSize: 10.5,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF5E6437),
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
+                          letterSpacing: 1.6,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -485,12 +485,12 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Every number has a twist.',
-                        style: TextStyle(
-                          color: Color(0xFF52582B),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF52582B),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -544,20 +544,20 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 140),
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+        constraints: const BoxConstraints(minHeight: 134),
+        padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
           color: const Color(0xFFE0D8ED),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF351020) : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -572,13 +572,13 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Text(
+                      Text(
                         'LET IMAGINATION LEAD',
-                        style: TextStyle(
-                          color: Color(0xFF574A6E),
-                          fontSize: 10.5,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF574A6E),
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
+                          letterSpacing: 1.6,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -593,12 +593,12 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'New characters. Your story.',
-                        style: TextStyle(
-                          color: Color(0xFF4A3C63),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF4A3C63),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],

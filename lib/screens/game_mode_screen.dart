@@ -178,16 +178,16 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: <Widget>[
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'A LITTLE PLAY. A LOT OF SPARK.',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: Color(0xFFD4AF7A),
-                                      fontSize: 10.5,
+                                    style: GoogleFonts.manrope(
+                                      color: const Color(0xFFD4AF7A),
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.4,
+                                      letterSpacing: 1.5,
                                     ),
                                   ),
                                 ),
@@ -204,13 +204,13 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                                       width: 1.0,
                                     ),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     '18+',
-                                    style: TextStyle(
+                                    style: GoogleFonts.manrope(
                                       color: Colors.white,
-                                      fontSize: 12,
+                                      fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
-                                      letterSpacing: 0.5,
+                                      letterSpacing: 0.4,
                                     ),
                                   ),
                                 ),
@@ -252,7 +252,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                             // Subtitle
                             Text(
                               "SinPlay is for adults aged 18 and over.\nLet's make sure you're in the right place.",
-                              style: TextStyle(
+                              style: GoogleFonts.manrope(
                                 color: Colors.white.withValues(alpha: 0.8),
                                 fontSize: 13.5,
                                 height: 1.45,
@@ -313,13 +313,13 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     const Spacer(),
 
                     // Footer Notice
-                    const Center(
+                    Center(
                       child: Text(
                         'Choose your people. Make your own rules.',
-                        style: TextStyle(
-                          color: Color(0xFF8A7E72),
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF8A7E72),
                           fontSize: 12,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -348,20 +348,20 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 140),
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+        constraints: const BoxConstraints(minHeight: 134),
+        padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
           color: const Color(0xFF2B0C1A),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFFE8D3A7) : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: Colors.black.withValues(alpha: 0.16),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -370,7 +370,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -378,30 +378,31 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     children: <Widget>[
                       Text(
                         'SAATH BAITHE',
-                        style: TextStyle(
-                          color: Color(0xFFE8D3A7),
-                          fontSize: 10.5,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFFE8D3A7),
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
+                          letterSpacing: 1.6,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 5),
                       Text(
                         'Same room.\nShared energy.',
-                        style: TextStyle(
+                        style: GoogleFonts.manrope(
                           color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
                           height: 1.15,
+                          letterSpacing: -0.4,
                         ),
                       ),
-                      SizedBox(height: 6),
+                      const SizedBox(height: 7),
                       Text(
                         '2–6 players • One device',
-                        style: TextStyle(
-                          color: Color(0xFFD4AF7A),
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFFD4AF7A),
                           fontSize: 12,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -455,20 +456,20 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 140),
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+        constraints: const BoxConstraints(minHeight: 134),
+        padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
           color: const Color(0xFFD7E7F2),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF3A698F) : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -477,7 +478,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -485,30 +486,31 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     children: <Widget>[
                       Text(
                         'LONG DISTANCE',
-                        style: TextStyle(
-                          color: Color(0xFF436785),
-                          fontSize: 10.5,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF436785),
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
+                          letterSpacing: 1.6,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 5),
                       Text(
                         'Miles apart.\nStill connected.',
-                        style: TextStyle(
-                          color: Color(0xFF1B2A38),
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF1B2A38),
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
                           height: 1.15,
+                          letterSpacing: -0.4,
                         ),
                       ),
-                      SizedBox(height: 6),
+                      const SizedBox(height: 7),
                       Text(
                         '2 players • Video call',
-                        style: TextStyle(
-                          color: Color(0xFF56748D),
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF56748D),
                           fontSize: 12,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -563,19 +565,19 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 130),
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+        padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
           color: const Color(0xFFF0D2DA),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF2E0C1B) : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -584,37 +586,38 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        'Unknown Player',
-                        style: TextStyle(
-                          color: Color(0xFF351020),
-                          fontSize: 20,
+                        'COMING SOON',
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF6B4254),
+                          fontSize: 10,
                           fontWeight: FontWeight.w700,
+                          letterSpacing: 1.6,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 5),
+                      Text(
+                        'Unknown Player',
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF351020),
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
                       Text(
                         'Meet someone unexpected.',
-                        style: TextStyle(
-                          color: Color(0xFF6B4254),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      SizedBox(height: 6),
-                      Text(
-                        'COMING SOON',
-                        style: TextStyle(
-                          color: Color(0xFF351020),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.0,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFF6B4254),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
