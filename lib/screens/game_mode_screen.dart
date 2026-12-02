@@ -31,6 +31,11 @@ class GameModeSelectScreen extends StatefulWidget {
 class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
   AppGameMode _selectedMode = AppGameMode.together;
 
+  void _selectAndOpen(BuildContext context, AppGameMode mode) {
+    setState(() => _selectedMode = mode);
+    _onContinue(context);
+  }
+
   void _onContinue(BuildContext context) {
     final settings = context.read<SettingsController>();
     settings.tap();
@@ -131,8 +136,6 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsController>();
-
     return Scaffold(
       backgroundColor: const Color(0xFFF7EEDC),
       body: LayoutBuilder(
@@ -153,7 +156,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                           clipper: const _HeaderWaveClipper(),
                           child: Container(
                             width: double.infinity,
-                            constraints: const BoxConstraints(minHeight: 270),
+                            constraints: const BoxConstraints(minHeight: 286),
                             decoration: const BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.centerLeft,
@@ -167,7 +170,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 36),
+                        padding: const EdgeInsets.fromLTRB(24, 26, 24, 40),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -265,12 +268,12 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
                 // 3D Padlock Sticker sitting over the curve on the right (Figma Image 9)
                 Positioned(
-                  bottom: -9,
-                  right: 20,
+                  bottom: -14,
+                  right: 16,
                   child: Image.asset(
                     'assets/images/padlock_sticker.png',
-                    width: 100,
-                    height: 100,
+                    width: 122,
+                    height: 122,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                   ),
@@ -288,10 +291,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     // Card 1: Saath Baithe (Together)
                     _buildTogetherCard(
                       isSelected: _selectedMode == AppGameMode.together,
-                      onTap: () {
-                        settings.tap();
-                        setState(() => _selectedMode = AppGameMode.together);
-                      },
+                      onTap: () => _selectAndOpen(context, AppGameMode.together),
                     ),
 
                     const SizedBox(height: 14),
@@ -299,10 +299,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     // Card 2: Long Distance
                     _buildLongDistanceCard(
                       isSelected: _selectedMode == AppGameMode.longDistance,
-                      onTap: () {
-                        settings.tap();
-                        setState(() => _selectedMode = AppGameMode.longDistance);
-                      },
+                      onTap: () => _selectAndOpen(context, AppGameMode.longDistance),
                     ),
 
                     const SizedBox(height: 14),
@@ -310,68 +307,10 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     // Card 3: Unknown Player (Coming Soon)
                     _buildUnknownCard(
                       isSelected: _selectedMode == AppGameMode.unknown,
-                      onTap: () {
-                        settings.tap();
-                        setState(() => _selectedMode = AppGameMode.unknown);
-                      },
+                      onTap: () => _selectAndOpen(context, AppGameMode.unknown),
                     ),
 
                     const Spacer(),
-
-                    // Continue Pill Button
-                    GestureDetector(
-                      onTap: () => _onContinue(context),
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        height: 60,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2E0C1B),
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.18),
-                              blurRadius: 14,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            const SizedBox(width: 18),
-                            const Expanded(
-                              child: Text(
-                                'Continue',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.2,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFEAD8B1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Center(
-                                child: CustomPaint(
-                                  size: Size(20, 20),
-                                  painter: _ArrowDarkPainter(
-                                    color: Color(0xFF351020),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
 
                     // Footer Notice
                     const Center(
@@ -384,7 +323,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+                    SizedBox(height: max(24.0, MediaQuery.of(context).padding.bottom + 12)),
                   ],
                 ),
               ),
@@ -751,37 +690,5 @@ class _CheckmarkDarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CheckmarkDarkPainter oldDelegate) =>
-      oldDelegate.color != color;
-}
-
-/// Exact vector painter for Action icon (2).svg (Diagonal Arrow):
-/// <svg width="22" height="22" viewBox="0 0 22 22" fill="none" ...>
-/// <path d="M5.5 16.5L16.5 5.5M16.5 16.5V5.5H5.5" stroke-width="1.8" .../>
-class _ArrowDarkPainter extends CustomPainter {
-  const _ArrowDarkPainter({required this.color});
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width / 22.0;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.8 * scale
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path()
-      ..moveTo(5.5 * scale, 16.5 * scale)
-      ..lineTo(16.5 * scale, 5.5 * scale)
-      ..moveTo(16.5 * scale, 16.5 * scale)
-      ..lineTo(16.5 * scale, 5.5 * scale)
-      ..lineTo(5.5 * scale, 5.5 * scale);
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ArrowDarkPainter oldDelegate) =>
       oldDelegate.color != color;
 }

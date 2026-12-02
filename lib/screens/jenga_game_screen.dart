@@ -544,7 +544,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
                       child: SafeArea(
                         bottom: false,
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                          padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
@@ -930,7 +930,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
               ),
             ),
           ),
-          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+          SizedBox(height: max(26.0, MediaQuery.of(context).padding.bottom + 12)),
         ],
       ),
     );
@@ -1150,7 +1150,7 @@ class _JengaGameScreenState extends State<JengaGameScreen>
               ),
             ],
           ),
-          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+          SizedBox(height: max(26.0, MediaQuery.of(context).padding.bottom + 12)),
         ],
       ),
     );

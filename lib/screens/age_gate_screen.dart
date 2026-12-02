@@ -171,7 +171,7 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                           clipper: const _HeaderWaveClipper(),
                           child: Container(
                             width: double.infinity,
-                            constraints: const BoxConstraints(minHeight: 280),
+                            constraints: const BoxConstraints(minHeight: 294),
                             decoration: const BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.centerLeft,
@@ -185,7 +185,7 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                             child: SafeArea(
                               bottom: false,
                               child: Padding(
-                                padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
+                                padding: const EdgeInsets.fromLTRB(24, 26, 24, 42),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -284,12 +284,12 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
 
                         // 3D Padlock Sticker sitting over the curve on the right
                         Positioned(
-                          bottom: -9,
-                          right: 20,
+                          bottom: -14,
+                          right: 16,
                           child: Image.asset(
                             'assets/images/padlock_sticker.png',
-                            width: 100,
-                            height: 100,
+                            width: 122,
+                            height: 122,
                             fit: BoxFit.contain,
                             filterQuality: FilterQuality.high,
                           ),
@@ -459,7 +459,7 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                               ),
                             ),
 
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 12),
 
                             // Consent notice footer
                             Center(
@@ -474,7 +474,7 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                               ),
                             ),
 
-                            SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+                            SizedBox(height: max(30.0, MediaQuery.of(context).padding.bottom + 16)),
                           ],
                         ),
                       ),

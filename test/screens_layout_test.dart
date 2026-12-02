@@ -71,7 +71,7 @@ void main() {
     expect(find.text('Confirm & continue'), findsOneWidget);
   });
 
-  testWidgets('GameModeSelectScreen renders all 3 modes and continue button', (tester) async {
+  testWidgets('GameModeSelectScreen renders all 3 modes without continue button', (tester) async {
     tester.view.physicalSize = const Size(360, 720);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -89,10 +89,10 @@ void main() {
     expect(find.text('SAATH BAITHE'), findsOneWidget);
     expect(find.text('LONG DISTANCE'), findsOneWidget);
     expect(find.text('Unknown Player'), findsOneWidget);
-    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
   });
 
-  testWidgets('GameCategoryScreen renders all 3 categories and CTA button', (tester) async {
+  testWidgets('GameCategoryScreen renders all 3 categories without CTA button', (tester) async {
     tester.view.physicalSize = const Size(360, 720);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -117,10 +117,10 @@ void main() {
     expect(find.text('Truth & Dare'), findsOneWidget);
     expect(find.text('Jenga Challenge'), findsOneWidget);
     expect(find.text('Roleplay'), findsOneWidget);
-    expect(find.text("Let’s play Truth & Dare"), findsOneWidget);
+    expect(find.text("Let’s play Truth & Dare"), findsNothing);
   });
 
-  testWidgets('TruthDareScreen renders header, score pills, prompt, and Roll Again button', (tester) async {
+  testWidgets('TruthDareScreen starts on roll view and renders challenge view', (tester) async {
     tester.view.physicalSize = const Size(360, 720);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -136,11 +136,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Truth & Dare'), findsOneWidget);
-    expect(find.text('ROUND 04 / 10'), findsOneWidget);
-    expect(find.text('Saath Baithe'), findsOneWidget);
-    expect(find.text('Your turn, Aanya'), findsOneWidget);
-    expect(find.text('Aanya • 120 pts'), findsOneWidget);
-    expect(find.text('Rohan • 100 pts'), findsOneWidget);
+    expect(find.text('ROUND 01 / 10'), findsOneWidget);
+    expect(find.text('Truth or Dare?'), findsOneWidget);
+    expect(find.text('Roll Dice'), findsOneWidget);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsController>(
+        create: (_) => SettingsController(storage),
+        child: const MaterialApp(
+          home: TruthDareScreen(
+            key: ValueKey('challenge'),
+            initialView: TruthDareView.challenge,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
     expect(find.text('DARE'), findsOneWidget);
     expect(find.text('+20 POINTS'), findsOneWidget);
     expect(find.text('Challenge complete'), findsOneWidget);

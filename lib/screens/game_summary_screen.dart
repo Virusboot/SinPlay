@@ -147,7 +147,7 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 18),
 
                     // Top Bar: Gold SinPlay Logo (left) & Close X Icon (right)
                     Row(
@@ -573,7 +573,7 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                       ),
                     ),
 
-                    SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+                    SizedBox(height: max(26.0, MediaQuery.of(context).padding.bottom + 12)),
                   ],
                 ),
               ),

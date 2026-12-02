@@ -53,7 +53,7 @@ class WelcomeScreen extends StatelessWidget {
           top: true,
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -99,7 +99,7 @@ class WelcomeScreen extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // Headline: Less scrolling. (Manrope) & More connection. (Bodoni Moda)
                 RichText(
@@ -185,17 +185,6 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Positioned(
-                          bottom: 12,
-                          right: 12,
-                          child: Image.asset(
-                            'assets/images/mode_hearts.png',
-                            width: 86,
-                            height: 60,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -225,7 +214,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Start Game CTA Button
                 Material(
@@ -270,7 +259,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
 
                 // Terms Notice
                 Center(
@@ -284,7 +273,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
 
-                SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+                SizedBox(height: max(32.0, MediaQuery.of(context).padding.bottom + 18)),
               ],
             ),
           ),

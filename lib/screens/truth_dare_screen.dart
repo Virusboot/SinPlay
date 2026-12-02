@@ -18,7 +18,12 @@ enum TruthDareView {
 /// 1. Challenge Card Phase (Exact match to Figma Dare card with countdown timer & Challenge Complete CTA)
 /// 2. Roll Phase (Exact match to 3D dice sticker & Roll Again CTA)
 class TruthDareScreen extends StatefulWidget {
-  const TruthDareScreen({super.key});
+  const TruthDareScreen({
+    super.key,
+    this.initialView = TruthDareView.roll,
+  });
+
+  final TruthDareView initialView;
 
   @override
   State<TruthDareScreen> createState() => _TruthDareScreenState();
@@ -29,14 +34,16 @@ class _TruthDareScreenState extends State<TruthDareScreen>
   final Random _rng = Random();
   late AnimationController _diceAnimController;
 
-  TruthDareView _currentView = TruthDareView.challenge;
+  late TruthDareView _currentView;
+  bool _hasRolledResult = false;
+  String _rolledCategory = 'DARE';
 
-  int _round = 4;
+  int _round = 1;
   final int _maxRounds = 10;
   int _rolledValue = 5;
   String _activePlayer = 'Aanya';
-  int _aanyaScore = 120;
-  int _rohanScore = 100;
+  int _aanyaScore = 0;
+  int _rohanScore = 0;
 
   // Challenge specifics
   String _category = 'DARE';
@@ -60,6 +67,7 @@ class _TruthDareScreenState extends State<TruthDareScreen>
   @override
   void initState() {
     super.initState();
+    _currentView = widget.initialView;
     // Ingest all 200 tailored 2-player couple challenges
     for (final card in kCoupleDeck) {
       _challenges.add(<String, dynamic>{
@@ -94,7 +102,9 @@ class _TruthDareScreenState extends State<TruthDareScreen>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _startTimer();
+    if (_currentView == TruthDareView.challenge) {
+      _startTimer();
+    }
   }
 
   @override
@@ -157,18 +167,10 @@ class _TruthDareScreenState extends State<TruthDareScreen>
         if (_round < _maxRounds) _round++;
       }
 
-      // Load next challenge or offer roll
-      final nextIdx = _rng.nextInt(_challenges.length);
-      final ch = _challenges[nextIdx];
-      _category = ch['category'] as String;
-      _theme = (ch['theme'] as String?) ?? '';
-      _emoji = (ch['emoji'] as String?) ?? '❤️';
-      _points = ch['points'] as int;
-      _prompt = ch['prompt'] as String;
-      _challengeImage = ch['image'] as String?;
-      _subnote = (ch['subnote'] as String?) ?? '';
-      _secondsLeft = ch['time'] as int;
-      _isTimerRunning = true;
+      // Return to roll screen for the next player's turn
+      _countdownTimer?.cancel();
+      _hasRolledResult = false;
+      _currentView = TruthDareView.roll;
     });
   }
 
@@ -204,21 +206,13 @@ class _TruthDareScreenState extends State<TruthDareScreen>
         if (_round < _maxRounds) _round++;
       }
 
-      final nextIdx = _rng.nextInt(_challenges.length);
-      final ch = _challenges[nextIdx];
-      _category = ch['category'] as String;
-      _theme = (ch['theme'] as String?) ?? '';
-      _emoji = (ch['emoji'] as String?) ?? '❤️';
-      _points = ch['points'] as int;
-      _prompt = ch['prompt'] as String;
-      _challengeImage = ch['image'] as String?;
-      _subnote = (ch['subnote'] as String?) ?? '';
-      _secondsLeft = ch['time'] as int;
-      _isTimerRunning = true;
+      _countdownTimer?.cancel();
+      _hasRolledResult = false;
+      _currentView = TruthDareView.roll;
     });
   }
 
-  void _onRollAgain() {
+  void _onRollDice() {
     if (_isRolling) return;
 
     final settings = context.read<SettingsController>();
@@ -227,14 +221,43 @@ class _TruthDareScreenState extends State<TruthDareScreen>
     setState(() => _isRolling = true);
     _diceAnimController.forward(from: 0.0).then((_) {
       if (!mounted) return;
+      final rolled = _rng.nextInt(6) + 1;
+      final isTruth = _rng.nextBool();
+      final targetCategory = isTruth ? 'TRUTH' : 'DARE';
+
+      final matching = _challenges
+          .where((c) => (c['category'] as String).toUpperCase() == targetCategory)
+          .toList();
+      final pool = matching.isNotEmpty ? matching : _challenges;
+      final ch = pool[_rng.nextInt(pool.length)];
+
       setState(() {
         _isRolling = false;
-        _rolledValue = _rng.nextInt(6) + 1;
-        _currentView = TruthDareView.challenge;
-        _secondsLeft = 45;
-        _isTimerRunning = true;
+        _rolledValue = rolled;
+        _rolledCategory = targetCategory;
+        _hasRolledResult = true;
+
+        _category = ch['category'] as String;
+        _theme = (ch['theme'] as String?) ?? '';
+        _emoji = (ch['emoji'] as String?) ?? '❤️';
+        _points = ch['points'] as int;
+        _prompt = ch['prompt'] as String;
+        _challengeImage = ch['image'] as String?;
+        _subnote = (ch['subnote'] as String?) ?? '';
+        _secondsLeft = ch['time'] as int;
       });
     });
+  }
+
+  void _onOpenRolledCard() {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+
+    setState(() {
+      _currentView = TruthDareView.challenge;
+      _isTimerRunning = true;
+    });
+    _startTimer();
   }
 
   void _onPausePressed() {
@@ -452,7 +475,7 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                       child: SafeArea(
                         bottom: false,
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                          padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
@@ -959,21 +982,25 @@ class _TruthDareScreenState extends State<TruthDareScreen>
               ),
             ],
           ),
-          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+          SizedBox(height: max(26.0, MediaQuery.of(context).padding.bottom + 12)),
         ],
       ),
     );
   }
 
-  /// Roll Dice View (Figma Exact Match with 3D dice sticker)
+  /// Roll Dice View (Roll to decide Truth or Dare)
   Widget _buildRollView() {
+    final isTruth = _rolledCategory == 'TRUTH';
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(26, 26, 26, 32),
       child: Column(
         children: <Widget>[
-          // Rolled value label
+          // Rolled status label
           Text(
-            'YOU ROLLED A $_rolledValue',
+            _hasRolledResult
+                ? 'YOU ROLLED A $_rolledValue'
+                : 'ROLL TO DECIDE YOUR FATE',
             style: const TextStyle(
               color: Color(0xFF7A6F62),
               fontSize: 11,
@@ -982,45 +1009,77 @@ class _TruthDareScreenState extends State<TruthDareScreen>
             ),
           ),
 
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
 
-          // Prompt Headline
-          const Text(
-            'A little courage?',
-            style: TextStyle(
-              color: Color(0xFF220815),
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
+          // Prompt Headline or Rolled Result Badge
+          if (_hasRolledResult) ...<Widget>[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              decoration: BoxDecoration(
+                color: isTruth
+                    ? const Color(0xFF351020)
+                    : const Color(0xFF8C1D40),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Text(
+                isTruth ? 'IT\'S A TRUTH!' : 'IT\'S A DARE!',
+                style: const TextStyle(
+                  color: Color(0xFFEAD8B1),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.0,
+                ),
+              ),
             ),
-            textAlign: TextAlign.center,
-          ),
+            const SizedBox(height: 8),
+            Text(
+              '$_emoji $_theme • +$_points pts',
+              style: const TextStyle(
+                color: Color(0xFF6B3547),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ] else
+            const Text(
+              'Truth or Dare?',
+              style: TextStyle(
+                color: Color(0xFF220815),
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.2,
+              ),
+              textAlign: TextAlign.center,
+            ),
 
-          const SizedBox(height: 36),
+          const Spacer(),
 
           // Center 3D Dice Sticker
           Center(
-            child: RotationTransition(
-              turns: Tween<double>(begin: 0.0, end: 1.0)
-                  .animate(CurvedAnimation(
-                parent: _diceAnimController,
-                curve: Curves.easeInOutCubic,
-              )),
-              child: Image.asset(
-                'assets/images/truth_dare_dice.png',
-                width: 220,
-                height: 220,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
+            child: GestureDetector(
+              onTap: _onRollDice,
+              child: RotationTransition(
+                turns: Tween<double>(begin: 0.0, end: 1.0)
+                    .animate(CurvedAnimation(
+                  parent: _diceAnimController,
+                  curve: Curves.easeInOutCubic,
+                )),
+                child: Image.asset(
+                  'assets/images/truth_dare_dice.png',
+                  width: 210,
+                  height: 210,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
               ),
             ),
           ),
 
           const Spacer(),
 
-          // Big CTA Pill Button: "Roll Again"
+          // Big CTA Pill Button: "Roll Dice" or "Open Truth/Dare Card"
           GestureDetector(
-            onTap: _onRollAgain,
+            onTap: _hasRolledResult ? _onOpenRolledCard : _onRollDice,
             behavior: HitTestBehavior.opaque,
             child: Container(
               height: 60,
@@ -1036,24 +1095,20 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                   ),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: Center(
-                      child: Icon(
-                        Icons.refresh,
-                        size: 16,
-                        color: Colors.white,
-                      ),
-                    ),
+                  Icon(
+                    _hasRolledResult ? Icons.style_rounded : Icons.casino_rounded,
+                    size: 18,
+                    color: const Color(0xFFEAD8B1),
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Text(
-                    'Roll Again',
-                    style: TextStyle(
+                    _hasRolledResult
+                        ? (isTruth ? 'Open Truth Card' : 'Open Dare Card')
+                        : (_isRolling ? 'Rolling...' : 'Roll Dice'),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -1067,29 +1122,52 @@ class _TruthDareScreenState extends State<TruthDareScreen>
 
           const SizedBox(height: 14),
 
-          // Right-aligned "End game" link
-          Align(
-            alignment: Alignment.centerRight,
-            child: GestureDetector(
-              onTap: _onEndGame,
-              behavior: HitTestBehavior.opaque,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 4,
-                  vertical: 4,
-                ),
-                child: Text(
-                  'End game',
-                  style: TextStyle(
-                    color: Color(0xFF7A6F62),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+          // Footer: "Roll Again" (when rolled) & "End game"
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              if (_hasRolledResult)
+                GestureDetector(
+                  onTap: _onRollDice,
+                  behavior: HitTestBehavior.opaque,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      'Roll Again',
+                      style: TextStyle(
+                        color: Color(0xFF351020),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const SizedBox.shrink(),
+              GestureDetector(
+                onTap: _onEndGame,
+                behavior: HitTestBehavior.opaque,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    'End game',
+                    style: TextStyle(
+                      color: Color(0xFF7A6F62),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-          SizedBox(height: max(16.0, MediaQuery.of(context).padding.bottom)),
+          SizedBox(height: max(26.0, MediaQuery.of(context).padding.bottom + 12)),
         ],
       ),
     );
