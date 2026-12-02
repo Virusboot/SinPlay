@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/lock_screen.dart';
-import 'screens/start_game_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/ads_service.dart';
 import 'services/storage_service.dart';
 import 'state/game_controller.dart';
@@ -108,7 +108,7 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
     if (settings.hasPin && !settings.unlocked) {
       return LockScreen(onUnlocked: () {});
     }
-    // Directly open Start Game / Welcome Screen (skip Flutter splash screen)
-    return const StartGameScreen();
+    // Starts with Screen 1: Red/Maroon Splash Screen
+    return const SplashScreen();
   }
 }
