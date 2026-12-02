@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
+import '../widgets/luxury_motion.dart';
 import 'game_mode_screen.dart';
 import 'jenga_game_screen.dart';
 import 'online_entry_screen.dart';
@@ -56,16 +57,12 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
         if (isLongDistance) {
           Navigator.push(
             context,
-            MaterialPageRoute<void>(
-              builder: (_) => const OnlineEntryScreen(),
-            ),
+            luxuryRoute(const OnlineEntryScreen()),
           );
         } else {
           Navigator.push(
             context,
-            MaterialPageRoute<void>(
-              builder: (_) => const TruthDareScreen(),
-            ),
+            luxuryRoute(const TruthDareScreen()),
           );
         }
         break;
@@ -73,18 +70,14 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
       case GameCategory.jenga:
         Navigator.push(
           context,
-          MaterialPageRoute<void>(
-            builder: (_) => JengaGameScreen(isLongDistance: isLongDistance),
-          ),
+          luxuryRoute(JengaGameScreen(isLongDistance: isLongDistance)),
         );
         break;
 
       case GameCategory.roleplay:
         Navigator.push(
           context,
-          MaterialPageRoute<void>(
-            builder: (_) => RoleplayGameScreen(isLongDistance: isLongDistance),
-          ),
+          luxuryRoute(RoleplayGameScreen(isLongDistance: isLongDistance)),
         );
         break;
     }
@@ -228,12 +221,15 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                 Positioned(
                   bottom: -14,
                   right: 16,
-                  child: Image.asset(
-                    'assets/images/padlock_sticker.png',
-                    width: 122,
-                    height: 122,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
+                  child: FloatingSticker(
+                    amplitude: 3.5,
+                    child: Image.asset(
+                      'assets/images/padlock_sticker.png',
+                      width: 122,
+                      height: 122,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                    ),
                   ),
                 ),
               ],
@@ -247,25 +243,34 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     // Card 1: Truth & Dare (Rose)
-                    _buildTruthDareCard(
-                      isSelected: _selectedCategory == GameCategory.truthAndDare,
-                      onTap: () => _selectAndPlay(context, GameCategory.truthAndDare),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 50),
+                      child: _buildTruthDareCard(
+                        isSelected: _selectedCategory == GameCategory.truthAndDare,
+                        onTap: () => _selectAndPlay(context, GameCategory.truthAndDare),
+                      ),
                     ),
 
                     const SizedBox(height: 14),
 
                     // Card 2: Jenga Challenge (Sage Green)
-                    _buildJengaCard(
-                      isSelected: _selectedCategory == GameCategory.jenga,
-                      onTap: () => _selectAndPlay(context, GameCategory.jenga),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 120),
+                      child: _buildJengaCard(
+                        isSelected: _selectedCategory == GameCategory.jenga,
+                        onTap: () => _selectAndPlay(context, GameCategory.jenga),
+                      ),
                     ),
 
                     const SizedBox(height: 14),
 
                     // Card 3: Roleplay (Lavender)
-                    _buildRoleplayCard(
-                      isSelected: _selectedCategory == GameCategory.roleplay,
-                      onTap: () => _selectAndPlay(context, GameCategory.roleplay),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 190),
+                      child: _buildRoleplayCard(
+                        isSelected: _selectedCategory == GameCategory.roleplay,
+                        onTap: () => _selectAndPlay(context, GameCategory.roleplay),
+                      ),
                     ),
 
                     const Spacer(),
@@ -319,16 +324,19 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return TactileTap(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 134),
         padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0BDCA),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[Color(0xFFF6CAD6), Color(0xFFE9B1C0)],
+          ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF351020) : Colors.transparent,
@@ -430,16 +438,19 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return TactileTap(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 134),
         padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
-          color: const Color(0xFFE2E6B1),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[Color(0xFFEBEEBE), Color(0xFFD8DDA4)],
+          ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF351020) : Colors.transparent,
@@ -538,16 +549,19 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return TactileTap(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 134),
         padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
-          color: const Color(0xFFE0D8ED),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[Color(0xFFEAE3F5), Color(0xFFD5CCE6)],
+          ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF351020) : Colors.transparent,

@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
+import '../widgets/luxury_motion.dart';
 import 'game_category_screen.dart';
 
 enum AppGameMode {
@@ -47,9 +48,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
     Navigator.push(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => GameCategoryScreen(gameMode: _selectedMode),
-      ),
+      luxuryRoute(GameCategoryScreen(gameMode: _selectedMode)),
     );
   }
 
@@ -270,12 +269,15 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                 Positioned(
                   bottom: -14,
                   right: 16,
-                  child: Image.asset(
-                    'assets/images/padlock_sticker.png',
-                    width: 122,
-                    height: 122,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
+                  child: FloatingSticker(
+                    amplitude: 3.5,
+                    child: Image.asset(
+                      'assets/images/padlock_sticker.png',
+                      width: 122,
+                      height: 122,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                    ),
                   ),
                 ),
               ],
@@ -289,25 +291,34 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     // Card 1: Saath Baithe (Together)
-                    _buildTogetherCard(
-                      isSelected: _selectedMode == AppGameMode.together,
-                      onTap: () => _selectAndOpen(context, AppGameMode.together),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 50),
+                      child: _buildTogetherCard(
+                        isSelected: _selectedMode == AppGameMode.together,
+                        onTap: () => _selectAndOpen(context, AppGameMode.together),
+                      ),
                     ),
 
                     const SizedBox(height: 14),
 
                     // Card 2: Long Distance
-                    _buildLongDistanceCard(
-                      isSelected: _selectedMode == AppGameMode.longDistance,
-                      onTap: () => _selectAndOpen(context, AppGameMode.longDistance),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 120),
+                      child: _buildLongDistanceCard(
+                        isSelected: _selectedMode == AppGameMode.longDistance,
+                        onTap: () => _selectAndOpen(context, AppGameMode.longDistance),
+                      ),
                     ),
 
                     const SizedBox(height: 14),
 
                     // Card 3: Unknown Player (Coming Soon)
-                    _buildUnknownCard(
-                      isSelected: _selectedMode == AppGameMode.unknown,
-                      onTap: () => _selectAndOpen(context, AppGameMode.unknown),
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 190),
+                      child: _buildUnknownCard(
+                        isSelected: _selectedMode == AppGameMode.unknown,
+                        onTap: () => _selectAndOpen(context, AppGameMode.unknown),
+                      ),
                     ),
 
                     const Spacer(),
@@ -342,16 +353,19 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return TactileTap(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 134),
         padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
-          color: const Color(0xFF2B0C1A),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[Color(0xFF391123), Color(0xFF230916)],
+          ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFFE8D3A7) : Colors.transparent,
@@ -450,16 +464,19 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return TactileTap(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 134),
         padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
-          color: const Color(0xFFD7E7F2),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[Color(0xFFE2EFF8), Color(0xFFCCE0EE)],
+          ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF3A698F) : Colors.transparent,
@@ -558,16 +575,19 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return TactileTap(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 130),
         padding: const EdgeInsets.fromLTRB(22, 20, 18, 20),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0D2DA),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[Color(0xFFF6DCE3), Color(0xFFEAC8D2)],
+          ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isSelected ? const Color(0xFF2E0C1B) : Colors.transparent,

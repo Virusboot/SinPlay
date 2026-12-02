@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../widgets/luxury_motion.dart';
 import 'age_gate_screen.dart';
 
 /// Screen 2: Welcome / Luxury Landing Screen (Full Screen Responsive)
@@ -27,9 +28,7 @@ class WelcomeScreen extends StatelessWidget {
     }
 
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const AgeVerificationScreen(),
-      ),
+      luxuryRoute(const AgeVerificationScreen()),
     );
   }
 
@@ -144,12 +143,29 @@ class WelcomeScreen extends StatelessWidget {
                           size: Size(320, 270),
                           painter: _ConcentricRingsPainter(),
                         ),
-                        Image.asset(
-                          'assets/images/onboarding_dice.png',
-                          width: 215,
-                          height: 215,
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.high,
+                        Container(
+                          width: 190,
+                          height: 190,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                const Color(0xFFD94868).withValues(alpha: 0.28),
+                                const Color(0xFFE9D394).withValues(alpha: 0.08),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
+                        ),
+                        FloatingSticker(
+                          amplitude: 5.5,
+                          child: Image.asset(
+                            'assets/images/onboarding_dice.png',
+                            width: 215,
+                            height: 215,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                          ),
                         ),
                         Positioned(
                           top: 4,
@@ -217,44 +233,57 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Start Game CTA Button
-                Material(
-                  color: gold,
-                  borderRadius: BorderRadius.circular(40),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(40),
-                    onTap: () => _onStartPressed(context),
-                    child: Container(
-                      height: 60,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Text(
-                              'Start Game',
-                              style: GoogleFonts.manrope(
-                                color: const Color(0xFF260C17),
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF280C19),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.north_east,
-                              color: gold,
-                              size: 22,
-                            ),
-                          ),
+                TactileTap(
+                  onTap: () => _onStartPressed(context),
+                  child: Container(
+                    height: 60,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFFF3DFA0),
+                          Color(0xFFE2C578),
                         ],
                       ),
+                      borderRadius: BorderRadius.circular(40),
+                      boxShadow: [
+                        BoxShadow(
+                          color: gold.withValues(alpha: 0.25),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            'Start Game',
+                            style: GoogleFonts.manrope(
+                              color: const Color(0xFF260C17),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF280C19),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.north_east,
+                            color: gold,
+                            size: 22,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

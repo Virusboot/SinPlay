@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../state/settings_controller.dart';
+import '../widgets/luxury_motion.dart';
 import 'game_mode_screen.dart';
 
 /// Screen 3: Age Verification Screen (Full Screen Responsive)
@@ -115,9 +116,7 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
     // Always navigate using this screen's own context to guarantee moving forward
     if (mounted) {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => const GameModeSelectScreen(),
-        ),
+        luxuryRoute(const GameModeSelectScreen()),
       );
     }
   }
@@ -289,12 +288,15 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                         Positioned(
                           bottom: -14,
                           right: 16,
-                          child: Image.asset(
-                            'assets/images/padlock_sticker.png',
-                            width: 122,
-                            height: 122,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
+                          child: FloatingSticker(
+                            amplitude: 3.5,
+                            child: Image.asset(
+                              'assets/images/padlock_sticker.png',
+                              width: 122,
+                              height: 122,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                            ),
                           ),
                         ),
                       ],
@@ -408,56 +410,59 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                             const Spacer(),
 
                             // Big Pill Button: "Confirm & continue"
-                            Material(
-                              color: maroon,
-                              borderRadius: BorderRadius.circular(30),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(30),
-                                onTap: confirmAge,
-                                child: Container(
-                                  height: 60,
-                                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.18),
-                                        blurRadius: 14,
-                                        offset: const Offset(0, 4),
-                                      ),
+                            TactileTap(
+                              onTap: confirmAge,
+                              child: Container(
+                                height: 60,
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0xFF421528),
+                                      Color(0xFF280B17),
                                     ],
                                   ),
-                                  child: Row(
-                                    children: [
-                                      const SizedBox(width: 18),
-                                      Expanded(
-                                        child: Text(
-                                          'Confirm & continue',
-                                          style: GoogleFonts.manrope(
-                                            color: Colors.white,
-                                            fontSize: 17,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0.2,
-                                          ),
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: maroon.withValues(alpha: 0.28),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 6),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    const SizedBox(width: 18),
+                                    Expanded(
+                                      child: Text(
+                                        'Confirm & continue',
+                                        style: GoogleFonts.manrope(
+                                          color: Colors.white,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -0.1,
                                         ),
                                       ),
-                                      Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: const BoxDecoration(
-                                          color: gold,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Center(
-                                          child: Icon(
-                                            Icons.north_east,
-                                            color: maroon,
-                                            size: 20,
-                                          ),
+                                    ),
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: const BoxDecoration(
+                                        color: gold,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.north_east,
+                                          color: maroon,
+                                          size: 20,
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),

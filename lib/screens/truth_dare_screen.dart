@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../data/couple_deck_data.dart';
 import '../state/settings_controller.dart';
+import '../widgets/luxury_motion.dart';
 import 'game_summary_screen.dart';
 
 enum TruthDareView {
@@ -676,9 +677,20 @@ class _TruthDareScreenState extends State<TruthDareScreen>
 
                     // Cream Section (Dynamic: Challenge Phase or Roll Phase)
                     Expanded(
-                      child: _currentView == TruthDareView.challenge
-                          ? _buildChallengeView()
-                          : _buildRollView(),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        child: _currentView == TruthDareView.challenge
+                            ? KeyedSubtree(
+                                key: const ValueKey('challenge_view'),
+                                child: _buildChallengeView(),
+                              )
+                            : KeyedSubtree(
+                                key: const ValueKey('roll_view'),
+                                child: _buildRollView(),
+                              ),
+                      ),
                     ),
                   ],
                 ),
@@ -882,34 +894,37 @@ class _TruthDareScreenState extends State<TruthDareScreen>
           const SizedBox(height: 16),
 
           // Big Pill Button: "Challenge complete" with Gold Checkmark Circle
-          GestureDetector(
+          TactileTap(
             onTap: _onChallengeComplete,
-            behavior: HitTestBehavior.opaque,
             child: Container(
               height: 60,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF351020),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[Color(0xFF421528), Color(0xFF280B17)],
+                ),
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.18),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
+                    color: const Color(0xFF351020).withValues(alpha: 0.25),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
               child: Row(
                 children: <Widget>[
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Challenge complete',
-                      style: TextStyle(
+                      style: GoogleFonts.manrope(
                         color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.2,
+                        letterSpacing: -0.1,
                       ),
                     ),
                   ),
@@ -1058,20 +1073,24 @@ class _TruthDareScreenState extends State<TruthDareScreen>
 
           // Center 3D Dice Sticker
           Center(
-            child: GestureDetector(
+            child: TactileTap(
               onTap: _onRollDice,
-              child: RotationTransition(
-                turns: Tween<double>(begin: 0.0, end: 1.0)
-                    .animate(CurvedAnimation(
-                  parent: _diceAnimController,
-                  curve: Curves.easeInOutCubic,
-                )),
-                child: Image.asset(
-                  'assets/images/truth_dare_dice.png',
-                  width: 210,
-                  height: 210,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
+              pressedScale: 0.93,
+              child: FloatingSticker(
+                amplitude: 5.0,
+                child: RotationTransition(
+                  turns: Tween<double>(begin: 0.0, end: 1.0)
+                      .animate(CurvedAnimation(
+                    parent: _diceAnimController,
+                    curve: Curves.easeInOutCubic,
+                  )),
+                  child: Image.asset(
+                    'assets/images/truth_dare_dice.png',
+                    width: 210,
+                    height: 210,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                  ),
                 ),
               ),
             ),
@@ -1080,20 +1099,23 @@ class _TruthDareScreenState extends State<TruthDareScreen>
           const Spacer(),
 
           // Big CTA Pill Button: "Roll Dice" or "Open Truth/Dare Card"
-          GestureDetector(
+          TactileTap(
             onTap: _hasRolledResult ? _onOpenRolledCard : _onRollDice,
-            behavior: HitTestBehavior.opaque,
             child: Container(
               height: 60,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: const Color(0xFF351020),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[Color(0xFF421528), Color(0xFF280B17)],
+                ),
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.16),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
+                    color: const Color(0xFF351020).withValues(alpha: 0.25),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
@@ -1110,11 +1132,11 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                     _hasRolledResult
                         ? (isTruth ? 'Open Truth Card' : 'Open Dare Card')
                         : (_isRolling ? 'Rolling...' : 'Roll Dice'),
-                    style: const TextStyle(
+                    style: GoogleFonts.manrope(
                       color: Colors.white,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
+                      letterSpacing: -0.1,
                     ),
                   ),
                 ],
