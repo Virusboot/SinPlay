@@ -36,6 +36,21 @@ class SettingsController extends ChangeNotifier {
 
   String get serverUrl => _storage.serverUrl;
 
+  String get player1Name =>
+      _storage.name1.trim().isEmpty ? 'Aanya' : _storage.name1.trim();
+  String get player2Name =>
+      _storage.name2.trim().isEmpty ? 'Rohan' : _storage.name2.trim();
+
+  Future<void> setPlayerNames(String p1, String p2) async {
+    await _storage.savePlayers(
+      p1.trim().isEmpty ? 'Aanya' : p1.trim(),
+      p2.trim().isEmpty ? 'Rohan' : p2.trim(),
+      _storage.avatar1,
+      _storage.avatar2,
+    );
+    notifyListeners();
+  }
+
   Future<void> setServerUrl(String url) async {
     await _storage.setServerUrl(url);
     notifyListeners();

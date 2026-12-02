@@ -276,11 +276,11 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'TURNS',
-                                  style: TextStyle(
-                                    color: Color(0xFF7A6F62),
-                                    fontSize: 9.5,
+                                  style: GoogleFonts.manrope(
+                                    color: const Color(0xFF7A6F62),
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.2,
                                   ),
@@ -311,11 +311,11 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'POINTS',
-                                  style: TextStyle(
-                                    color: Color(0xFF7A6F62),
-                                    fontSize: 9.5,
+                                  style: GoogleFonts.manrope(
+                                    color: const Color(0xFF7A6F62),
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.2,
                                   ),
@@ -346,11 +346,11 @@ class _GameSummaryScreenState extends State<GameSummaryScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'PLAYED',
-                                  style: TextStyle(
-                                    color: Color(0xFF7A6F62),
-                                    fontSize: 9.5,
+                                  style: GoogleFonts.manrope(
+                                    color: const Color(0xFF7A6F62),
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.2,
                                   ),

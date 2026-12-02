@@ -59,6 +59,17 @@ class SinPlayApp extends StatelessWidget {
         title: 'SinPlay',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          final clampedScale = mq.textScaler.clamp(
+            minScaleFactor: 0.9,
+            maxScaleFactor: 1.15,
+          );
+          return MediaQuery(
+            data: mq.copyWith(textScaler: clampedScale),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         home: const _Root(),
       ),
     );

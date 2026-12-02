@@ -10,6 +10,7 @@ import 'game_mode_screen.dart';
 import 'jenga_game_screen.dart';
 import 'online_entry_screen.dart';
 import 'roleplay_game_screen.dart';
+import 'settings_screen.dart';
 import 'truth_dare_screen.dart';
 
 enum GameCategory {
@@ -143,6 +144,32 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
+                                GestureDetector(
+                                  onTap: () {
+                                    context.read<SettingsController>().tap();
+                                    Navigator.push(
+                                      context,
+                                      luxuryRoute(const SettingsScreen()),
+                                    );
+                                  },
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white.withValues(alpha: 0.25),
+                                        width: 1.0,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.settings_outlined,
+                                      color: Colors.white,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
@@ -200,14 +227,17 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
 
                             const SizedBox(height: 12),
 
-                            // Subtitle
-                            Text(
-                              'One night. So many possibilities.',
-                              style: GoogleFonts.manrope(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontSize: 13.5,
-                                height: 1.45,
-                                fontWeight: FontWeight.w400,
+                            // Subtitle (with right margin so sticker never overlaps)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 108),
+                              child: Text(
+                                'One night. So many possibilities.',
+                                style: GoogleFonts.manrope(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  fontSize: 13.5,
+                                  height: 1.45,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
                             ),
                           ],
@@ -406,28 +436,24 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
               ],
             ),
 
-            // Checkmark Badge on top right
-            if (isSelected)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF351020),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: CustomPaint(
-                      size: Size(13, 13),
-                      painter: _CheckmarkCreamPainter(
-                        color: Color(0xFFF7EEDC),
-                      ),
-                    ),
-                  ),
+            // Arrow pill on top right
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF351020).withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 11,
+                  color: Color(0xFF351020),
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -518,27 +544,23 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
               ],
             ),
 
-            if (isSelected)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF351020),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: CustomPaint(
-                      size: Size(13, 13),
-                      painter: _CheckmarkCreamPainter(
-                        color: Color(0xFFF7EEDC),
-                      ),
-                    ),
-                  ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF351020).withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 11,
+                  color: Color(0xFF351020),
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -629,27 +651,23 @@ class _GameCategoryScreenState extends State<GameCategoryScreen> {
               ],
             ),
 
-            if (isSelected)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF351020),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: CustomPaint(
-                      size: Size(13, 13),
-                      painter: _CheckmarkCreamPainter(
-                        color: Color(0xFFF7EEDC),
-                      ),
-                    ),
-                  ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF351020).withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 11,
+                  color: Color(0xFF351020),
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -681,34 +699,4 @@ class _HeaderWaveClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
-/// Exact vector painter for Action icon-1.svg (Checkmark in cream):
-/// <svg width="17" height="17" viewBox="0 0 17 17" fill="none" ...>
-/// <path d="M4.25 8.49999L7.08333 11.3333L12.75 5.66666" stroke-width="1.8" .../>
-class _CheckmarkCreamPainter extends CustomPainter {
-  const _CheckmarkCreamPainter({required this.color});
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width / 17.0;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.8 * scale
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path()
-      ..moveTo(4.25 * scale, 8.49999 * scale)
-      ..lineTo(7.08333 * scale, 11.3333 * scale)
-      ..lineTo(12.75 * scale, 5.66666 * scale);
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CheckmarkCreamPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

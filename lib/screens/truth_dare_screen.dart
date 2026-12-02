@@ -39,13 +39,27 @@ class _TruthDareScreenState extends State<TruthDareScreen>
   late TruthDareView _currentView;
   bool _hasRolledResult = false;
   String _rolledCategory = 'DARE';
+  String _selectedThemeFilter = 'All';
+
+  static const List<String> _themeFilters = <String>[
+    'All',
+    'Romantic',
+    'Dark',
+    'Wild',
+    'Dirty',
+    'Friendship',
+  ];
 
   int _round = 1;
   final int _maxRounds = 10;
   int _rolledValue = 5;
-  String _activePlayer = 'Aanya';
-  int _aanyaScore = 0;
-  int _rohanScore = 0;
+  int _activePlayerIndex = 0;
+  int _p1Score = 0;
+  int _p2Score = 0;
+
+  String get _p1Name => context.read<SettingsController>().player1Name;
+  String get _p2Name => context.read<SettingsController>().player2Name;
+  String get _activePlayer => _activePlayerIndex == 0 ? _p1Name : _p2Name;
 
   // Challenge specifics
   String _category = 'DARE';
@@ -138,21 +152,21 @@ class _TruthDareScreenState extends State<TruthDareScreen>
     final settings = context.read<SettingsController>();
     settings.thud();
 
-    if (_round >= _maxRounds && _activePlayer == 'Rohan') {
+    if (_round >= _maxRounds && _activePlayerIndex == 1) {
       _countdownTimer?.cancel();
       final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
-      final finalRohan = _rohanScore + _points;
+      final finalP2 = _p2Score + _points;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute<void>(
-          builder: (_) => GameSummaryScreen(
+        luxuryRoute(
+          GameSummaryScreen(
             turns: _round,
-            totalPoints: _aanyaScore + finalRohan,
+            totalPoints: _p1Score + finalP2,
             timePlayedMinutes: elapsed,
-            player1Name: _aanyaScore >= finalRohan ? 'Aanya' : 'Rohan',
-            player1Points: max(_aanyaScore, finalRohan),
-            player2Name: _aanyaScore >= finalRohan ? 'Rohan' : 'Aanya',
-            player2Points: min(_aanyaScore, finalRohan),
+            player1Name: _p1Score >= finalP2 ? _p1Name : _p2Name,
+            player1Points: max(_p1Score, finalP2),
+            player2Name: _p1Score >= finalP2 ? _p2Name : _p1Name,
+            player2Points: min(_p1Score, finalP2),
           ),
         ),
       );
@@ -160,12 +174,12 @@ class _TruthDareScreenState extends State<TruthDareScreen>
     }
 
     setState(() {
-      if (_activePlayer == 'Aanya') {
-        _aanyaScore += _points;
-        _activePlayer = 'Rohan';
+      if (_activePlayerIndex == 0) {
+        _p1Score += _points;
+        _activePlayerIndex = 1;
       } else {
-        _rohanScore += _points;
-        _activePlayer = 'Aanya';
+        _p2Score += _points;
+        _activePlayerIndex = 0;
         if (_round < _maxRounds) _round++;
       }
 
@@ -180,20 +194,20 @@ class _TruthDareScreenState extends State<TruthDareScreen>
     final settings = context.read<SettingsController>();
     settings.tap();
 
-    if (_round >= _maxRounds && _activePlayer == 'Rohan') {
+    if (_round >= _maxRounds && _activePlayerIndex == 1) {
       _countdownTimer?.cancel();
       final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute<void>(
-          builder: (_) => GameSummaryScreen(
+        luxuryRoute(
+          GameSummaryScreen(
             turns: _round,
-            totalPoints: _aanyaScore + _rohanScore,
+            totalPoints: _p1Score + _p2Score,
             timePlayedMinutes: elapsed,
-            player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
-            player1Points: max(_aanyaScore, _rohanScore),
-            player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',
-            player2Points: min(_aanyaScore, _rohanScore),
+            player1Name: _p1Score >= _p2Score ? _p1Name : _p2Name,
+            player1Points: max(_p1Score, _p2Score),
+            player2Name: _p1Score >= _p2Score ? _p2Name : _p1Name,
+            player2Points: min(_p1Score, _p2Score),
           ),
         ),
       );
@@ -201,10 +215,10 @@ class _TruthDareScreenState extends State<TruthDareScreen>
     }
 
     setState(() {
-      if (_activePlayer == 'Aanya') {
-        _activePlayer = 'Rohan';
+      if (_activePlayerIndex == 0) {
+        _activePlayerIndex = 1;
       } else {
-        _activePlayer = 'Aanya';
+        _activePlayerIndex = 0;
         if (_round < _maxRounds) _round++;
       }
 
@@ -227,10 +241,19 @@ class _TruthDareScreenState extends State<TruthDareScreen>
       final isTruth = _rng.nextBool();
       final targetCategory = isTruth ? 'TRUTH' : 'DARE';
 
-      final matching = _challenges
+      final byCategory = _challenges
           .where((c) => (c['category'] as String).toUpperCase() == targetCategory)
           .toList();
-      final pool = matching.isNotEmpty ? matching : _challenges;
+      final byTheme = _selectedThemeFilter == 'All'
+          ? byCategory
+          : byCategory
+              .where((c) => (c['theme'] as String)
+                  .toLowerCase()
+                  .contains(_selectedThemeFilter.toLowerCase()))
+              .toList();
+      final pool = byTheme.isNotEmpty
+          ? byTheme
+          : (byCategory.isNotEmpty ? byCategory : _challenges);
       final ch = pool[_rng.nextInt(pool.length)];
 
       setState(() {
@@ -409,15 +432,15 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                 final elapsed = max(1, DateTime.now().difference(_sessionStartTime).inMinutes);
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => GameSummaryScreen(
+                  luxuryRoute(
+                    GameSummaryScreen(
                       turns: _round,
-                      totalPoints: _aanyaScore + _rohanScore,
+                      totalPoints: _p1Score + _p2Score,
                       timePlayedMinutes: elapsed,
-                      player1Name: _aanyaScore >= _rohanScore ? 'Aanya' : 'Rohan',
-                      player1Points: max(_aanyaScore, _rohanScore),
-                      player2Name: _aanyaScore >= _rohanScore ? 'Rohan' : 'Aanya',
-                      player2Points: min(_aanyaScore, _rohanScore),
+                      player1Name: _p1Score >= _p2Score ? _p1Name : _p2Name,
+                      player1Points: max(_p1Score, _p2Score),
+                      player2Name: _p1Score >= _p2Score ? _p2Name : _p1Name,
+                      player2Points: min(_p1Score, _p2Score),
                     ),
                   ),
                 );
@@ -601,19 +624,20 @@ class _TruthDareScreenState extends State<TruthDareScreen>
 
                               const SizedBox(height: 18),
 
-                              // Score Pills Row: Aanya (Active) & Rohan (Inactive)
+                              // Score Pills Row: Player 1 & Player 2
                               Row(
                                 children: <Widget>[
                                   // Player 1 Pill
                                   Expanded(
                                     child: Container(
-                                      height: 40,
+                                      constraints: const BoxConstraints(minHeight: 40),
+                                      padding: const EdgeInsets.symmetric(horizontal: 10),
                                       decoration: BoxDecoration(
-                                        color: _activePlayer == 'Aanya'
+                                        color: _activePlayerIndex == 0
                                             ? const Color(0xFFEAD8B1)
                                             : const Color(0xFF2B0C1A),
                                         borderRadius: BorderRadius.circular(20),
-                                        border: _activePlayer == 'Aanya'
+                                        border: _activePlayerIndex == 0
                                             ? null
                                             : Border.all(
                                                 color: Colors.white.withValues(alpha: 0.15),
@@ -622,13 +646,16 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                                       ),
                                       child: Center(
                                         child: Text(
-                                          'Aanya • $_aanyaScore pts',
-                                          style: TextStyle(
-                                            color: _activePlayer == 'Aanya'
+                                          '$_p1Name • $_p1Score pts',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.manrope(
+                                            color: _activePlayerIndex == 0
                                                 ? const Color(0xFF351020)
                                                 : Colors.white,
-                                            fontSize: 13.5,
+                                            fontSize: 13,
                                             fontWeight: FontWeight.w700,
+                                            fontFeatures: const [FontFeature.tabularFigures()],
                                           ),
                                         ),
                                       ),
@@ -640,13 +667,14 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                                   // Player 2 Pill
                                   Expanded(
                                     child: Container(
-                                      height: 40,
+                                      constraints: const BoxConstraints(minHeight: 40),
+                                      padding: const EdgeInsets.symmetric(horizontal: 10),
                                       decoration: BoxDecoration(
-                                        color: _activePlayer == 'Rohan'
+                                        color: _activePlayerIndex == 1
                                             ? const Color(0xFFEAD8B1)
                                             : const Color(0xFF2B0C1A),
                                         borderRadius: BorderRadius.circular(20),
-                                        border: _activePlayer == 'Rohan'
+                                        border: _activePlayerIndex == 1
                                             ? null
                                             : Border.all(
                                                 color: Colors.white.withValues(alpha: 0.15),
@@ -655,13 +683,16 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                                       ),
                                       child: Center(
                                         child: Text(
-                                          'Rohan • $_rohanScore pts',
-                                          style: TextStyle(
-                                            color: _activePlayer == 'Rohan'
+                                          '$_p2Name • $_p2Score pts',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.manrope(
+                                            color: _activePlayerIndex == 1
                                                 ? const Color(0xFF351020)
                                                 : Colors.white,
-                                            fontSize: 13.5,
+                                            fontSize: 13,
                                             fontWeight: FontWeight.w700,
+                                            fontFeatures: const [FontFeature.tabularFigures()],
                                           ),
                                         ),
                                       ),
@@ -846,11 +877,12 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                 // Timer text: "00:45"
                 Text(
                   _formatTimer(_secondsLeft),
-                  style: const TextStyle(
-                    color: Color(0xFF351020),
+                  style: GoogleFonts.manrope(
+                    color: const Color(0xFF351020),
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
 
@@ -1069,6 +1101,48 @@ class _TruthDareScreenState extends State<TruthDareScreen>
               textAlign: TextAlign.center,
             ),
 
+          // Mood / Intensity Filter Chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _themeFilters.map((theme) {
+                final active = _selectedThemeFilter == theme;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () {
+                      context.read<SettingsController>().tap();
+                      setState(() => _selectedThemeFilter = theme);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active
+                            ? const Color(0xFF351020)
+                            : const Color(0xFFEAE0CE),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        theme,
+                        style: GoogleFonts.manrope(
+                          color: active
+                              ? const Color(0xFFEAD8B1)
+                              : const Color(0xFF5A3B47),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+
           const Spacer(),
 
           // Center 3D Dice Sticker
@@ -1086,8 +1160,8 @@ class _TruthDareScreenState extends State<TruthDareScreen>
                   )),
                   child: Image.asset(
                     'assets/images/truth_dare_dice.png',
-                    width: 210,
-                    height: 210,
+                    width: (MediaQuery.sizeOf(context).height * 0.22).clamp(150.0, 210.0),
+                    height: (MediaQuery.sizeOf(context).height * 0.22).clamp(150.0, 210.0),
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
                   ),

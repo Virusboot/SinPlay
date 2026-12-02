@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../state/settings_controller.dart';
 import '../widgets/luxury_motion.dart';
 import 'game_category_screen.dart';
+import 'settings_screen.dart';
 
 enum AppGameMode {
   together,
@@ -49,6 +50,148 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
     Navigator.push(
       context,
       luxuryRoute(GameCategoryScreen(gameMode: _selectedMode)),
+    );
+  }
+
+  void _openSettings(BuildContext context) {
+    context.read<SettingsController>().tap();
+    Navigator.push(
+      context,
+      luxuryRoute(const SettingsScreen()),
+    );
+  }
+
+  void _showEditNamesSheet(BuildContext context) {
+    final settings = context.read<SettingsController>();
+    settings.tap();
+    final c1 = TextEditingController(text: settings.player1Name);
+    final c2 = TextEditingController(text: settings.player2Name);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+          ),
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Color(0xFFF7EEDC),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border(
+                top: BorderSide(color: Color(0xFF2E0C1B), width: 1.5),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E0C1B).withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'Couple Names',
+                  style: GoogleFonts.manrope(
+                    color: const Color(0xFF220815),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Personalize every card and turn for the two of you.',
+                  style: GoogleFonts.manrope(
+                    color: const Color(0xFF7A6F62),
+                    fontSize: 13,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 18),
+                TextField(
+                  controller: c1,
+                  style: GoogleFonts.manrope(
+                    color: const Color(0xFF220815),
+                    fontWeight: FontWeight.w700,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Player 1',
+                    labelStyle: GoogleFonts.manrope(
+                      color: const Color(0xFF6B3547),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: Color(0xFFDCC8B9)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: c2,
+                  style: GoogleFonts.manrope(
+                    color: const Color(0xFF220815),
+                    fontWeight: FontWeight.w700,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Player 2',
+                    labelStyle: GoogleFonts.manrope(
+                      color: const Color(0xFF6B3547),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: Color(0xFFDCC8B9)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                TactileTap(
+                  onTap: () async {
+                    await settings.setPlayerNames(c1.text, c2.text);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  },
+                  child: Container(
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E0C1B),
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Save Names',
+                        style: GoogleFonts.manrope(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -191,6 +334,26 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
+                                GestureDetector(
+                                  onTap: () => _openSettings(context),
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white.withValues(alpha: 0.25),
+                                        width: 1.0,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.settings_outlined,
+                                      color: Colors.white,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
@@ -218,25 +381,25 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
                             const SizedBox(height: 20),
 
-                            // Headline: "Good vibes.\nGrown-ups only." (Figma exact match)
+                            // Headline: "Choose your vibe.\nPlay your way."
                             RichText(
                               text: TextSpan(
                                 children: <TextSpan>[
                                   TextSpan(
-                                    text: 'Good vibes.\n',
+                                    text: 'Choose your vibe.\n',
                                     style: GoogleFonts.manrope(
                                       color: Colors.white,
-                                      fontSize: 36,
+                                      fontSize: 34,
                                       fontWeight: FontWeight.w800,
                                       height: 1.15,
-                                      letterSpacing: -0.5,
+                                      letterSpacing: -0.6,
                                     ),
                                   ),
                                   TextSpan(
-                                    text: 'Grown-ups only.',
+                                    text: 'Play your way.',
                                     style: GoogleFonts.bodoniModa(
                                       color: const Color(0xFFE8D3A7),
-                                      fontSize: 36,
+                                      fontSize: 34,
                                       fontStyle: FontStyle.italic,
                                       fontWeight: FontWeight.w400,
                                       height: 1.15,
@@ -248,14 +411,17 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
 
                             const SizedBox(height: 12),
 
-                            // Subtitle
-                            Text(
-                              "SinPlay is for adults aged 18 and over.\nLet's make sure you're in the right place.",
-                              style: GoogleFonts.manrope(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontSize: 13.5,
-                                height: 1.45,
-                                fontWeight: FontWeight.w400,
+                            // Subtitle (with right margin so sticker never overlaps)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 108),
+                              child: Text(
+                                'Pick how you and your partner\nwant to connect tonight.',
+                                style: GoogleFonts.manrope(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  fontSize: 13.5,
+                                  height: 1.45,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
                             ),
                           ],
@@ -322,6 +488,66 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                     ),
 
                     const Spacer(),
+
+                    // Couple Names Pill
+                    Builder(
+                      builder: (ctx) {
+                        final settings = ctx.watch<SettingsController>();
+                        return Center(
+                          child: GestureDetector(
+                            onTap: () => _showEditNamesSheet(ctx),
+                            behavior: HitTestBehavior.opaque,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2E0C1B).withValues(alpha: 0.07),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: const Color(0xFF2E0C1B).withValues(alpha: 0.16),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.favorite_rounded,
+                                    size: 13,
+                                    color: Color(0xFF6B3547),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      '${settings.player1Name} & ${settings.player2Name}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.manrope(
+                                        color: const Color(0xFF2E0C1B),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '• Edit',
+                                    style: GoogleFonts.manrope(
+                                      color: const Color(0xFF6B3547),
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    const SizedBox(height: 10),
 
                     // Footer Notice
                     Center(
@@ -412,7 +638,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                       ),
                       const SizedBox(height: 7),
                       Text(
-                        '2–6 players • One device',
+                        '2 players • One device',
                         style: GoogleFonts.manrope(
                           color: const Color(0xFFD4AF7A),
                           fontSize: 12,
@@ -433,27 +659,23 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
               ],
             ),
 
-            if (isSelected)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEAD8B1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: CustomPaint(
-                      size: Size(13, 13),
-                      painter: _CheckmarkDarkPainter(
-                        color: Color(0xFF351020),
-                      ),
-                    ),
-                  ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAD8B1).withValues(alpha: 0.9),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 11,
+                  color: Color(0xFF351020),
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -475,18 +697,18 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[Color(0xFFE2EFF8), Color(0xFFCCE0EE)],
+            colors: <Color>[Color(0xFF281F3D), Color(0xFF171126)],
           ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: isSelected ? const Color(0xFF3A698F) : Colors.transparent,
+            color: isSelected ? const Color(0xFFD4AF7A) : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
+              color: Colors.black.withValues(alpha: 0.16),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -504,7 +726,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                       Text(
                         'LONG DISTANCE',
                         style: GoogleFonts.manrope(
-                          color: const Color(0xFF436785),
+                          color: const Color(0xFFB9A8E3),
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.6,
@@ -514,7 +736,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                       Text(
                         'Miles apart.\nStill connected.',
                         style: GoogleFonts.manrope(
-                          color: const Color(0xFF1B2A38),
+                          color: Colors.white,
                           fontSize: 21,
                           fontWeight: FontWeight.w800,
                           height: 1.15,
@@ -525,7 +747,7 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
                       Text(
                         '2 players • Video call',
                         style: GoogleFonts.manrope(
-                          color: const Color(0xFF56748D),
+                          color: const Color(0xFFD6CBEF),
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -544,27 +766,23 @@ class _GameModeSelectScreenState extends State<GameModeSelectScreen> {
               ],
             ),
 
-            if (isSelected)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF2E0C1B),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: CustomPaint(
-                      size: Size(13, 13),
-                      painter: _CheckmarkDarkPainter(
-                        color: Color(0xFFF7EEDC),
-                      ),
-                    ),
-                  ),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFB9A8E3).withValues(alpha: 0.25),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 11,
+                  color: Colors.white,
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -684,34 +902,4 @@ class _HeaderWaveClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
-/// Exact vector painter for Action icon (1).svg (Checkmark):
-/// <svg width="16" height="16" viewBox="0 0 16 16" fill="none" ...>
-/// <path d="M4 8.00001L6.66667 10.6667L12 5.33334" stroke-width="1.8" .../>
-class _CheckmarkDarkPainter extends CustomPainter {
-  const _CheckmarkDarkPainter({required this.color});
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width / 16.0;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.8 * scale
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path()
-      ..moveTo(4 * scale, 8 * scale)
-      ..lineTo(6.66667 * scale, 10.6667 * scale)
-      ..lineTo(12 * scale, 5.33334 * scale);
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CheckmarkDarkPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

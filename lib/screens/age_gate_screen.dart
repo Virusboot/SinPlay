@@ -266,15 +266,18 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
 
                                     const SizedBox(height: 12),
 
-                                    // Subtitle
-                                    Text(
-                                      "SinPlay is for adults aged 18 and over.\n"
-                                      "Let's make sure you're in the right place.",
-                                      style: GoogleFonts.manrope(
-                                        color: Colors.white.withValues(alpha: 0.8),
-                                        fontSize: 13.5,
-                                        height: 1.45,
-                                        fontWeight: FontWeight.w400,
+                                    // Subtitle (with right margin so padlock never overlaps)
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 108),
+                                      child: Text(
+                                        "SinPlay is for adults aged 18 and over.\n"
+                                        "Let's make sure you're in the right place.",
+                                        style: GoogleFonts.manrope(
+                                          color: Colors.white.withValues(alpha: 0.8),
+                                          fontSize: 13.5,
+                                          height: 1.45,
+                                          fontWeight: FontWeight.w400,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -314,7 +317,7 @@ class _AgeVerificationScreenState extends State<AgeVerificationScreen> {
                               'BEFORE WE BEGIN',
                               style: GoogleFonts.manrope(
                                 color: const Color(0xFF806B72),
-                                fontSize: 9.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 1.4,
                               ),

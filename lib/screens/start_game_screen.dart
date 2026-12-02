@@ -2,9 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../state/settings_controller.dart';
 import '../widgets/luxury_motion.dart';
 import 'age_gate_screen.dart';
+import 'game_mode_screen.dart';
 
 /// Screen 2: Welcome / Luxury Landing Screen (Full Screen Responsive)
 /// Exact match to design without any letterboxing or side borders.
@@ -27,9 +31,25 @@ class WelcomeScreen extends StatelessWidget {
       return;
     }
 
+    bool ageOk = false;
+    try {
+      final settings = context.read<SettingsController>();
+      settings.tap();
+      ageOk = settings.ageConfirmed;
+    } catch (_) {}
+
     Navigator.of(context).push(
-      luxuryRoute(const AgeVerificationScreen()),
+      luxuryRoute(
+        ageOk ? const GameModeSelectScreen() : const AgeVerificationScreen(),
+      ),
     );
+  }
+
+  Future<void> _openPrivacyPolicy() async {
+    final uri = Uri.parse(
+      'https://github.com/Virusboot/SinPlay/blob/main/PRIVACY_POLICY.md',
+    );
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override
@@ -51,11 +71,23 @@ class WelcomeScreen extends StatelessWidget {
         child: SafeArea(
           top: true,
           bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+          child: ResponsiveFrame(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final screenH = MediaQuery.sizeOf(context).height;
+                final diceBoxH = (screenH * 0.28).clamp(200.0, 270.0);
+                final diceSize = (diceBoxH * 0.78).clamp(160.0, 215.0);
+
+                return SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: IntrinsicHeight(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                 // Top Tagline & 18+ Badge
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -108,20 +140,20 @@ class WelcomeScreen extends StatelessWidget {
                         text: 'Less scrolling.\n',
                         style: GoogleFonts.manrope(
                           color: cream,
-                          fontSize: 38,
+                          fontSize: 36,
                           height: 1.12,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: -1.6,
+                          letterSpacing: -0.8,
                         ),
                       ),
                       TextSpan(
                         text: 'More connection.',
                         style: GoogleFonts.bodoniModa(
                           color: gold,
-                          fontSize: 40,
-                          height: 1.1,
+                          fontSize: 36,
+                          height: 1.12,
                           fontStyle: FontStyle.italic,
-                          letterSpacing: -1.5,
+                          letterSpacing: -0.3,
                         ),
                       ),
                     ],
@@ -133,19 +165,19 @@ class WelcomeScreen extends StatelessWidget {
                 // Center Illustration with Concentric Rings + 3D Transparent Dice Sticker
                 Center(
                   child: SizedBox(
-                    width: 320,
-                    height: 270,
+                    width: 310,
+                    height: diceBoxH,
                     child: Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.center,
                       children: [
-                        const CustomPaint(
-                          size: Size(320, 270),
-                          painter: _ConcentricRingsPainter(),
+                        CustomPaint(
+                          size: Size(310, diceBoxH),
+                          painter: const _ConcentricRingsPainter(),
                         ),
                         Container(
-                          width: 190,
-                          height: 190,
+                          width: diceSize * 0.88,
+                          height: diceSize * 0.88,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: RadialGradient(
@@ -161,8 +193,8 @@ class WelcomeScreen extends StatelessWidget {
                           amplitude: 5.5,
                           child: Image.asset(
                             'assets/images/onboarding_dice.png',
-                            width: 215,
-                            height: 215,
+                            width: diceSize,
+                            height: diceSize,
                             fit: BoxFit.contain,
                             filterQuality: FilterQuality.high,
                           ),
@@ -224,7 +256,7 @@ class WelcomeScreen extends StatelessWidget {
                   'TOGETHER OR MILES APART',
                   style: GoogleFonts.manrope(
                     color: const Color(0xFFC8AEB8),
-                    fontSize: 9.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.4,
                   ),
@@ -290,20 +322,35 @@ class WelcomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                // Terms Notice
+                // Terms Notice (Tappable)
                 Center(
-                  child: Text(
-                    'By continuing, you agree to our Terms & Privacy.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.manrope(
-                      color: const Color(0xFFC3A7B2),
-                      fontSize: 11,
+                  child: GestureDetector(
+                    onTap: _openPrivacyPolicy,
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text(
+                        'By continuing, you agree to our Terms & Privacy.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.manrope(
+                          color: const Color(0xFFC3A7B2),
+                          fontSize: 11.5,
+                          decoration: TextDecoration.underline,
+                          decorationColor: const Color(0x66C3A7B2),
+                        ),
+                      ),
                     ),
                   ),
                 ),
 
                 SizedBox(height: max(32.0, MediaQuery.of(context).padding.bottom + 18)),
-              ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ),

@@ -197,3 +197,26 @@ class _FadeSlideInState extends State<FadeSlideIn>
     );
   }
 }
+
+/// Keeps mobile Figma proportions (max 460px) centered on tablets & foldables
+/// while allowing background gradients to remain full-bleed.
+class ResponsiveFrame extends StatelessWidget {
+  const ResponsiveFrame({
+    super.key,
+    required this.child,
+    this.maxWidth = 460,
+  });
+
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
+    );
+  }
+}
